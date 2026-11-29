@@ -51,6 +51,7 @@ O Chefe atua como **gerente executivo do projeto** e ponto de contato direto com
 
 - **Sem delegação lateral:** nenhum especialista no macOS repassa ordens a outros agentes. Cada especialista executa apenas o que o Chefe solicita dentro do seu escopo, atualiza o registro de entrega quando aplicável e reporta o desfecho ao Chefe via `maestri ask Chefe <resumo>`.
 - **Uma tarefa, um executor:** demandas rotineiras vão direto do Chefe ao especialista executor. O **Córtex** entra apenas quando a complexidade justificar um plano prévio para evitar retrabalho.
+- **Leitura obrigatória:** antes de tarefa que envolva git, release ou divisão de arquivos, ler `docs/governanca/fluxo_trabalho.md` — fonte única de processo operacional.
 
 ## 5. Operação de Sessões e Modelos no Maestri
 

@@ -57,7 +57,7 @@ Quando houver bug crítico na versão publicada, a branch `fix/*` parte da `main
 1. Rodar a validação local: `QT_QPA_PLATFORM=offscreen pytest tests/ -m 'not slow' -q` (100% aprovado) e garantir nomes de arquivo estritamente ASCII.
 2. Atualizar a branch com `origin/develop` e abrir Pull Request contra `develop` usando `.github/PULL_REQUEST_TEMPLATE.md`.
 3. Registrar no corpo do PR qualquer decisão técnica ou atualização do `docs/backlog.md`.
-4. Porteiro de merge: se o PR tocar um dos cinco gatilhos — seguranca e credencial, governanca, CI e release, dependencia nova, ou contradicao com decisao registrada em baseline.md ou backlog.md — aguardar o veredito da Vigia (revisora somente leitura, via Maestri Wire). REPROVADO volta para a tarefa; APROVADO COM RESSALVA integra com a ressalva registrada no corpo do PR; APROVADO integra.
+4. Porteiro de merge: se o PR tocar um dos cincos gatilhos definidos em `AGENTS.md` §1 — aguardar o veredito da Vigia (revisora somente leitura, via Maestri Wire). REPROVADO volta para a tarefa; APROVADO COM RESSALVA integra com a ressalva registrada no corpo do PR; APROVADO integra.
 5. Aguardar CI verde em macOS e Windows, conferido por quem fecha a tarefa, para integrar em `develop`.
 
 ## 4. Responsabilidade por Arquivos (macOS vs. Windows)
