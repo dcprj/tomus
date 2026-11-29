@@ -139,6 +139,15 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Objetivo:** servir a landing page e a documentação em `tomus.app.br` via GitHub Pages (gratuito, HTTPS automático). Passos: 4 registros A do GitHub (185.199.108-111.153) + CNAME de www para dcprj.github.io; custom domain em Settings → Pages; arquivo `docs/CNAME`; Enforce HTTPS. Downloads continuam no GitHub Releases.
 - **Futuro:** subdomínio de downloads ou espelho dos assets no domínio próprio.
 
+### [FEAT-WEB-07] Landing Page com Animações (Skill de Clonagem com Quality Gate Visual)
+- **Status:** Aberto (melhoria futura — registrada em 28/11/2026)
+- **Responsáveis:** Prisma (UX/UI)
+- **Escopo:** `docs/index.html`, `docs/site_assets/`
+- **Contexto:** skill gratuita (ex.: Reanimate, mencionada por Gustavo Campelo) permite transformar site genérico em site com animações e design customizado a partir de um prompt. Funciona em 4 etapas: captura da animação de referência (vídeo, não HTML estático) → análise de timestamps → implementação (CSS puro, GSAP, Three.js, Rive, Framer Motion) → auditoria visual pixel a pixel, iterando até a diferença ficar abaixo de 2%.
+- **Diferencial:** quality gate visual determinístico — a maioria das ferramentas de IA para na entrega do snippet; essa fecha o loop com métrica.
+- **Ressalvas registradas:** (1) sites com animação complexa têm custo de manutenção maior e quebram mais; (2) a skill replica estrutura e lógica, não assets — qualquer referência clonada exige assets próprios por direitos autorais; (3) priorizar depois que `[FEAT-WEB-06]` (domínio) estiver resolvido e a versão final estiver lançada.
+- **Recomendação:** não executar durante o beta. Simplicidade rende mais nesta fase.
+
 ## Qualidade e Automação de Smoke
 
 ### [FEAT-QA-01] Automação Completa do Smoke na VM do Windows (Camada C — Clique na GUI)
