@@ -28,7 +28,7 @@ e este projeto adota versionamento semântico ([Semantic Versioning](https://sem
 - `pyproject.toml`, `src/tomus/__init__.py`, `packaging/pyinstaller.spec` (CFBundleVersion e CFBundleShortVersionString), `packaging/windows_installer.iss` (MyAppVersion), fallbacks de `packaging/build_macos.sh` e `packaging/build_windows.ps1`.
 
 ### GitHub Pages / domínio
-- **GitHub Pages / domínio:**  no ar. Configuração: 4 registros A do GitHub no apex (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), CNAME de  para ,  no repo, custom domain em Settings → Pages,  ligado. Certificado cobre  e , expira 2027-02-27 (renovação automática). **Lição operacional:** com DNS correto e  mas certificado pendente, rebuild do Pages não resolve — foi tentado, o build fica em  e o certificado continua pendente; o que destravou foi remover o domínio personalizado, readicionar e marcar forçar HTTPS pela interface do GitHub. Equivalente por API não testado.
+- **GitHub Pages / domínio:** tomus.app.br no ar. Configuração: 4 registros A do GitHub no apex (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), CNAME de www para dcprj.github.io, docs/CNAME no repo, custom domain em Settings → Pages, Enforce HTTPS ligado. Certificado cobre tomus.app.br e www.tomus.app.br, expira 2027-02-27 (renovação automática). **Lição operacional:** com DNS correto e status built mas certificado pendente, rebuild do Pages não resolve — foi tentado, o build fica em building e o certificado continua pendente; o que destravou foi remover o domínio personalizado, readicionar e marcar forçar HTTPS pela interface do GitHub. Equivalente por API não testado.
 
 ## [1.4.2] - publicada em 2026-11-28
 

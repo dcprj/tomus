@@ -42,7 +42,7 @@ Um botão discreto na barra superior abre um modal com a chave Pix e um QR Code 
 - **Processamento mais robusto:** o scanner faz uma única leitura de cada arquivo, valida o cabeçalamento dos PDFs, tem tempo limite no OCR e usa cache da taxonomia — arquivos grandes ou corrompidos não travam mais o lote
 
 ### Site
-- Landing page e documentação passam a ser servidas em  (GitHub Pages), com HTTPS emitido e redirecionamento automático de  para o domínio principal.
+- Landing page e documentacao passam a ser servidas em tomus.app.br (GitHub Pages), com HTTPS emitido e redirecionamento automatico de www para o dominio principal.
 
 ## [1.4.2] - publicada em 2026-11-28
 
