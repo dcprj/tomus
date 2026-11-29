@@ -57,12 +57,12 @@ Você não precisa instalar Python nem configurar ambientes complexos para usar 
 
 > [!IMPORTANT]
 > **Primeira Execução no macOS (Aviso do Gatekeeper):**  
-> Como o Tomus é distribuído de forma independente, o macOS pode exibir um aviso de *"desenvolvedor não identificado"* ao abrir o aplicativo pela primeira vez.  
+> Como o Tomus é distribuído de forma independente, o macOS pode exibir um aviso de desenvolvedor não identificado ao abrir o aplicativo pela primeira vez.  
 > Para abrir, siga o procedimento oficial da Apple para abrir apps de desenvolvedores não identificados:  
-> 1. Clique com o botão direito (ou pressione `Control` + clique) no ícone do Tomus na pasta **Aplicativos** e selecione **Abrir**.  
-> 2. Se o aviso persistir, vá em **Ajustes do Sistema > Privacidade e Segurança**, role até a seção de segurança e clique em **Abrir Mesmo Assim** ao lado do nome do Tomus.  
-> 3. Na janela de confirmação, clique em **Abrir**.  
->
+> 1. Execute o comando de autorização no Terminal:  
+>    `xattr -cr /Applications/Tomus.app`  
+>    Isso remove a quarentena da Apple (atributo com.apple.quarantine) colocada automaticamente em arquivos baixados da internet, permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper.  
+> 2. Clique com o botão direito (ou pressione Control + clique) no ícone do Tomus na pasta Aplicativos e selecione Abrir NAO funciona neste build. O bloqueio do Gatekeeper persiste e o aplicativo não inicia. Use o comando do Terminal acima.  
 > Referência oficial da Apple: https://support.apple.com/en-us/102445
 
 ---
@@ -190,7 +190,7 @@ Acesse a seção de **[Releases](https://github.com/dcprj/tomus/releases)** e ba
 
 ### 2. Instale e abra
 
-No Windows, execute o instalador `.exe` e siga o assistente do Inno Setup. Se o **Windows Defender SmartScreen** exibir um aviso, clique em **Mais informações** e depois em **Executar assim mesmo**. No macOS, arraste o ícone **Tomus.app** para a pasta **Aplicativos** e, se o Gatekeeper exibir um aviso, clique com o botão direito no ícone e selecione **Abrir** (veja o procedimento oficial da Apple em [macOS Gatekeeper](https://support.apple.com/en-us/102445)).
+No Windows, execute o instalador `.exe` e siga o assistente do Inno Setup. Se o **Windows Defender SmartScreen** exibir um aviso, clique em **Mais informações** e depois em **Executar assim mesmo**. No macOS, arraste o ícone **Tomus.app** para a pasta **Aplicativos** e, se o Gatekeeper exibir um aviso, execute o comando do Terminal `xattr -cr /Applications/Tomus.app` para remover a quarentena (veja o procedimento oficial da Apple em [macOS Gatekeeper](https://support.apple.com/en-us/102445)).
 
 ### 3. Crie uma chave de IA
 
