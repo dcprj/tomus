@@ -22,7 +22,12 @@ O Chefe atua como **gerente executivo do projeto** e ponto de contato direto com
   - Acionar ou recrutar especialista usando modelo de LLM de alta complexidade e alto custo;
   - Adotar bibliotecas ou dependências que exijam licença paga ou alterem o licenciamento do projeto;
   - Alterações estratégicas de escopo do produto ou exceções às regras de governança.
-- **O Chefe não faz:** escrever código, refatorar manualmente, editar arquivos operacionais no workspace, fazer triagem manual de logs extensos nem rodar a suíte completa de testes na própria sessão.
+- **O Chefe não faz:** escrever código, refatorar manualmente, editar arquivos operacionais no workspace, fazer triagem manual de logs extensos nem rodar a suíte completa de testes na própria sessão;
+  - operacoes git de rotina: commit, push, abertura de PR, conferencia de CI e merge em develop/stage (isso e fluxo do Farol);
+  - verificacoes de rotina: dig, curl, leitura de API/gh api para constatar estado, checagens repetitivas;
+  - pesquisa de fatos tecnicos rotineiros e leitura extensa de documentacao para tarefa simples;
+  - a ressalva: o oposto tambem vale — investigacao que MUDA a decisao (ex.: diagnostico que descobre que um elemento de GUI e funcional e nao placeholder) e trabalho do Chefe, porque e pensamento, nao execucao. Delegar isso seria desperdiçar justamente o que o modelo dele serve para fazer.
+- O modelo do Chefe e o recurso mais caro da equipe; economizar o contexto dele e politica, nao preferencia de estilo.
 
 ## 2. Equipe Principal (macOS)
 
