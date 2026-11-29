@@ -1,6 +1,6 @@
 # Backlog do Tomus
 
-> **Última atualização:** 26/11/2026
+> **Última atualização:** 29/11/2026
 > **Baseline vigente:** `v1.4.1` (ver `docs/governanca/baseline.md`)
 > **Histórico de itens concluídos (v1.0.0 a v1.4.1):** `docs/historico/backlog_v1_concluido.md` e `CHANGELOG.md`
 
@@ -58,6 +58,17 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Objetivo:** Garantir verificação assíncrona uniforme ao salvar credenciais (incluindo Google Books), com feedback contextualizado para HTTP 401/403 e salvamento não-bloqueante quando o usuário estiver offline.
 
 ## Prioridade Média (Enriquecimento, Arquitetura e UX)
+
+### [FEAT-REL-02] Indicar "Beta" na Página de Releases (ao Lado do Release)
+- **Status:** Aberto (pedido do Chefe em 29/11/2026, registrado como backlog — não executar agora)
+- **Responsáveis:** Farol (workflow de release)
+- **Escopo:** `.github/workflows/release.yml`
+- **Contexto:** a release `v1.4.3` foi publicada com `name` = `v1.4.3` (herdado da tag), `draft=false`, `prerelease=false`. Na página de releases o GitHub exibe apenas o selo "Latest", sem nenhuma indicação de que a versão é beta — a GUI já mostra o badge `v1.4.3 Beta` (modal Sobre), então a página de releases fica inconsistente com o produto.
+- **Causa técnica:** o passo `Criar ou Atualizar Release no GitHub` usa `softprops/action-gh-release` sem os inputs `name:` e `prerelease:`. Sem `name:`, o título da release é o nome da tag; sem `prerelease:`, o GitHub não aplica o rótulo "Pre-release".
+- **Caminhos possíveis (decisão a tomar na execução):** (1) `name: "v${VERSION} Beta"` — o texto "Beta" passa a aparecer ao lado do release, **mantendo** o selo "Latest" (a versão continua sendo a mais recente); (2) `prerelease: true` — o GitHub exibe "Pre-release" e **deixa** de mostrar "Latest" (muda o comportamento de atualização para o usuário); (3) ambos. O `PY_VERSION` já é extraído no passo `Extrair notas do release`, então o nome pode ser derivado da versão sem passo novo.
+- **Ressalva:** a opção (2) não é só cosmética — marca o release como pré-lançamento e tem consequência em como o GitHub o apresenta; avaliar antes de promover a versão final.
+- **Relacionado:** superfície de release do `[PROD-BETA-01]` (identificar beta nas superfícies oficiais) — este item recorta apenas a página de releases, sem tocar na tag.
+- **Achado secundário no mesmo arquivo:** o corpo do release (`release_body.md`, gerado no passo `Extrair notas do release`) ainda afirma "Este release é um **rascunho**" mesmo depois de promovido com `gh release edit <TAG> --draft=false` — texto falso para quem lê a release publicada. Corrigir junto ou em item próprio.
 
 ### [GOV-01] Higiene Pós-Aposentadoria do Canal OneDrive
 - **Status:** Aberto (decisão do Chefe em 28/11/2026)
@@ -123,6 +134,15 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Escopo:** backend de geração de imagem, `src/tomus/gui/web/`
 - **Objetivo:** gerar QR Code EMVCo BR Code válido no backend com biblioteca Python pura (ex.: `segno`, sem dependência de runtime externo) e servir a imagem para o modal. Critério de aceitação testável: **um aplicativo bancário lê o QR** e o payload EMVCo corresponde à chave Pix configurada.
 - **Aprendizado:** itens que declaram integração externa (QR, API, formato de arquivo) precisam de critério de aceitação que valide a integração, não apenas que o código não quebra.
+
+### [FEAT-UX-07] Badge da Versão na Barra de Status (Rodapé)
+- **Status:** Aberto (pedido do Chefe em 29/11/2026, registrado como backlog — não executar agora)
+- **Responsáveis:** Prisma (interface)
+- **Escopo:** `src/tomus/gui/web/index.html`, `src/tomus/gui/web/app.js`, `src/tomus/gui/web/style.css`
+- **O que foi pedido:** substituir o indicador à direita da barra de status (`Revisão Manual: 0,0% (dentro do teto ≤ 20%)`) pelo badge da versão, no formato já usado no modal Sobre (`v1.4.3 Beta`).
+- **Diagnóstico em código (fazer antes de implementar):** o elemento **não é placeholder estático**. O `app.js` o atualiza ao vivo — linhas 364-365 (escreve a proporção real de revisão manual após o lote e troca a classe para `badge-red` quando passa do teto de 20%) e linhas 1623-1624 (reset para `Revisão Manual: 0,0%` em cinza, `badge-gray`). Remover o elemento sem tratamento elimina a única indicação ao vivo da taxa de revisão manual na interface.
+- **Decisão a tomar:** (a) substituir e perder o indicador ao vivo; (b) manter o indicador funcional e exibir o badge da versão em estado de repouso ou em outro ponto do rodapé; (c) mover a taxa de revisão para dentro do modal de conclusão (que já exibe texto equivalente em `modalQualityText`, linha 461) e liberar o espaço do rodapé para o badge. Recomendação registrada: (c) ou (b) — a informação muda de lugar, não desaparece.
+- **Observação:** o texto do modal de conclusão (`Taxa de Revisão Manual: 0,0% (dentro do teto ≤ 20%)`, `modalQualityText`, linha 461) **não** foi pedido para mudar; manter, a menos que a opção escolhida diga o contrário.
 
 ### [FEAT-ORG-01] Hierarquia CAPES Completa na Árvore de Destino
 - **Status:** Aberto (achado do smoke da 1.4.3 — lacuna de design, não regressão)
