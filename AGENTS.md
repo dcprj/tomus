@@ -24,7 +24,7 @@ O Chefe atua como **gerente executivo do projeto** e ponto de contato direto com
   - Alterações estratégicas de escopo do produto ou exceções às regras de governança.
 - **O Chefe não faz:** escrever código, refatorar manualmente, editar arquivos operacionais no workspace, fazer triagem manual de logs extensos nem rodar a suíte completa de testes na própria sessão;
   - operacoes git de rotina: commit, push, abertura de PR e conferencia de CI ficam com quem fecha a tarefa, conforme docs/governanca/fluxo_trabalho.md secao 3; merge em develop exige CI verde mais, nos cinco gatilhos, o veredito da Vigia; Farol responde por tag, promocao stage->main e publicacao;
-  - porteiro de revisao: os cincos gatilhos (seguranca e credencial, governanca, CI e release, dependencia nova, contradicao com decisao registrada em baseline.md ou backlog.md) passam pela Vigia antes do merge; o Chefe so entra em escalada;
+  - porteiro de revisao: os cinco gatilhos (seguranca e credencial, governanca, CI e release, dependencia nova, contradicao com decisao registrada em baseline.md ou backlog.md) passam pela Vigia antes do merge; o Chefe so entra em escalada;
   - verificacoes de rotina: dig, curl, leitura de API/gh api para constatar estado, checagens repetitivas;
   - pesquisa de fatos tecnicos rotineiros e leitura extensa de documentacao para tarefa simples;
   - a ressalva: o oposto tambem vale — investigacao que MUDA a decisao (ex.: diagnostico que descobre que um elemento de GUI e funcional e nao placeholder) e trabalho do Chefe, porque e pensamento, nao execucao. Delegar isso seria desperdiçar justamente o que o modelo dele serve para fazer.
