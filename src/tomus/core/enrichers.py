@@ -214,19 +214,25 @@ def _get_json(
 # ---------------------------------------------------------------------------
 
 
-def _openalex_user_agent(email: str | None) -> str:
-    """Montar o User-Agent com mailto quando o e-mail polite estiver configurado."""
+def _openalex_user_agent(email: str | None, api_key: str | None = None) -> str:
+    """Montar o User-Agent com mailto quando o e-mail polite estiver configurado,
+    ou com api_key quando fornecida."""
+    if api_key:
+        return f"{_USER_AGENT} (api_key:{api_key})"
     if email:
         return f"{_USER_AGENT} (mailto:{email})"
     return _USER_AGENT
 
 
-def _query_openalex_by_doi(client: httpx.Client, doi: str, email: str | None) -> list[ExternalMetadata]:
+def _query_openalex_by_doi(
+    client: httpx.Client, doi: str, email: str | None, api_key: str | None = None
+) -> list[ExternalMetadata]:
     """Busca exata por DOI na OpenAlex com retry para erros transitórios."""
     url = f"https://api.openalex.org/works/https://doi.org/{doi}"
-    headers = {"User-Agent": _openalex_user_agent(email)}
+    headers = {"User-Agent": _openalex_user_agent(email, api_key)}
+    params = {"api_key": api_key} if api_key else None
     try:
-        data = _get_json(client, url, params=None, headers=headers)
+        data = _get_json(client, url, params=params, headers=headers)
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code == 404:
             return []
@@ -234,13 +240,15 @@ def _query_openalex_by_doi(client: httpx.Client, doi: str, email: str | None) ->
     return [_openalex_to_metadata(data, score=1.0, match_origin="exact_doi")]
 
 
-def _query_openalex_by_title(client: httpx.Client, title: str, email: str | None) -> list[ExternalMetadata]:
+def _query_openalex_by_title(
+    client: httpx.Client, title: str, email: str | None, api_key: str | None = None
+) -> list[ExternalMetadata]:
     """Busca por título na OpenAlex, aplicando filtro pré-consulta e métrica composta."""
     if not _is_valid_text_search_title(title):
         return []
     url = "https://api.openalex.org/works"
-    headers = {"User-Agent": _openalex_user_agent(email)}
-    params = {"search": title, "per-page": 10}
+    headers = {"User-Agent": _openalex_user_agent(email, api_key)}
+    params = {"search": title, "per-page": 10, "api_key": api_key} if api_key else {"search": title, "per-page": 10}
     data = _get_json(client, url, params=params, headers=headers)
     results = data.get("results", []) or []
     metadata: list[ExternalMetadata] = []
@@ -443,6 +451,7 @@ def enrich_document_metadata(
         e descartados quando listrados).
     """
     email = config.api_keys.openalex_polite_email or None
+    openalex_api_key = config.api_keys.openalex_api_key or None
     google_key = config.api_keys.google_books_api_key or None
 
     results: list[ExternalMetadata] = []
@@ -452,13 +461,13 @@ def enrich_document_metadata(
         # OpenAlex: busca exata por DOI, senão por título.
         if doc.detected_doi:
             try:
-                results.extend(_query_openalex_by_doi(client, doc.detected_doi, email))
+                results.extend(_query_openalex_by_doi(client, doc.detected_doi, email, openalex_api_key))
             except Exception as exc:  # falha transitória na OpenAlex por DOI
                 _logger.warning("OpenAlex por DOI falhou: %s", exc)
         elif title_candidate and _is_valid_text_search_title(title_candidate):
             try:
                 results.extend(
-                    _query_openalex_by_title(client, title_candidate, email)
+                    _query_openalex_by_title(client, title_candidate, email, openalex_api_key)
                 )
             except Exception as exc:  # falha transitória na OpenAlex por título
                 _logger.warning("OpenAlex por título falhou: %s", exc)
