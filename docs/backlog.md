@@ -8,16 +8,6 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ## Prioridade Alta (Próximas Entregas)
 
-### [BUG-UI-02] Validação de Múltiplas Chaves sem Feedback Individual no Campo do Provedor — REABERTO
-- **Status:** Reaberto em 30/11/2026 — o registro da sprint de 28/11 marcou este item como concluído, mas o defeito descrito continua no código
-- **Responsáveis:** Prisma (UX/UI) e Forja (Worker/Validação)
-- **Escopo:** `src/tomus/gui/widgets/preferences_dialog.py` (`_gather_pending_credentials`, `_on_validation_result`, `KeyValidationWorker`), `tests/`
-- **Diagnóstico confirmado (Forja e Prisma, 30/11/2026):** o defeito **não** está no `_gather_pending_credentials()` — esse método (linha ~1380) já foi corrigido e itera sobre todas as chaves. O defeito persiste em **dois outros métodos**: `_provider_has_key()` (linha 696, `edit.text().strip().split(",")[0].strip()`) e `_update_primary_status()` (linha 712, `txt.split(",")[0].strip()`). Ambos validam apenas a primeira chave de um pool separado por vírgula.
-- **Consequência real:** se a primeira chave do campo for inválida mas a segunda válida, o sistema não reconhece que existe chave válida — daí o indicador de provedor ficar incorreto, que era o sintoma original do `[BUG-UI-01]`.
-- **Diagnóstico:** o campo de chave do provedor aceita múltiplas chaves separadas por vírgula, mas só a primeira é testada — as demais são gravadas no `config.toml` sem nunca serem validadas. O feedback visual é um único ✓/✗ por campo, sem distinguir as chaves.
-- **Objetivo:** validar todas as chaves informadas em cada campo e apresentar feedback individual por chave (chave mascarada + status ✓ validado / ✗ 401 / ✗ 403 / ✗ formato inválido), mantendo persistência sempre garantida antes da validação e comportamento não-bloqueante. Alinhar com o feedback por chave do `KeyPoolDialog`.
-- **Nota de processo:** abrir e fechar item se confere no código, não no registro. Este item foi fechado contra a evidência — é exatamente a divergência que a revisão periódica de organização existe para caçar.
-
 ### [BUG-PKG-01] Caminho de Instalação pela GUI no macOS Não Funciona (Gatekeeper)
 - **Status:** Aberto (achado testado por Dario em 29/11/2026) — mitigação documental delegada ao Prisma; correção de build depende de decisão de assinatura
 - **Responsáveis:** Farol (packaging/assinatura) e Prisma (documentação, em andamento)
@@ -34,24 +24,7 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Escopo:** `src/tomus/core/session.py`, `src/tomus/core/pipeline.py`, `src/tomus/storage/organizer.py`, `src/tomus/gui/web/`
 - **Objetivo:** Ao detectar mais de 100 PDFs pendentes na origem, oferecer fatiamento opcional em sub-lotes de 50 ou 100 arquivos, com persistência determinística do progresso por par `(source_dir, target_dir)`, consolidação cumulativa em `manifest.json` e `relatorio_revisao.md` sem sobrescrever lotes anteriores, e banner de retomada ao reabrir o app.
 
-### [FEAT-AUTH-02] Validação Ativa de Chaves no Salvamento (Google Books e Provedores)
-- **Status:** Aberto (parcialmente coberto em Preferências; revisar uniformidade entre provedores e modo offline)
-- **Responsáveis:** Prisma (UX/UI) e Atlas (Foundation)
-- **Escopo:** `src/tomus/gui/widgets/preferences_dialog.py`, `src/tomus/core/key_validator.py`
-- **Objetivo:** Garantir verificação assíncrona uniforme ao salvar credenciais (incluindo Google Books), com feedback contextualizado para HTTP 401/403 e salvamento não-bloqueante quando o usuário estiver offline.
-
 ## Prioridade Média (Enriquecimento, Arquitetura e UX)
-
-### [FEAT-REL-02] Indicar "Beta" na Página de Releases (ao Lado do Release)
-- **Status:** Aberto (pedido do Chefe em 29/11/2026, registrado como backlog — não executar agora)
-- **Responsáveis:** Farol (workflow de release)
-- **Escopo:** `.github/workflows/release.yml`
-- **Contexto:** a release `v1.4.3` foi publicada com `name` = `v1.4.3` (herdado da tag), `draft=false`, `prerelease=false`. Na página de releases o GitHub exibe apenas o selo "Latest", sem nenhuma indicação de que a versão é beta — a GUI já mostra o badge `v1.4.3 Beta` (modal Sobre), então a página de releases fica inconsistente com o produto.
-- **Causa técnica:** o passo `Criar ou Atualizar Release no GitHub` usa `softprops/action-gh-release` sem os inputs `name:` e `prerelease:`. Sem `name:`, o título da release é o nome da tag; sem `prerelease:`, o GitHub não aplica o rótulo "Pre-release".
-- **Caminhos possíveis (decisão a tomar na execução):** (1) `name: "v${VERSION} Beta"` — o texto "Beta" passa a aparecer ao lado do release, **mantendo** o selo "Latest" (a versão continua sendo a mais recente); (2) `prerelease: true` — o GitHub exibe "Pre-release" e **deixa** de mostrar "Latest" (muda o comportamento de atualização para o usuário); (3) ambos. O `PY_VERSION` já é extraído no passo `Extrair notas do release`, então o nome pode ser derivado da versão sem passo novo.
-- **Ressalva:** a opção (2) não é só cosmética — marca o release como pré-lançamento e tem consequência em como o GitHub o apresenta; avaliar antes de promover a versão final.
-- **Relacionado:** superfície de release do `[PROD-BETA-01]` (identificar beta nas superfícies oficiais) — este item recorta apenas a página de releases, sem tocar na tag.
-- **Achado secundário no mesmo arquivo:** o corpo do release (`release_body.md`, gerado no passo `Extrair notas do release`) ainda afirma "Este release é um **rascunho**" mesmo depois de promovido com `gh release edit <TAG> --draft=false` — texto falso para quem lê a release publicada. Corrigir junto ou em item próprio.
 
 ### [REFACT-MOD-01] Modularização Gradual dos 4 Módulos Monolíticos
 - **Status:** Aberto (pré-requisito técnico antes de `[FEAT-BATCH-01]` e da v2.0)
@@ -106,14 +79,6 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ## Qualidade e Automação de Smoke
 
-### [FEAT-QA-02] Snapshot Canônico e Conjunto de Referência do Smoke
-- **Status:** Aberto
-- **Responsáveis:** Agente Windows (VM) e Farol (documentação)
-- **Escopo:** VM `Tomus-QA-Win11-x64`, `packaging/smoke_check_windows.py`, documentação de release
-- **Achado:** o snapshot `PFDs_para_testes_no_disco_c` (nome com typo) **não** tem a conta `tomusagent`, portanto a credencial falha ali e ele não serve para execução autônoma. A base que funciona é **`tomusagent_com_pdfs`**, que tem conta e PDFs.
-- **Objetivo:** tornar `tomusagent_com_pdfs` a base canônica do smoke (renomear `PFDs_para_testes_no_disco_c` ou documentar explicitamente a distinção, para que ninguém repita o erro), e manter uma subpasta `pdfs_teste/` com **10 PDFs de referência** cobrindo variedade de tipos documentais (livro, revista, tese, artigo), de tamanhos (ao menos um pequeno e um grande), pelo menos um arquivo escaneado sem camada de texto (para exercitar o OCR) e anos distintos, sem duplicatas óbvias.
-- **Benefício:** conjunto fixo transforma o smoke em teste reproduzível — mesmos arquivos em toda release, resultado comparável entre execuções, e variação no número de organizados passa a indicar regressão em vez de sorte da amostra.
-
 ### [FEAT-QA-03] Smoke do Pipeline Não Valida `used_ocr` (Confiança Falsa)
 - **Status:** Aberto (achado no smoke Windows da 1.4.3, 28/11/2026)
 - **Responsáveis:** Forja (script)
@@ -122,16 +87,6 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Por que é grave:** um smoke que passa com o caminho principal quebrado é pior que nenhum smoke — gera confiança falsa. O conjunto de referência existe justamente para exercitar o OCR nos arquivos escaneados; sem a verificação, os 10 PDFs de referência poderiam ser trocados por 10 digitais sem ninguém notar.
 - **Correção:** incluir `used_ocr` como campo conferido e falhar se qualquer escaneado do conjunto de referência vier `False`. Exigir que o conjunto mantenha ao menos 2 arquivos sem camada de texto.
 - **Como a falha foi detectada:** por acerto de ambiente feito pelo Agente Windows ao corrigir os runtimes, não pelo smoke. Registrado como aprendizado: a validação não pode depender de o operador perceber o sintoma.
-
-### [FEAT-QA-04] Documentar Setup do venv do Smoke (Runtimes VC++ e Diretório Correto)
-- **Status:** Aberto
-- **Responsáveis:** Agente Windows (VM) e Farol (documentação)
-- **Escopo:** documentação de smoke
-- **Contexto:** no smoke Windows o venv exigiu **quatro** runtimes VC++ (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll e MSVCP140_1.dll), copiados para o diretório do `.pyd` que os importa — 3 em `site-packages/pymupdf` e 4 em `site-packages/onnxruntime/capi`. O mecanismo é o `LOAD_WITH_ALTERED_SEARCH_PATH`: o `.pyd` pede busca no próprio diretório, e a pasta do binário do Python não participa.
-- **Armadilhas registradas:** copiar para `Scripts` ou `System32` **não** funciona; o quarto runtime não existe em lugar algum do sistema e foi encontrado lendo a tabela de imports declarada no `.pyd`, não por tentativa — e veio de `_internal\PySide6\` do nosso próprio bundle.
-- **Benefício:** quem montar venv de smoke novo a partir do snapshot canônico `tomusagent_com_pdfs_teste_v3` não precisa redescobrir nada disso.
-
-## Decisões de Produto (Sem Prazo Definido)
 
 ### [PROD-BETA-01] Identificar o Tomus como Versão Beta nas Superfícies Oficiais
 - **Status:** Aberto (aguardando definição de momento por Dario)
