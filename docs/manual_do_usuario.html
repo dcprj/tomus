@@ -219,7 +219,7 @@
           <li>Dê um duplo clique no arquivo <code>.dmg</code> baixado para abrir a janela de instalação.</li>
           <li>Arraste o ícone do <strong>Tomus</strong> para a pasta <strong>Aplicativos</strong>.</li>
           <li>Abra o Tomus pelo Launchpad ou pelo Finder.</li>
-          <li><strong>Primeira abertura (Gatekeeper):</strong> se o macOS alertar que o desenvolvedor não pôde ser verificado, clique em <strong>Abrir Mesmo Assim</strong> em <em>Ajustes do Sistema › Privacidade e Segurança</em>. Você só precisará fazer isso uma vez.</li>
+          <li><strong>Primeira abertura (Gatekeeper):</strong> execute o comando do Terminal: <code>xattr -cr /Applications/Tomus.app</code> para remover a quarentena da Apple (atributo com.apple.quarantine), permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper. Clicar com o botão direito e selecionar Abrir NÃO funciona neste build - o bloqueio persiste e o app não inicia.</li>
         </ol>
 
         <h3>2.2 Instalação no Windows</h3>

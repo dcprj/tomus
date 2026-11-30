@@ -691,15 +691,15 @@
           </p>
           <div class="callout-instructions">
             <div class="inst-item">
-              <strong>Opção 1 (Interface Gráfica):</strong> No Finder, acesse sua pasta <code>/Aplicativos</code>, clique com o botão direito (ou Control + clique) no ícone do <strong>Tomus</strong> e selecione <strong>Abrir</strong>.
-            </div>
-            <div class="inst-item">
-              <strong>Opção 2 (Terminal rápido):</strong> Execute o comando de autorização:
+              <strong>Opção 1 (Terminal — método válido neste build):</strong> Execute o comando de autorização:
               <div class="code-pill">
                 <code>xattr -cr /Applications/Tomus.app</code>
                 <button class="btn-copy-code" data-code="xattr -cr /Applications/Tomus.app" title="Copiar comando">Copiar</button>
               </div>
               <p class="code-note"><strong>O que faz:</strong> remove a quarentena da Apple (<em>atributo com.apple.quarantine</em>) colocada automaticamente em arquivos baixados da internet, permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper.</p>
+            </div>
+            <div class="inst-item" style="color: #DC2626;">
+              <strong>Opção 2 (Interface Gráfica — NÃO funciona neste build):</strong> No Finder, clicar com o botão direito (ou Control + clique) no ícone do <strong>Tomus</strong> em <code>/Aplicativos</code> e selecionar <strong>Abrir</strong> <span style="color:#DC2626;"><strong>não abre o aplicativo</strong></span> nesta versão. O bloqueio do Gatekeeper persiste e o app não inicia. Use o comando do Terminal acima.
             </div>
           </div>
         </div>
