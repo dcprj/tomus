@@ -30,6 +30,9 @@ e este projeto adota versionamento semântico ([Semantic Versioning](https://sem
 ### GitHub Pages / domínio
 - **GitHub Pages / domínio:** tomus.app.br no ar. Configuração: 4 registros A do GitHub no apex (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), CNAME de www para dcprj.github.io, docs/CNAME no repo, custom domain em Settings → Pages, Enforce HTTPS ligado. Certificado cobre tomus.app.br e www.tomus.app.br, expira 2027-02-27 (renovação automática). **Lição operacional:** com DNS correto e status built mas certificado pendente, rebuild do Pages não resolve — foi tentado, o build fica em building e o certificado continua pendente; o que destravou foi remover o domínio personalizado, readicionar e marcar forçar HTTPS pela interface do GitHub. Equivalente por API não testado.
 
+### Smoke Windows (automação)
+- Avaliada a automação de clique na GUI por FlaUI e pywinauto — veredito negativo: controles QtWebEngine não expõem elementos internos para UIA, e seletor quebrado devolve 'elemento não encontrado', que parece falha do aplicativo (falso negativo, o pior cenário em smoke de release). Caminho principal mantido: A (instalação) + B (boot + pipeline pela API do core). Caminho futuro registrado: DevTools Protocol via QTWEBENGINE_CHROMIUM_FLAGS com remote-debugging-port e DOM por Playwright, bloqueado pela limitação de logon interativo na VM de QA. Limpeza da VM: no-op verificado em três camadas — a tarefa agendada e a instância em sessão 0 não existem no snapshot canônico v3, que segue canônico sem v4.
+
 ## [1.4.2] - publicada em 2026-11-28
 
 ### Novidades da release 1.4.2
