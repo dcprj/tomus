@@ -966,19 +966,40 @@ class WebBridge(QObject):
     # ------------------------------------------------------------------ #
 
     @Slot(result=str)
-    def gerarQrCodePix(self) -> str:
+    def gerarQrCodePix(self, valor_centavos: int | None = None) -> str:
         """Gerar QR Code Pix EMVCo para a chave do Tomus.
 
         Retorna uma string data:image/png;base64,... com o QR Code pronto para
-        exibição em  da GUI. Usa a biblioteca 'segno' (Python puro, sem
+        exibição na GUI. Usa a biblioteca 'segno' (Python puro, sem
         dependência externa de runtime). Retorna JSON com {'qr': 'data:...'}
         ou {'error': 'mensagem'} em caso de falha.
+
+        Parâmetros:
+            valor_centavos: valor da contribuição em centavos. None (padrão)
+                ou 0 gera um QR SEM campo de valor (doação aberta — o pagador
+                escolhe a quantia no app do banco). O parâmetro é mantido
+                apenas para compatibilidade com chamadas futuras; o
+                comportamento padrão é sempre sem valor. Um valor negativo
+                ou inválido resulta em erro no retorno JSON, sem exceção.
         """
         try:
             import base64
             import io
 
             import segno
+
+            # Validar o valor informado (se houver).
+            valor_str: str | None = None
+            if valor_centavos is not None:
+                if not isinstance(valor_centavos, int) or isinstance(
+                    valor_centavos, bool
+                ):
+                    raise ValueError("valor_centavos deve ser um inteiro")
+                if valor_centavos < 0:
+                    raise ValueError("valor_centavos não pode ser negativo")
+                if valor_centavos > 0:
+                    valor_str = f"{valor_centavos / 100:.2f}"
+                # valor_centavos == 0 → valor_str permanece None (doação aberta)
 
             # Payload EMVCo BR Code para Pix (estático)
             payload = (
@@ -989,7 +1010,11 @@ class WebBridge(QObject):
                 "dpinheiro+tomus@gmail.com"
                 "52040000"  # Merchant Category Code
                 "5303986"  # Transaction Currency (BRL)
-                "540510.00"  # Transaction Amount (10.00)
+            )
+            # Campo de valor (54) apenas quando informado.
+            if valor_str is not None:
+                payload += f"54{len(valor_str):02d}{valor_str}"
+            payload += (
                 "5802BR"  # Country Code
                 "5925Dario Pinheiro"  # Merchant Name
                 "6009Sao Paulo"  # Merchant City
@@ -997,7 +1022,7 @@ class WebBridge(QObject):
                 "6304"  # CRC16 placeholder
             )
 
-            # Calcular CRC16-CCITF para o payload
+            # Calcular CRC16-CCITT para o payload
             def crc16_ccitt(data: str) -> str:
                 crc = 0xFFFF
                 for byte in data.encode():
@@ -1013,23 +1038,30 @@ class WebBridge(QObject):
             payload_completo = payload + crc16_ccitt(payload)
 
             # Gerar QR Code com segno
-            qr = segno.make(payload_completo, error='M')
+            qr = segno.make(payload_completo, error="M")
 
             # Salvar em buffer de memória como PNG
             buf = io.BytesIO()
-            qr.save(buf, kind='png', scale=8)
+            qr.save(buf, kind="png", scale=8)
             buf.seek(0)
-            img_b64 = base64.b64encode(buf.read()).decode('ascii')
+            img_b64 = base64.b64encode(buf.read()).decode("ascii")
 
-            return json.dumps({
-                "success": True,
-                "qr": f"data:image/png;base64,{img_b64}",
-                "payload": payload_completo,
-            }, ensure_ascii=False)
+            return json.dumps(
+                {
+                    "success": True,
+                    "qr": f"data:image/png;base64,{img_b64}",
+                    "payload": payload_completo,
+                },
+                ensure_ascii=False,
+            )
 
+        except (ValueError, TypeError) as exc:
+            # Valor inválido: erro no retorno JSON, sem exceção.
+            return json.dumps(
+                {"success": False, "error": str(exc)}, ensure_ascii=False
+            )
         except Exception as exc:
             print(f"[WebBridge] Erro ao gerar QR Code Pix: {exc}", file=sys.stderr)
-            return json.dumps({
-                "success": False,
-                "error": str(exc),
-            }, ensure_ascii=False)
+            return json.dumps(
+                {"success": False, "error": str(exc)}, ensure_ascii=False
+            )
