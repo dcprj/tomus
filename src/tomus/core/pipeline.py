@@ -240,6 +240,7 @@ def _record_materialization_error(
     organizer: LibraryOrganizer,
     finalize_lock: threading.RLock,
     used_ocr: bool,
+    texto_extraido: bool,
     emit_terminal: Any,
     stage_label: str,
     exc: Exception,
@@ -262,6 +263,7 @@ def _record_materialization_error(
                 sha256,
                 f"Organizer falhou ({stage_label}): {clean}",
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
             )
     except Exception:
         # Fallback secundário: adicionar FileManifestEntry ERROR diretamente
@@ -272,6 +274,7 @@ def _record_materialization_error(
             sha256=sha256,
             status=ProcessStatus.ERROR,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             error_message=f"Organizer falhou ({stage_label}): {clean}",
         )
         organizer.entries.append(entry)
@@ -304,6 +307,7 @@ def _process_one(
     """Processar um único PDF válido através dos 5 estágios."""
     source_path = scanned.path
     sha256 = scanned.sha256
+    texto_extraido = False
 
     def _emit_terminal(
         stage: str,
@@ -420,6 +424,7 @@ def _process_one(
                             filename=filename,
                             sha256=sha256,
                             used_ocr=used_ocr,
+                            texto_extraido=texto_extraido,
                             classification=classification,
                         )
                 except Exception as exc:
@@ -429,6 +434,7 @@ def _process_one(
                         organizer=organizer,
                         finalize_lock=finalize_lock,
                         used_ocr=used_ocr,
+                        texto_extraido=texto_extraido,
                         emit_terminal=_emit_terminal,
                         stage_label="cache hit",
                         exc=exc,
@@ -473,6 +479,7 @@ def _process_one(
     try:
         with finalize_lock:
             doc: ExtractedDocument = extract_document_content(source_path, sha256)
+        texto_extraido = bool(doc.sampled_text)
     except Exception as exc:
         _emit(
             emit,
@@ -587,11 +594,6 @@ def _process_one(
 
     classification = _classification_to_dict(result)
     classification["paginas_pdf"] = doc.total_pages
-    # Campo que indica se o documento tem texto extraível (não é escaneado).
-    # Usado pelo smoke para distinguir PDF digital (com texto) de PDF escaneado
-    # (sem texto), evitando falso positivo quando used_ocr=False em documento
-    # que nunca precisou de OCR.
-    classification["texto_extraido"] = bool(doc.sampled_text)
 
     # [BUG-ENRICH-01] Para fascículos de Revista, preencher periodico/journal_name
     # com o title quando não houver periódico identificado, e nunca injetar
@@ -742,6 +744,7 @@ def _process_one(
                     filename=filename,
                     sha256=sha256,
                     used_ocr=doc.used_ocr,
+                    texto_extraido=texto_extraido,
                     classification=classification,
                 )
                 effective_model = result.model_name or model_name
@@ -768,6 +771,7 @@ def _process_one(
                     sha256=sha256,
                     reason=reason,
                     used_ocr=doc.used_ocr,
+                    texto_extraido=texto_extraido,
                     classification=classification,
                 )
                 _emit_terminal(
@@ -784,6 +788,7 @@ def _process_one(
             organizer=organizer,
             finalize_lock=finalize_lock,
             used_ocr=doc.used_ocr,
+            texto_extraido=texto_extraido,
             emit_terminal=_emit_terminal,
             stage_label="estagio 5",
             exc=exc,

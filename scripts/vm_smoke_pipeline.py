@@ -85,9 +85,13 @@ def _verificar_ocr(entries: list[dict]) -> dict:
     """Verifica se todos os documentos escaneados vieram com used_ocr=True.
 
     Um documento é considerado "escaneado" quando não tem texto extraível
-    (campo ``texto_extraido`` é False ou ausente). Para esses, exige-se
+    (campo ``texto_extraido`` é False). Para esses, exige-se
     ``used_ocr=True``. Documentos digitais (com texto extraído) não entram
     na contagem, independentemente do valor de ``used_ocr``.
+
+    Campos ausentes na entrada do manifest nunca defaultam para False:
+    se ``texto_extraido`` ou ``used_ocr`` estiverem ausentes, o verificador
+    reporta o campo ausente no manifest e o documento entra como falha.
 
     Retorna dicionário com:
       - escaneados: número de documentos sem texto extraído
@@ -102,20 +106,31 @@ def _verificar_ocr(entries: list[dict]) -> dict:
 
     for entry in entries:
         classificacao = entry.get("classification") or {}
+        titulo = classificacao.get("title", entry.get("source_path", "?"))
+
+        # Campos ausentes nunca defaultam para False: reportam e falham.
+        if "texto_extraido" not in entry:
+            falhas.append(
+                f"Campo ausente no manifest: 'texto_extraido' no documento '{titulo}'."
+            )
+            continue
+        if "used_ocr" not in entry:
+            falhas.append(
+                f"Campo ausente no manifest: 'used_ocr' no documento '{titulo}'."
+            )
+            continue
+
         # Um documento é "escaneado" se não tem texto extraído.
-        tem_texto_extraido = classificacao.get("texto_extraido", False)
-        if tem_texto_extraido:
+        if entry["texto_extraido"]:
             # Documento digital: não entra na contagem de OCR.
             continue
         escaneados += 1
-        used_ocr = classificacao.get("used_ocr")
-        if used_ocr is True:
+        if entry["used_ocr"] is True:
             com_ocr += 1
         else:
-            # used_ocr é False, None ou ausente: trata como não exercitado.
             falhas.append(
                 f"OCR não exercitado no documento "
-                f"'{classificacao.get('title', entry.get('source_path', '?'))}' "
+                f"'{titulo}' "
                 f"(escaneado sem OCR efetivo)."
             )
 

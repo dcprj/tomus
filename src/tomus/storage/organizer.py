@@ -1187,6 +1187,7 @@ class LibraryOrganizer:
         filename: str,
         sha256: str,
         used_ocr: bool = False,
+        texto_extraido: bool = False,
         classification: dict[str, Any] | None = None,
         duplicate: bool = False,
     ) -> FileManifestEntry:
@@ -1323,6 +1324,7 @@ class LibraryOrganizer:
                 sha256=sha256,
                 status=status,
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
             self.entries.append(entry)
@@ -1353,6 +1355,7 @@ class LibraryOrganizer:
                 sha256=sha256,
                 status=status,
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
             self.entries.append(entry)
@@ -1398,6 +1401,7 @@ class LibraryOrganizer:
                 sha256=sha256,
                 status=status,
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
             self.entries.append(entry)
@@ -1427,6 +1431,7 @@ class LibraryOrganizer:
             sha256=sha256,
             status=status,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             classification=cls_enriched,
         )
         self.entries.append(entry)
@@ -1438,6 +1443,7 @@ class LibraryOrganizer:
         sha256: str,
         reason: str,
         used_ocr: bool = False,
+        texto_extraido: bool = False,
         classification: dict[str, Any] | None = None,
         forcar_copia: bool = False,
     ) -> FileManifestEntry:
@@ -1476,6 +1482,7 @@ class LibraryOrganizer:
             sha256=sha256,
             status=ProcessStatus.MANUAL_REVIEW,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             classification=classification,
             error_message=reason,
         )
@@ -1679,6 +1686,7 @@ class LibraryOrganizer:
         sha256: str,
         error_message: str,
         used_ocr: bool = False,
+        texto_extraido: bool = False,
     ) -> FileManifestEntry:
         """Registrar um erro (arquivo corrompido etc.) em revisao_manual."""
         revisao_dir = self.target_dir / REVISAO_DIR
@@ -1715,6 +1723,7 @@ class LibraryOrganizer:
             sha256=sha256,
             status=ProcessStatus.ERROR,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             error_message=error_message,
         )
         self.entries.append(entry)
