@@ -378,6 +378,7 @@ def _process_one(
             )
             classification = _apply_canonical_normalization(cached)
             used_ocr = bool(classification.get("used_ocr", False))
+            texto_extraido = bool(classification.get("texto_extraido", False))
             confidence = float(classification.get("confidence_score", 0.0))
             if confidence >= config.general.confidence_min:
                 subarea_clean = (classification.get("subarea") or "Geral").strip() or "Geral"
@@ -420,6 +421,7 @@ def _process_one(
                             filename=filename,
                             sha256=sha256,
                             used_ocr=used_ocr,
+                            texto_extraido=texto_extraido,
                             classification=classification,
                         )
                 except Exception as exc:
@@ -473,6 +475,7 @@ def _process_one(
     try:
         with finalize_lock:
             doc: ExtractedDocument = extract_document_content(source_path, sha256)
+        texto_extraido = bool(doc.sampled_text)
     except Exception as exc:
         _emit(
             emit,
@@ -742,6 +745,7 @@ def _process_one(
                     filename=filename,
                     sha256=sha256,
                     used_ocr=doc.used_ocr,
+                    texto_extraido=texto_extraido,
                     classification=classification,
                 )
                 effective_model = result.model_name or model_name

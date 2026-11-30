@@ -1187,6 +1187,7 @@ class LibraryOrganizer:
         filename: str,
         sha256: str,
         used_ocr: bool = False,
+        texto_extraido: bool = False,
         classification: dict[str, Any] | None = None,
         duplicate: bool = False,
     ) -> FileManifestEntry:
@@ -1323,6 +1324,7 @@ class LibraryOrganizer:
                 sha256=sha256,
                 status=status,
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
             self.entries.append(entry)
@@ -1353,10 +1355,9 @@ class LibraryOrganizer:
                 sha256=sha256,
                 status=status,
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
-            self.entries.append(entry)
-            return entry
 
         if verdict == "OBSOLETE" and matched_canon is not None and winner == "inc":
             nome_final, _ = _resolve_collision(
@@ -1398,6 +1399,7 @@ class LibraryOrganizer:
                 sha256=sha256,
                 status=status,
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
             self.entries.append(entry)
@@ -1427,6 +1429,7 @@ class LibraryOrganizer:
             sha256=sha256,
             status=status,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             classification=cls_enriched,
         )
         self.entries.append(entry)
@@ -1438,6 +1441,7 @@ class LibraryOrganizer:
         sha256: str,
         reason: str,
         used_ocr: bool = False,
+        texto_extraido: bool = False,
         classification: dict[str, Any] | None = None,
         forcar_copia: bool = False,
     ) -> FileManifestEntry:
@@ -1476,6 +1480,7 @@ class LibraryOrganizer:
             sha256=sha256,
             status=ProcessStatus.MANUAL_REVIEW,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             classification=classification,
             error_message=reason,
         )

@@ -177,6 +177,7 @@ class FileManifestEntry(BaseModel):
     sha256: str
     status: ProcessStatus
     used_ocr: bool = False
+    texto_extraido: bool = False
     classification: dict[str, Any] | None = None
     error_message: str | None = None
 

@@ -103,12 +103,12 @@ def _verificar_ocr(entries: list[dict]) -> dict:
     for entry in entries:
         classificacao = entry.get("classification") or {}
         # Um documento é "escaneado" se não tem texto extraído.
-        tem_texto_extraido = classificacao.get("texto_extraido", False)
+        tem_texto_extraido = entry.get("texto_extraido", False)
         if tem_texto_extraido:
             # Documento digital: não entra na contagem de OCR.
             continue
         escaneados += 1
-        used_ocr = classificacao.get("used_ocr")
+        used_ocr = entry.get("used_ocr")
         if used_ocr is True:
             com_ocr += 1
         else:
