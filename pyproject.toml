@@ -35,9 +35,6 @@ dev = [
     "ruff",
 ]
 
-[project.scripts]
-tomus = "tomus.cli.main:app"
-
 [project.gui-scripts]
 tomus-gui = "tomus.gui.app:main"
 
@@ -65,6 +62,4 @@ line-length = 120
 select = ["E", "F", "B", "I", "PIE", "S110", "UP"]
 ignore = ["E501"]
 
-[tool.ruff.lint.per-file-ignores]
-"src/tomus/cli/main.py" = ["B008", "E402"]
-"src/tomus/core/models.py" = ["UP042", "PIE796"]
+[tool.ruff.lint]"src/tomus/core/models.py" = ["UP042", "PIE796"]
