@@ -136,50 +136,6 @@ Conclua a instalação e inicie o Tomus pelo Menu Iniciar ou pelo atalho da Áre
 
 ---
 
-### 4. Instalação via Python / Terminal (Desenvolvedores)
-
-Se você é desenvolvedor ou prefere executar o Tomus via ambiente Python:
-
-**macOS / Linux:**
-```bash
-# Clonar o repositório
-git clone https://github.com/dcprj/tomus.git
-cd tomus
-
-# Criar e ativar ambiente virtual
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Instalar dependências
-pip install -e ".[dev]"
-
-# Iniciar a interface gráfica (Desktop GUI)
-tomus-gui
-# ou:
-tomus gui
-```
-
-**Windows (PowerShell):**
-```powershell
-# Clonar o repositório
-git clone https://github.com/dcprj/tomus.git
-cd tomus
-
-# Criar e ativar ambiente virtual
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-
-# Instalar dependências
-pip install -e ".[dev]"
-
-# Iniciar a interface gráfica (Desktop GUI)
-tomus-gui
-# ou:
-tomus gui
-```
-
----
-
 ## 5. Primeiro Uso do Tomus — Guia Didático
 
 Esta seção é para quem está usando o Tomus pela primeira vez e não tem familiaridade com chaves de API ou modelos de linguagem (LLM). Não é necessário saber programar nem entender de inteligência artificial para começar.
