@@ -51,6 +51,7 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Escopo:** backend de geração de imagem, `src/tomus/gui/web/`
 - **Objetivo:** gerar QR Code EMVCo BR Code válido no backend com biblioteca Python pura (ex.: `segno`, sem dependência de runtime externo) e servir a imagem para o modal. Critério de aceitação testável: **um aplicativo bancário lê o QR** e o payload EMVCo corresponde à chave Pix configurada.
 - **Aprendizado:** itens que declaram integração externa (QR, API, formato de arquivo) precisam de critério de aceitação que valide a integração, não apenas que o código não quebra.
+- **Decisão do Dario (30/11):** o valor da contribuição é definido pelo pagador no app do banco; o QR Code Pix NÃO leva campo de valor no payload EMVCo BR Code. Não há valor hardcoded nem campo de valor na GUI. O parâmetro `valor_centavos` de `gerarQrCodePix` é mantido apenas por compatibilidade (default `None` = sem valor). Isso supera a ressalva (d) do PR #54 (chave Pix e valor hardcoded).
 
 ### [FEAT-UX-07] Badge da Versão na Barra de Status (Rodapé)
 - **Status:** Aberto (pedido do Chefe em 29/11/2026, registrado como backlog — não executar agora)
