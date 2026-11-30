@@ -240,6 +240,7 @@ def _record_materialization_error(
     organizer: LibraryOrganizer,
     finalize_lock: threading.RLock,
     used_ocr: bool,
+    texto_extraido: bool,
     emit_terminal: Any,
     stage_label: str,
     exc: Exception,
@@ -262,6 +263,7 @@ def _record_materialization_error(
                 sha256,
                 f"Organizer falhou ({stage_label}): {clean}",
                 used_ocr=used_ocr,
+                texto_extraido=texto_extraido,
             )
     except Exception:
         # Fallback secundário: adicionar FileManifestEntry ERROR diretamente
@@ -272,6 +274,7 @@ def _record_materialization_error(
             sha256=sha256,
             status=ProcessStatus.ERROR,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             error_message=f"Organizer falhou ({stage_label}): {clean}",
         )
         organizer.entries.append(entry)
@@ -304,6 +307,7 @@ def _process_one(
     """Processar um único PDF válido através dos 5 estágios."""
     source_path = scanned.path
     sha256 = scanned.sha256
+    texto_extraido = False
 
     def _emit_terminal(
         stage: str,
@@ -378,7 +382,6 @@ def _process_one(
             )
             classification = _apply_canonical_normalization(cached)
             used_ocr = bool(classification.get("used_ocr", False))
-            texto_extraido = bool(classification.get("texto_extraido", False))
             confidence = float(classification.get("confidence_score", 0.0))
             if confidence >= config.general.confidence_min:
                 subarea_clean = (classification.get("subarea") or "Geral").strip() or "Geral"
@@ -590,11 +593,6 @@ def _process_one(
 
     classification = _classification_to_dict(result)
     classification["paginas_pdf"] = doc.total_pages
-    # Campo que indica se o documento tem texto extraível (não é escaneado).
-    # Usado pelo smoke para distinguir PDF digital (com texto) de PDF escaneado
-    # (sem texto), evitando falso positivo quando used_ocr=False em documento
-    # que nunca precisou de OCR.
-    classification["texto_extraido"] = bool(doc.sampled_text)
 
     # [BUG-ENRICH-01] Para fascículos de Revista, preencher periodico/journal_name
     # com o title quando não houver periódico identificado, e nunca injetar
@@ -772,6 +770,7 @@ def _process_one(
                     sha256=sha256,
                     reason=reason,
                     used_ocr=doc.used_ocr,
+                    texto_extraido=texto_extraido,
                     classification=classification,
                 )
                 _emit_terminal(
