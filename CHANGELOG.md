@@ -35,6 +35,9 @@ Um botão discreto na barra superior abre um modal com a chave Pix e um QR Code 
 - O indicador de provedor validado na tela principal agora acompanha corretamente a troca de provedor
 - O seletor de provedor mostra apenas opções com chave válida
 
+### Instalação no macOS
+- A documentação passa a indicar o Terminal como método válido para a primeira execução (`xattr -cr /Applications/Tomus.app`) e avisa que o atalho pelo Finder não funciona neste build. A assinatura paga de desenvolvedor não será usada nesta fase.
+
 ### Site
 - Pagina de releases: o nome da release agora exibe a versao acompanhada de Beta (ex.: v1.4.4 Beta), mantendo o selo de versao mais recente — a pagina de releases fica consistente com o badge que a interface ja mostra.
 
