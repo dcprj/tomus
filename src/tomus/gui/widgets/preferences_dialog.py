@@ -689,11 +689,7 @@ class PreferencesDialog(QDialog):
         layout.addLayout(footer_layout)
 
     def _provider_has_key(self, prov: str) -> bool:
-        """Verifica se um provedor possui pelo menos uma chave válida no pool.
-
-        Itera sobre TODAS as chaves separadas por vírgula, não apenas a primeira.
-        Retorna True se qualquer chave do pool for sintaticamente válida.
-        """
+        """Verifica se um provedor possui chave configurada e com formato sintático válido."""
         field_name = f"{prov}_api_key"
         edit = self._fields.get(field_name)
         if edit and edit.text().strip():
@@ -714,7 +710,6 @@ class PreferencesDialog(QDialog):
         edit = self._fields.get(field_name)
         txt = edit.text().strip() if edit else ""
         if txt:
-            # Valida TODAS as chaves do pool; a primeira válida vira a primária.
             keys = [k.strip() for k in txt.split(",") if k.strip()]
             if not keys:
                 self.lbl_primary_key_status.setText("⚠️ Sem chave cadastrada")

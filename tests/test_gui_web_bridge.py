@@ -704,3 +704,133 @@ def test_recolocar_na_fila_aceita_caminho_dentro_da_raiz(tmp_path, monkeypatch):
     assert resultado_dict.get("success") is True
 
 
+# --------------------------------------------------------------------------- #
+# Testes de cobertura: Achado BUG-UI-02 — _provider_has_key e _update_primary_status
+# devem validar que PELO MENOS UMA chave do pool (separadas por vírgula) é válida,
+# não apenas a primeira. Uma chave inválida não pode esconder uma chave válida.
+# --------------------------------------------------------------------------- #
+def test_provider_has_key_aceita_pool_com_uma_valida_e_uma_invalida(
+    tmp_path, monkeypatch
+):
+    """_provider_has_key deve retornar True quando pelo menos uma chave do pool é válida."""
+    from tomus.gui.widgets.preferences_dialog import PreferencesDialog
+
+    monkeypatch.chdir(tmp_path)
+    cfg = AppConfig()
+    cfg.api_keys.gemini_api_key = "AIzaSyValidKey0000000000, InvalidKey123456789"
+
+    get_qapp()
+    dlg = PreferencesDialog(cfg, config_path=tmp_path / "config.toml")
+
+    assert dlg._provider_has_key("gemini") is True
+    dlg.close()
+
+
+def test_provider_has_key_rejeita_pool_todas_invalidas(tmp_path, monkeypatch):
+    """_provider_has_key deve retornar False quando todas as chaves do pool são inválidas."""
+    from tomus.gui.widgets.preferences_dialog import PreferencesDialog
+
+    monkeypatch.chdir(tmp_path)
+    cfg = AppConfig()
+    get_qapp()
+    dlg = PreferencesDialog(cfg, config_path=tmp_path / "config.toml")
+
+    # Duas chaves inválidas (ambas sem prefixo oficial)
+    dlg._fields["gemini_api_key"].setText("InvalidKey123456789, AnotherInvalid000000000")
+
+    assert dlg._provider_has_key("gemini") is False
+    dlg.close()
+
+
+def test_provider_has_key_aceita_pool_todas_validas(tmp_path, monkeypatch):
+    """_provider_has_key deve retornar True quando todas as chaves do pool são válidas."""
+    from tomus.gui.widgets.preferences_dialog import PreferencesDialog
+
+    monkeypatch.chdir(tmp_path)
+    cfg = AppConfig()
+    get_qapp()
+    dlg = PreferencesDialog(cfg, config_path=tmp_path / "config.toml")
+
+    # Duas chaves válidas (ambas com prefixo AIzaSy)
+    dlg._fields["gemini_api_key"].setText(
+        "AIzaSyValidKey0000000000, AIzaSyAnotherValidKey00000000"
+    )
+
+    assert dlg._provider_has_key("gemini") is True
+    dlg.close()
+
+
+def test_update_primary_status_mostra_configurada_quando_pool_tem_uma_valida(
+    tmp_path, monkeypatch
+):
+    """_update_primary_status deve mostrar '✓ Chave Configurada' quando pelo menos
+    uma chave do pool é válida (a primeira válida vira a primária)."""
+    from tomus.gui.widgets.preferences_dialog import PreferencesDialog
+
+    monkeypatch.chdir(tmp_path)
+    cfg = AppConfig()
+    cfg.api_keys.gemini_api_key = "AIzaSyValidKey0000000000, InvalidKey123456789"
+
+    get_qapp()
+    dlg = PreferencesDialog(cfg, config_path=tmp_path / "config.toml")
+
+    dlg.cmb_primary.setCurrentText("gemini")
+    dlg._update_primary_status()
+
+    status = dlg.lbl_primary_key_status.text()
+    assert "Chave Configurada" in status
+    assert "Formato Inválido" not in status
+    dlg.close()
+
+
+def test_update_primary_status_mostra_formato_invalido_quando_todas_invalidas(
+    tmp_path, monkeypatch
+):
+    """_update_primary_status deve mostrar '⚠️ Formato Inválido' quando nenhuma
+    chave do pool é válida."""
+    from tomus.gui.widgets.preferences_dialog import PreferencesDialog
+
+    monkeypatch.chdir(tmp_path)
+    cfg = AppConfig()
+    get_qapp()
+    dlg = PreferencesDialog(cfg, config_path=tmp_path / "config.toml")
+
+    # Seleciona gemini como provedor primário
+    dlg.cmb_primary.setCurrentText("gemini")
+    # Duas chaves inválidas
+    dlg._fields["gemini_api_key"].setText("InvalidKey123456789, AnotherInvalid000000000")
+
+    dlg._update_primary_status()
+
+    status = dlg.lbl_primary_key_status.text()
+    assert "Formato Inválido" in status
+    assert "Chave Configurada" not in status
+    dlg.close()
+
+
+def test_update_primary_status_mostra_configurada_quando_pool_todas_validas(
+    tmp_path, monkeypatch
+):
+    """_update_primary_status deve mostrar '✓ Chave Configurada' quando todas as chaves do pool são válidas."""
+    from tomus.gui.widgets.preferences_dialog import PreferencesDialog
+
+    monkeypatch.chdir(tmp_path)
+    cfg = AppConfig()
+    get_qapp()
+    dlg = PreferencesDialog(cfg, config_path=tmp_path / "config.toml")
+
+    # Seleciona gemini como provedor primário
+    dlg.cmb_primary.setCurrentText("gemini")
+    # Duas chaves válidas
+    dlg._fields["gemini_api_key"].setText(
+        "AIzaSyValidKey0000000000, AIzaSyAnotherValidKey00000000"
+    )
+
+    dlg._update_primary_status()
+
+    status = dlg.lbl_primary_key_status.text()
+    assert "Chave Configurada" in status
+    assert "Formato Inválido" not in status
+    dlg.close()
+
+
