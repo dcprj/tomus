@@ -960,3 +960,76 @@ class WebBridge(QObject):
             box.setText(f"Não foi possível gerenciar o cache:\n{exc}")
             box.setStyleSheet("QMessageBox { background-color: #FFFFFF; } QLabel { color: #0F172A; }")
             box.exec()
+
+    # --------------------------------------------------------------------------- #
+    # Apoio / Pix QR Code (FEAT-UX-06)
+    # ------------------------------------------------------------------ #
+
+    @Slot(result=str)
+    def gerarQrCodePix(self) -> str:
+        """Gerar QR Code Pix EMVCo para a chave do Tomus.
+
+        Retorna uma string data:image/png;base64,... com o QR Code pronto para
+        exibição em  da GUI. Usa a biblioteca 'segno' (Python puro, sem
+        dependência externa de runtime). Retorna JSON com {'qr': 'data:...'}
+        ou {'error': 'mensagem'} em caso de falha.
+        """
+        try:
+            import base64
+            import io
+
+            import segno
+
+            # Payload EMVCo BR Code para Pix (estático)
+            payload = (
+                "000201"  # Payload Format Indicator
+                "26580014"  # Merchant Account Information (GUI + BR.GOV.BCB.PIX)
+                "BR.GOV.BCB.PIX"
+                "0136"  # Merchant Account Information (GUI + chave)
+                "dpinheiro+tomus@gmail.com"
+                "52040000"  # Merchant Category Code
+                "5303986"  # Transaction Currency (BRL)
+                "540510.00"  # Transaction Amount (10.00)
+                "5802BR"  # Country Code
+                "5925Dario Pinheiro"  # Merchant Name
+                "6009Sao Paulo"  # Merchant City
+                "62070503***"  # Additional Data Field Template
+                "6304"  # CRC16 placeholder
+            )
+
+            # Calcular CRC16-CCITF para o payload
+            def crc16_ccitt(data: str) -> str:
+                crc = 0xFFFF
+                for byte in data.encode():
+                    crc ^= byte << 8
+                    for _ in range(8):
+                        if crc & 0x8000:
+                            crc = (crc << 1) ^ 0x1021
+                        else:
+                            crc <<= 1
+                        crc &= 0xFFFF
+                return f"{crc:04X}"
+
+            payload_completo = payload + crc16_ccitt(payload)
+
+            # Gerar QR Code com segno
+            qr = segno.make(payload_completo, error='M')
+
+            # Salvar em buffer de memória como PNG
+            buf = io.BytesIO()
+            qr.save(buf, kind='png', scale=8)
+            buf.seek(0)
+            img_b64 = base64.b64encode(buf.read()).decode('ascii')
+
+            return json.dumps({
+                "success": True,
+                "qr": f"data:image/png;base64,{img_b64}",
+                "payload": payload_completo,
+            }, ensure_ascii=False)
+
+        except Exception as exc:
+            print(f"[WebBridge] Erro ao gerar QR Code Pix: {exc}", file=sys.stderr)
+            return json.dumps({
+                "success": False,
+                "error": str(exc),
+            }, ensure_ascii=False)
