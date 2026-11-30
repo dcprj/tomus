@@ -219,7 +219,17 @@
           <li>Dê um duplo clique no arquivo <code>.dmg</code> baixado para abrir a janela de instalação.</li>
           <li>Arraste o ícone do <strong>Tomus</strong> para a pasta <strong>Aplicativos</strong>.</li>
           <li>Abra o Tomus pelo Launchpad ou pelo Finder.</li>
-          <li><strong>Primeira abertura (Gatekeeper):</strong> execute o comando do Terminal: <code>xattr -cr /Applications/Tomus.app</code> para remover a quarentena da Apple (atributo com.apple.quarantine), permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper. Clicar com o botão direito e selecionar Abrir NÃO funciona neste build - o bloqueio persiste e o app não inicia.</li>
+          <li><strong>Primeira abertura (Gatekeeper):</strong> na primeira vez que você abrir o Tomus, o macOS pode mostrar um aviso dizendo que o desenvolvedor não pôde ser verificado. Isso é normal para aplicativos independentes e não significa que o Tomus seja inseguro. O caminho recomendado (que funciona neste build) é pelo Terminal:
+            <ol>
+              <li>Abra o Terminal: clique no Launchpad (ícone de foguete no Dock), abra a pasta <strong>Outros</strong> e clique em <strong>Terminal</strong>. Ou pressione <code>⌘ + Espaço</code>, digite "Terminal" e pressione Enter.</li>
+              <li>Na janela que abrir, digite (ou cole) exatamente este comando e pressione Enter:
+                <pre style="margin: 8px 0;"><code>xattr -cr /Applications/Tomus.app</code></pre>
+                O que cada parte faz: <code>xattr</code> gerencia atributos extras (metadados) dos arquivos no seu Mac; <code>-c</code> remove (limpa) esses atributos; <code>-r</code> aplica a remoção a tudo dentro da pasta (recursivo); <code>/Applications/Tomus.app</code> é o caminho do aplicativo Tomus na pasta Aplicativos.</li>
+              <li>Pronto! Agora abra o Tomus normalmente pelo Launchpad ou pela pasta Aplicativos.</li>
+            </ol>
+            Por que é seguro: o comando apenas remove a "quarentena" (atributo <code>com.apple.quarantine</code>) que o macOS coloca automaticamente em tudo que é baixado da internet. Ele <strong>não altera nem modifica o aplicativo Tomus em si</strong> — só libera o que o sistema travou por precaução.
+          </li>
+          <li><strong>Outra forma (Finder — segunda opção, pode não funcionar nesta versão):</strong> no Finder, clique com o botão direito (ou pressione Control + clique) no ícone do Tomus em Aplicativos e escolha <strong>Abrir</strong>. Atenção: nesta versão do build, esse caminho pode não remover o bloqueio do Gatekeeper e o aplicativo pode não iniciar. Se isso acontecer, use o comando do Terminal acima.</li>
         </ol>
 
         <h3>2.2 Instalação no Windows</h3>

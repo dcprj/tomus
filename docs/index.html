@@ -658,7 +658,7 @@
         <div class="download-badge">Instalação Nativa</div>
         <h2 class="download-title">Pronto para catalogar o seu acervo?</h2>
         <p class="download-lead">
-          O Tomus vem empacotado como aplicações autônomas para <strong>macOS</strong> e <strong>Windows 10/11 (x64)</strong>. Não requer instalação de Python, gerenciadores de pacotes nem configurações pelo terminal.
+          O Tomus vem empacotado como aplicações autônomas para <strong>macOS</strong> e <strong>Windows 10/11 (x64)</strong>. Não requer instalação de Python nem gerenciadores de pacotes.
         </p>
 
         <div class="download-btn-wrap">
@@ -687,19 +687,23 @@
             <span>Dica de Primeira Execução no macOS (Gatekeeper)</span>
           </div>
           <p class="callout-text">
-            Por ser um utilitário livre e comunitário sem certificado corporativo pago da Apple, o macOS exibirá o aviso de desenvolvedor não verificado no primeiro lançamento. Para abrir:
+            Por ser um aplicativo livre e comunitário sem certificado corporativo pago da Apple, o macOS pode mostrar um aviso de desenvolvedor não verificado quando você abrir o Tomus pela primeira vez. Isso é normal para apps independentes e não significa que o Tomus seja inseguro.
           </p>
           <div class="callout-instructions">
             <div class="inst-item">
-              <strong>Opção 1 (Terminal — método válido neste build):</strong> Execute o comando de autorização:
+              <strong>Caminho recomendado (funciona neste build): Terminal</strong>
+              <p class="callout-text">1. Abra o Terminal: clique no Launchpad (o ícone de foguete no Dock), abra a pasta <strong>Outros</strong> e clique em <strong>Terminal</strong>. Ou pressione <code>⌘ + Espaço</code>, digite "Terminal" e pressione Enter.</p>
+              <p class="callout-text">2. Na janela que abrir, digite (ou cole) exatamente este comando e pressione Enter:</p>
               <div class="code-pill">
                 <code>xattr -cr /Applications/Tomus.app</code>
                 <button class="btn-copy-code" data-code="xattr -cr /Applications/Tomus.app" title="Copiar comando">Copiar</button>
               </div>
-              <p class="code-note"><strong>O que faz:</strong> remove a quarentena da Apple (<em>atributo com.apple.quarantine</em>) colocada automaticamente em arquivos baixados da internet, permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper.</p>
+              <p class="code-note"><strong>O que cada parte do comando faz:</strong> <code>xattr</code> gerencia atributos extras (metadados) dos arquivos no seu Mac; <code>-c</code> remove (limpa) esses atributos; <code>-r</code> aplica a remoção a tudo dentro da pasta (recursivo); <code>/Applications/Tomus.app</code> é o caminho do aplicativo Tomus na pasta Aplicativos.</p>
+              <p class="callout-text">3. Pronto! Agora abra o Tomus normalmente pelo Launchpad ou pela pasta Aplicativos.</p>
+              <p class="code-note"><strong>Por que é seguro:</strong> o comando apenas remove a "quarentena" (atributo <code>com.apple.quarantine</code>) que o macOS coloca automaticamente em tudo que é baixado da internet. Ele <strong>não altera nem modifica o aplicativo Tomus em si</strong> — só libera o que o sistema travou por precaução.</p>
             </div>
             <div class="inst-item" style="color: #DC2626;">
-              <strong>Opção 2 (Interface Gráfica — NÃO funciona neste build):</strong> No Finder, clicar com o botão direito (ou Control + clique) no ícone do <strong>Tomus</strong> em <code>/Aplicativos</code> e selecionar <strong>Abrir</strong> <span style="color:#DC2626;"><strong>não abre o aplicativo</strong></span> nesta versão. O bloqueio do Gatekeeper persiste e o app não inicia. Use o comando do Terminal acima.
+              <strong>Outra opção (Finder — segunda opção, pode não funcionar nesta versão):</strong> no Finder, clique com o botão direito (ou pressione Control + clique) no ícone do <strong>Tomus</strong> em <code>/Aplicativos</code> e selecione <strong>Abrir</strong>. Atenção: nesta versão do build, esse caminho pode não remover o bloqueio do Gatekeeper e o aplicativo pode não iniciar. Se isso acontecer, use o comando do Terminal acima.
             </div>
           </div>
         </div>

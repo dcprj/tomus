@@ -9,14 +9,15 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 ## Prioridade Alta (Próximas Entregas)
 
 ### [BUG-PKG-01] Caminho de Instalação pela GUI no macOS Não Funciona (Gatekeeper)
-- **Status:** Aberto (achado testado por Dario em 29/11/2026) — mitigação documental delegada ao Prisma; correção de build depende de decisão de assinatura
-- **Responsáveis:** Farol (packaging/assinatura) e Prisma (documentação, em andamento)
+- **Status:** Aberto (achado testado por Dario em 29/11/2026) — documentação concluída nas quatro superfícies (landing, README, manual .md e manual .html); PR contra develop pendente de CI verde e veredito da Vigia; correção de build depende de decisão de assinatura
+- **Responsáveis:** Farol (packaging/assinatura) e Prisma (documentação, concluída)
 - **Escopo:** `packaging/` (build do `.app`/DMG), `docs/`, `README.md`
 - **Sintoma:** a documentação apresenta dois caminhos para a primeira execução no macOS — clique com botão direito no Finder → Abrir, e `xattr -cr /Applications/Tomus.app` no Terminal. Na prática somente o do terminal funciona; o caminho pela GUI não abre o app.
 - **Causa provável, não verificada:** o app é distribuído sem assinatura de desenvolvedor; o macOS aplica o atributo `com.apple.quarantine` a todo arquivo baixado, e o atalho do Finder não remove o bloqueio neste build.
 - **Caminhos de correção:** (1) assinatura ad-hoc no build (`codesign`), custo zero, pode restaurar o caminho pelo Finder; (2) Apple Developer ID paga (US$ 99/ano), elimina o aviso por completo — decisão de custo do Dario, autorização expressa necessária; (3) manter apenas o caminho do terminal, que é a mitigação documental já em curso.
 - **Impacto:** primeira interação do usuário com o produto. Com a documentação corrigida há saída, mas o atrito permanece.
 - **Encaminhado:** correção da documentação delegada ao Prisma nas quatro superfícies (landing, README, manual .md e manual .html), mantendo a coerência entre elas.
+- **Decisão registrada (30/11/2026, Dario):** manter o caminho pelo Terminal como rota principal da primeira execução no macOS, sem investimento em assinatura paga de desenvolvedor (Apple Developer ID) neste momento. A mitigação é exclusivamente documental, com documentação detalhada e acolhedora nas quatro superfícies (landing, README, manual .md e manual .html). A correção de build (assinatura ad-hoc `codesign` ou Apple Developer ID) fica pendente de decisão futura.
 
 ### [FEAT-BATCH-01] Processamento Fracionado de Grandes Acervos (Sub-Lotes de 50 a 100 PDFs com Retomada)
 - **Status:** Aberto (recomendado executar após `[REFACT-MOD-01]`)
