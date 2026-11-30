@@ -195,6 +195,8 @@ jobs:
         run: |
           PY_VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
           {
+            echo "Este release é um **rascunho**. Teste os instaladores em ambos os sistemas operacionais antes de promovê-lo para release definitiva (\`gh release edit <TAG> --draft=false\`)."
+            echo ""
             echo "# Tomus v${PY_VERSION}"
             echo ""
             awk -v ver="$PY_VERSION" 'index($0, "## [" ver "]") {found=1; next} found && index($0, "## [") {exit} found {print}' CHANGELOG.md
@@ -217,8 +219,6 @@ jobs:
             echo "- Windows 10/11 (64 bits)"
             echo ""
             echo "---"
-            echo ""
-            echo "## Verificação de integridade"
             echo ""
           } > release_body.md
           echo "body_path=release_body.md" >> $GITHUB_OUTPUT
