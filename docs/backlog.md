@@ -61,14 +61,6 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Decisão a tomar:** (a) substituir e perder o indicador ao vivo; (b) manter o indicador funcional e exibir o badge da versão em estado de repouso ou em outro ponto do rodapé; (c) mover a taxa de revisão para dentro do modal de conclusão (que já exibe texto equivalente em `modalQualityText`, linha 461) e liberar o espaço do rodapé para o badge. Recomendação registrada: (c) ou (b) — a informação muda de lugar, não desaparece.
 - **Observação:** o texto do modal de conclusão (`Taxa de Revisão Manual: 0,0% (dentro do teto ≤ 20%)`, `modalQualityText`, linha 461) **não** foi pedido para mudar; manter, a menos que a opção escolhida diga o contrário.
 
-### [FEAT-ORG-01] Hierarquia CAPES Completa na Árvore de Destino
-- **Status:** Aberto (achado do smoke da 1.4.3 — lacuna de design, não regressão)
-- **Responsáveis:** Forja (storage)
-- **Escopo:** `src/tomus/storage/organizer.py`
-- **Contexto:** o caminho de destino usa `area_basica/subarea/tipo` desde a baseline v1.4.1. A taxonomia resolve corretamente `Psicologia → Ciências Humanas`, `Turismo → Ciências Sociais Aplicadas` etc., mas `grande_area` nunca é usada no path. Consequência: hierarquia truncada em 2 níveis; áreas básicas de grandes áreas diferentes ficam irmãs no topo.
-- **Impacto de mudar:** afeta bibliotecas já organizadas (do Dario e de usuários). Exige migração ou reclassificação.
-- **Recomendação:** decidir fora do calor de release. Se um dia o Tomus for usado por bibliotecas grandes, o terceiro nível passa a importar mais.
-
 ### [FEAT-WEB-07] Landing Page com Animações (Skill de Clonagem com Quality Gate Visual)
 - **Status:** Aberto (melhoria futura — registrada em 28/11/2026)
 - **Responsáveis:** Prisma (UX/UI)
