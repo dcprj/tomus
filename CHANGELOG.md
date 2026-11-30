@@ -35,6 +35,9 @@ Um botão discreto na barra superior abre um modal com a chave Pix e um QR Code 
 - O indicador de provedor validado na tela principal agora acompanha corretamente a troca de provedor
 - O seletor de provedor mostra apenas opções com chave válida
 
+### Site
+- Pagina de releases: o nome da release agora exibe a versao acompanhada de Beta (ex.: v1.4.4 Beta), mantendo o selo de versao mais recente — a pagina de releases fica consistente com o badge que a interface ja mostra.
+
 ### Correções
 
 - **Suas chaves estão mais protegidas:** o arquivo de configuração recebe permissão restrita de forma garantida. Antes a proteção podia falhar em silêncio, deixando o arquivo exposto
