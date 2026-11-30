@@ -6,8 +6,16 @@ COBRE:
   * Executa o pipeline completo sobre uma pasta de origem com PDFs de teste.
   * Valida o manifest.json gerado em destino conferindo:
       total_scanned, organized_count, manual_review_count,
-      error_count, duplicate_skipped_count e confiança média.
+      error_count, duplicate_skipped_count, confiança média e used_ocr.
+  * Verifica que TODOS os documentos escaneados (sem texto extraído) vieram
+    com used_ocr=True; se qualquer escaneado vier com used_ocr=False, o
+    smoke FALHA.
+  * Se o conjunto de referência não tiver documentos escaneados
+    identificados, o smoke FALHA (conjunto sem escaneado não serve ao
+    propósito).
   * Imprime veredito final PASSOU/FALHOU com exit code 0/1.
+  * No relatório JSON, inclui campo "ocr_exercitado" indicando se o OCR
+    foi efetivamente executado em algum documento do conjunto.
   * Funciona com o pacote instalado via `pip install .` num venv limpo.
 
 NAO COBRE:
@@ -73,6 +81,55 @@ def _confianca_media(entries: list[dict]) -> float:
     return sum(confiancas) / len(confiancas)
 
 
+def _verificar_ocr(entries: list[dict]) -> dict:
+    """Verifica se todos os documentos escaneados vieram com used_ocr=True.
+
+    Um documento é considerado "escaneado" quando não tem texto extraível
+    (campo ``texto_extraido`` é False ou ausente). Para esses, exige-se
+    ``used_ocr=True``. Documentos digitais (com texto extraído) não entram
+    na contagem, independentemente do valor de ``used_ocr``.
+
+    Retorna dicionário com:
+      - escaneados: número de documentos sem texto extraído
+      - com_ocr: número de documentos escaneados com used_ocr=True
+      - sem_ocr: número de documentos escaneados com used_ocr=False ou ausente
+      - ocr_exercitado: True se pelo menos um documento escaneado tem used_ocr=True
+      - falhas: lista de mensagens de falha (vazia se tudo OK)
+    """
+    falhas = []
+    escaneados = 0
+    com_ocr = 0
+
+    for entry in entries:
+        classificacao = entry.get("classification") or {}
+        # Um documento é "escaneado" se não tem texto extraído.
+        tem_texto_extraido = classificacao.get("texto_extraido", False)
+        if tem_texto_extraido:
+            # Documento digital: não entra na contagem de OCR.
+            continue
+        escaneados += 1
+        used_ocr = classificacao.get("used_ocr")
+        if used_ocr is True:
+            com_ocr += 1
+        else:
+            # used_ocr é False, None ou ausente: trata como não exercitado.
+            falhas.append(
+                f"OCR não exercitado no documento "
+                f"'{classificacao.get('title', entry.get('source_path', '?'))}' "
+                f"(escaneado sem OCR efetivo)."
+            )
+
+    ocr_exercitado = com_ocr > 0
+
+    return {
+        "escaneados": escaneados,
+        "com_ocr": com_ocr,
+        "sem_ocr": escaneados - com_ocr,
+        "ocr_exercitado": ocr_exercitado,
+        "falhas": falhas,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Smoke autônomo do pipeline de classificação do Tomus."
@@ -132,6 +189,9 @@ def main() -> int:
     entries = manifest.get("entries", [])
     conf_media = _confianca_media(entries)
 
+    # Verificação de OCR: todo documento escaneado deve vir com used_ocr=True.
+    verificacao_ocr = _verificar_ocr(entries)
+
     print()
     print("=== Resultado do smoke pipeline ===")
     print(f"total_scanned:          {total_scanned}")
@@ -141,6 +201,10 @@ def main() -> int:
     print(f"duplicate_skipped_count:{duplicate_skipped_count}")
     print(f"confiança média:        {conf_media:.2f}")
     print(f"teto de revisão excedido: {exceeded_ceiling}")
+    print(f"documentos escaneados:  {verificacao_ocr['escaneados']}")
+    print(f"com OCR exercitado:     {verificacao_ocr['com_ocr']}")
+    print(f"sem OCR exercitado:     {verificacao_ocr['sem_ocr']}")
+    print(f"ocr_exercitado:         {verificacao_ocr['ocr_exercitado']}")
 
     falhas = []
     if total_scanned == 0:
@@ -151,6 +215,11 @@ def main() -> int:
         falhas.append("Nenhum PDF foi organizado (organized_count == 0).")
     if exceeded_ceiling:
         falhas.append("Taxa de revisão manual excede o teto de 20%.")
+    if not verificacao_ocr["ocr_exercitado"]:
+        falhas.append("OCR não exercitado em nenhum documento do conjunto.")
+    if verificacao_ocr["escaneados"] == 0 and total_scanned > 0:
+        falhas.append("Conjunto sem documentos escaneados identificados.")
+    falhas.extend(verificacao_ocr["falhas"])
 
     print()
     if falhas:
@@ -172,6 +241,10 @@ def main() -> int:
             "duplicate_skipped_count": duplicate_skipped_count,
             "confianca_media": round(conf_media, 4),
             "exceeded_manual_review_ceiling": exceeded_ceiling,
+            "ocr_exercitado": verificacao_ocr["ocr_exercitado"],
+            "ocr_escaneados": verificacao_ocr["escaneados"],
+            "ocr_com_ocr": verificacao_ocr["com_ocr"],
+            "ocr_sem_ocr": verificacao_ocr["sem_ocr"],
             "origem": str(origem),
             "destino": str(destino),
             "provider": args.provider,

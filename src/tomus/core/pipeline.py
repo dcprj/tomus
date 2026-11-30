@@ -587,6 +587,11 @@ def _process_one(
 
     classification = _classification_to_dict(result)
     classification["paginas_pdf"] = doc.total_pages
+    # Campo que indica se o documento tem texto extraível (não é escaneado).
+    # Usado pelo smoke para distinguir PDF digital (com texto) de PDF escaneado
+    # (sem texto), evitando falso positivo quando used_ocr=False em documento
+    # que nunca precisou de OCR.
+    classification["texto_extraido"] = bool(doc.sampled_text)
 
     # [BUG-ENRICH-01] Para fascículos de Revista, preencher periodico/journal_name
     # com o title quando não houver periódico identificado, e nunca injetar
