@@ -834,3 +834,73 @@ def test_update_primary_status_mostra_configurada_quando_pool_todas_validas(
     dlg.close()
 
 
+# --------------------------------------------------------------------------- #
+# WebBridge: gerarQrCodePix (FEAT-UX-06, valor do Pix informado pelo pagador)
+# --------------------------------------------------------------------------- #
+def test_gerar_qr_code_pix_sem_valor_nao_inclui_campo_valor():
+    """QR sem valor (default None) deve gerar payload SEM o campo de valor (54)."""
+    get_qapp()
+    cfg = AppConfig()
+    bridge = WebBridge(cfg)
+
+    raw = bridge.gerarQrCodePix()
+    data = json.loads(raw)
+
+    assert data["success"] is True
+    assert data["qr"].startswith("data:image/png;base64,")
+    assert "payload" in data and data["payload"]
+    # Nunca deve haver campo de valor (54) quando valor_centavos é None.
+    assert "54" not in data["payload"]
+
+
+def test_gerar_qr_code_pix_valor_zero_nao_inclui_campo_valor():
+    """valor_centavos=0 também gera QR sem campo de valor (doação aberta)."""
+    get_qapp()
+    cfg = AppConfig()
+    bridge = WebBridge(cfg)
+
+    raw = bridge.gerarQrCodePix(valor_centavos=0)
+    data = json.loads(raw)
+
+    assert data["success"] is True
+    assert "54" not in data["payload"]
+
+
+def test_gerar_qr_code_pix_com_valor_inclui_campo_valor():
+    """valor_centavos > 0 inclui o campo de valor (54) no payload EMVCo."""
+    get_qapp()
+    cfg = AppConfig()
+    bridge = WebBridge(cfg)
+
+    raw = bridge.gerarQrCodePix(valor_centavos=1000)  # R$ 10,00
+    data = json.loads(raw)
+
+    assert data["success"] is True
+    assert "540510.00" in data["payload"]
+
+
+def test_gerar_qr_code_pix_valor_negativo_retorna_erro_json():
+    """valor_centavos negativo deve retornar erro no JSON, sem lançar exceção."""
+    get_qapp()
+    cfg = AppConfig()
+    bridge = WebBridge(cfg)
+
+    raw = bridge.gerarQrCodePix(valor_centavos=-500)
+    data = json.loads(raw)
+
+    assert data["success"] is False
+    assert "error" in data and data["error"]
+    assert "54" not in (data.get("payload") or "")
+
+
+def test_gerar_qr_code_pix_valor_invalido_retorna_erro_json():
+    """valor_centavos com tipo inválido deve retornar erro no JSON, sem exceção."""
+    get_qapp()
+    cfg = AppConfig()
+    bridge = WebBridge(cfg)
+
+    raw = bridge.gerarQrCodePix(valor_centavos="não é inteiro")  # type: ignore[arg-type]
+    data = json.loads(raw)
+
+    assert data["success"] is False
+    assert "error" in data and data["error"]
