@@ -56,19 +56,19 @@ KEY_VALIDATION_RULES = {
         "email": False,
         "label": "Google Books (começa com 'AIzaSy' ou 'AQ.')",
     },
-    "openalex_api_key": {
-        "min_len": 8,
-        "prefix": "",
-        "prefix_optional": True,
-        "email": False,
-        "label": "OpenAlex (chave de API opcional)",
-    },
     "openalex_polite_email": {
         "min_len": 5,
         "prefix": "",
         "prefix_optional": True,
         "email": True,
         "label": "OpenAlex (e-mail institucional)",
+    },
+    "openalex_api_key": {
+        "min_len": 8,
+        "prefix": "",
+        "prefix_optional": True,
+        "email": False,
+        "label": "OpenAlex (chave de API)",
     },
 }
 
@@ -93,7 +93,7 @@ def _normalize_field_name(field_or_provider: Any) -> str:
         return "nvidia_api_key"
     if "books" in f:
         return "google_books_api_key"
-    if "openalex_api_key" in f or "openalex_key" in f:
+    if "openalex_api_key" in f:
         return "openalex_api_key"
     if "openalex" in f:
         return "openalex_polite_email"
@@ -312,7 +312,7 @@ def validate_provider_key_live(
             with httpx.Client(timeout=timeout) as client:
                 resp = client.get(
                     "https://api.openalex.org/works",
-                    params={"q": "test", "per-page": 1, "api_key": key},
+                    params={"search": "test", "per-page": 1, "api_key": key},
                 )
                 if resp.status_code == 200:
                     return True, "Chave autenticada com sucesso (OpenAlex)"

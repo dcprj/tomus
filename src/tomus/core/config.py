@@ -129,7 +129,7 @@ class ApiKeysConfig(BaseSettings):
             "openalex_api_keys", "openalex_api_key",
             "TOMUS_OPENALEX_API_KEYS", "OPENALEX_API_KEY",
         ),
-        description="Chave(s) de API do OpenAlex (alternativa ao e-mail polite para autenticação).",
+        description="Chave(s) de API do OpenAlex (alternativa ao e-mail polite).",
     )
     nvidia_api_key: str | list[str] = Field(
         default="",
@@ -166,7 +166,6 @@ class ApiKeysConfig(BaseSettings):
 
     @field_validator("gemini_api_key", "google_books_api_key", "nvidia_api_key",
                      "deepseek_api_key", "claude_api_key", "groq_api_key",
-                     "openalex_api_key",
                      mode="before")
     @classmethod
     def _resolve_api_key(cls, value: str | list[str] | None) -> str:
