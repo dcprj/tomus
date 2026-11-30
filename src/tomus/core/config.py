@@ -123,6 +123,14 @@ class ApiKeysConfig(BaseSettings):
         ),
         description="E-mail opcional para uso do Polite Pool do OpenAlex.",
     )
+    openalex_api_key: str | list[str] = Field(
+        default="",
+        validation_alias=AliasChoices(
+            "openalex_api_keys", "openalex_api_key",
+            "TOMUS_OPENALEX_API_KEYS", "OPENALEX_API_KEY",
+        ),
+        description="Chave(s) de API do OpenAlex (alternativa ao e-mail polite para autenticação).",
+    )
     nvidia_api_key: str | list[str] = Field(
         default="",
         validation_alias=AliasChoices(
@@ -158,6 +166,7 @@ class ApiKeysConfig(BaseSettings):
 
     @field_validator("gemini_api_key", "google_books_api_key", "nvidia_api_key",
                      "deepseek_api_key", "claude_api_key", "groq_api_key",
+                     "openalex_api_key",
                      mode="before")
     @classmethod
     def _resolve_api_key(cls, value: str | list[str] | None) -> str:
@@ -210,6 +219,7 @@ _ENV_KEY_MAP: dict[str, tuple[str, ...]] = {
     "gemini_api_key": ("TOMUS_GEMINI_API_KEY", "BIBLIOTEC_GEMINI_API_KEY", "GEMINI_API_KEY"),
     "google_books_api_key": ("TOMUS_GOOGLE_BOOKS_API_KEY", "GOOGLE_BOOKS_API_KEY"),
     "openalex_polite_email": ("TOMUS_OPENALEX_POLITE_EMAIL", "OPENALEX_POLITE_EMAIL"),
+    "openalex_api_key": ("TOMUS_OPENALEX_API_KEY", "OPENALEX_API_KEY"),
     "nvidia_api_key": ("TOMUS_NVIDIA_API_KEY", "NVIDIA_API_KEY"),
     "deepseek_api_key": ("TOMUS_DEEPSEEK_API_KEY", "DEEPSEEK_API_KEY"),
     "claude_api_key": ("TOMUS_CLAUDE_API_KEY", "CLAUDE_API_KEY", "ANTHROPIC_API_KEY"),
@@ -362,6 +372,8 @@ gemini_api_key = ""
 google_books_api_key = ""
 # E-mail opcional para uso do Polite Pool do OpenAlex (até 10 req/s)
 openalex_polite_email = ""
+# Chave de API do OpenAlex (alternativa ao e-mail polite para autenticação)
+openalex_api_key = ""
 # Chave da API da NVIDIA (NVIDIA NIM / build.nvidia.com)
 nvidia_api_key = ""
 # Chave de API da DeepSeek
