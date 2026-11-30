@@ -1358,6 +1358,8 @@ class LibraryOrganizer:
                 texto_extraido=texto_extraido,
                 classification=cls_enriched,
             )
+            self.entries.append(entry)
+            return entry
 
         if verdict == "OBSOLETE" and matched_canon is not None and winner == "inc":
             nome_final, _ = _resolve_collision(
