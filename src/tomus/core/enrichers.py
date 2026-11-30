@@ -215,13 +215,16 @@ def _get_json(
 
 
 def _openalex_user_agent(email: str | None, api_key: str | None = None) -> str:
-    """Montar o User-Agent com mailto quando o e-mail polite estiver configurado,
-    ou com api_key quando fornecida."""
-    if api_key:
-        return f"{_USER_AGENT} (api_key:{api_key})"
+    """Montar o User-Agent com mailto quando o e-mail polite estiver configurado.
+
+    Nunca inclui a chave de API no User-Agent: headers viajam para logs de
+    servidor remoto e exporiam a chave. A chave deve viajar apenas nos
+    parâmetros de consulta (query string).
+    """
+    ua = _USER_AGENT
     if email:
-        return f"{_USER_AGENT} (mailto:{email})"
-    return _USER_AGENT
+        ua += f" (mailto:{email})"
+    return ua
 
 
 def _query_openalex_by_doi(
@@ -229,7 +232,7 @@ def _query_openalex_by_doi(
 ) -> list[ExternalMetadata]:
     """Busca exata por DOI na OpenAlex com retry para erros transitórios."""
     url = f"https://api.openalex.org/works/https://doi.org/{doi}"
-    headers = {"User-Agent": _openalex_user_agent(email, api_key)}
+    headers = {"User-Agent": _openalex_user_agent(email)}
     params = {"api_key": api_key} if api_key else None
     try:
         data = _get_json(client, url, params=params, headers=headers)
@@ -246,9 +249,11 @@ def _query_openalex_by_title(
     """Busca por título na OpenAlex, aplicando filtro pré-consulta e métrica composta."""
     if not _is_valid_text_search_title(title):
         return []
-    url = "https://api.openalex.org/works"
-    headers = {"User-Agent": _openalex_user_agent(email, api_key)}
-    params = {"search": title, "per-page": 10, "api_key": api_key} if api_key else {"search": title, "per-page": 10}
+    url = 'https://api.openalex.org/works'
+    headers = {'User-Agent': _openalex_user_agent(email)}
+    params = {'search': title, 'per-page': 10}
+    if api_key:
+        params['api_key'] = api_key
     data = _get_json(client, url, params=params, headers=headers)
     results = data.get("results", []) or []
     metadata: list[ExternalMetadata] = []
@@ -451,8 +456,8 @@ def enrich_document_metadata(
         e descartados quando listrados).
     """
     email = config.api_keys.openalex_polite_email or None
-    openalex_api_key = config.api_keys.openalex_api_key or None
     google_key = config.api_keys.google_books_api_key or None
+    openalex_api_key = config.api_keys.openalex_api_key or None
 
     results: list[ExternalMetadata] = []
     title_candidate, author_candidate = _extract_title_author_candidates(doc)
