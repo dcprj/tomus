@@ -41,7 +41,7 @@ A instalação do Tomus no macOS é rápida e segue o padrão amigável da Apple
 4. **Inicie o aplicativo:** Abra o seu *Launchpad* ou a pasta Aplicativos no Finder e clique no Tomus.
 5. **Primeira abertura (Aviso de Segurança do macOS):**
    * Por se tratar de um aplicativo de código aberto distribuído pela comunidade acadêmica, na primeira vez em que você abri-lo o macOS pode exibir uma mensagem informando que o desenvolvedor não pôde ser verificado pelo Gatekeeper.
-   * Execute o comando do Terminal: \ para remover a quarentena da Apple (atributo com.apple.quarantine) colocada automaticamente em arquivos baixados da internet, permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper.
+   * Execute o comando do Terminal: `xattr -cr /Applications/Tomus.app` para remover a quarentena da Apple (atributo com.apple.quarantine) colocada automaticamente em arquivos baixados da internet, permitindo que o aplicativo seja executado sem bloqueios do Gatekeeper.
    * Clique com o botão direito no ícone do Tomus em Aplicativos e selecione Abrir NÃO funciona neste build. O bloqueio do Gatekeeper persiste e o aplicativo não inicia. Use o comando do Terminal acima.
 
 ### 2.2 Instalação no Windows
