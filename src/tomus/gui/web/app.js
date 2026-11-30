@@ -144,6 +144,7 @@
     btnSupportOk: document.getElementById('btnSupportOk'),
     btnCopySupportPix: document.getElementById('btnCopySupportPix'),
     supportPixKeyInput: document.getElementById('supportPixKey'),
+    supportQrCode: document.getElementById('supportQrCode'),
 
     // Auditoria de biblioteca (FEAT-AUDIT-01)
     btnAuditLibrary: document.getElementById('btnAuditLibrary'),
@@ -1710,6 +1711,18 @@
   function openSupportModal() {
     if (el.supportModal) {
       el.supportModal.style.display = 'flex';
+      if (window.backend && window.backend.gerarQrCodePix) {
+        window.backend.gerarQrCodePix().then((resJson) => {
+          try {
+            const res = JSON.parse(resJson);
+            if (res.success && res.qr) {
+              if (el.supportQrCode) {
+                el.supportQrCode.innerHTML = `<img src="${res.qr}" alt="QR Code Pix" style="width: 200px; height: 200px; border-radius: 8px;">`;
+              }
+            }
+          } catch (_) {}
+        });
+      }
     }
   }
 
