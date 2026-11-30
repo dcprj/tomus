@@ -14,3 +14,11 @@ bindepend_symlink_suppression = [
     "**/cv2/__dot__dylibs/libssl*",
     "**/cv2/__dot__dylibs/libcrypto*",
 ]
+
+# segno e importada dentro da funcao gerarQrCodePix (bridge.py), logo a
+# analise estatica do PyInstaller nao a coleta automaticamente. Declarada
+# como hidden import para garantir que seja embarcada no bundle congelado
+# de macOS (.app/.dmg) e Windows (.exe/Inno Setup).
+hiddenimports = [
+    "segno",
+]
