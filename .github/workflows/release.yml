@@ -218,7 +218,8 @@ jobs:
             echo ""
             echo "---"
             echo ""
-            echo "Este release é um **rascunho**. Teste os instaladores em ambos os sistemas operacionais antes de promovê-lo para release definitiva (\`gh release edit <TAG> --draft=false\`)."
+            echo "## Verificação de integridade"
+            echo ""
           } > release_body.md
           echo "body_path=release_body.md" >> $GITHUB_OUTPUT
 
@@ -231,6 +232,7 @@ jobs:
             SHA256SUMS.txt
           generate_release_notes: false
           draft: true
+          name: "v${PY_VERSION} Beta"
           body_path: ${{ steps.release_body.outputs.body_path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
