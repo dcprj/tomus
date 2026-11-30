@@ -63,6 +63,13 @@ KEY_VALIDATION_RULES = {
         "email": True,
         "label": "OpenAlex (e-mail institucional)",
     },
+    "openalex_api_key": {
+        "min_len": 8,
+        "prefix": "",
+        "prefix_optional": True,
+        "email": False,
+        "label": "OpenAlex (chave de API)",
+    },
 }
 
 _EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -86,6 +93,8 @@ def _normalize_field_name(field_or_provider: Any) -> str:
         return "nvidia_api_key"
     if "books" in f:
         return "google_books_api_key"
+    if "openalex_api_key" in f:
+        return "openalex_api_key"
     if "openalex" in f:
         return "openalex_polite_email"
 
@@ -298,6 +307,23 @@ def validate_provider_key_live(
                 else:
                     detail = _extract_error_detail(resp)
                     return False, f"Erro HTTP {resp.status_code} na API do Google Books: {detail}"
+
+        elif prov == "openalex_api_key":
+            with httpx.Client(timeout=timeout) as client:
+                resp = client.get(
+                    "https://api.openalex.org/works",
+                    params={"search": "test", "per-page": 1, "api_key": key},
+                )
+                if resp.status_code == 200:
+                    return True, "Chave autenticada com sucesso (OpenAlex)"
+                elif resp.status_code in (401, 403):
+                    detail = _extract_error_detail(resp)
+                    return False, f"Chave recusada pela OpenAlex ({detail or 'HTTP 401/403: Não autorizada'})"
+                elif resp.status_code == 429:
+                    return True, "Chave válida na API (Atenção: Limite de cota atingido HTTP 429)"
+                else:
+                    detail = _extract_error_detail(resp)
+                    return False, f"Erro HTTP {resp.status_code} na API da OpenAlex: {detail}"
 
         return False, f"Provedor não suportado para validação ativa: {provider_or_field}"
 
