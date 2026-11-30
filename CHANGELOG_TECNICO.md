@@ -24,6 +24,9 @@ e este projeto adota versionamento semântico ([Semantic Versioning](https://sem
 ### Marcação beta
 - Superfícies do usuário (GUI, landing page, README, manual) marcadas como v1.4.3 Beta (PROD-BETA-01).
 
+### FEAT-AUTH-02 — Validação ao salvar credenciais
+- Item fechado por verificacao, sem mudanca de codigo. Os seis pontos de seguranca (mascara de chave, validacao individual por chave, primaria sendo a primeira valida, persistencia sempre primeiro, Google Books incluido, offline nao bloqueando) foram conferidos no codigo atual por leitura independente da Sentinela e do Prisma. O registro evita que o item seja reaberto sem evidencia nova.
+
 ### Versão 1.4.2 → 1.4.3
 - `pyproject.toml`, `src/tomus/__init__.py`, `packaging/pyinstaller.spec` (CFBundleVersion e CFBundleShortVersionString), `packaging/windows_installer.iss` (MyAppVersion), fallbacks de `packaging/build_macos.sh` e `packaging/build_windows.ps1`.
 

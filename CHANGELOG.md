@@ -31,7 +31,7 @@ Um botão discreto na barra superior abre um modal com a chave Pix e um QR Code 
 
 **Chaves de API**
 
-- Todas as chaves de um provedor são validadas, com retorno individual por chave (antes apenas a primeira era testada)
+- Todas as chaves de um provedor são validadas, com retorno individual por chave (antes apenas a primeira era testada). Uma chave invalida nao esconde mais uma chave valida do mesmo campo.
 - O indicador de provedor validado na tela principal agora acompanha corretamente a troca de provedor
 - O seletor de provedor mostra apenas opções com chave válida
 
@@ -42,7 +42,7 @@ Um botão discreto na barra superior abre um modal com a chave Pix e um QR Code 
 - **Processamento mais robusto:** o scanner faz uma única leitura de cada arquivo, valida o cabeçalamento dos PDFs, tem tempo limite no OCR e usa cache da taxonomia — arquivos grandes ou corrompidos não travam mais o lote
 
 ### Site
-- Landing page e documentacao passam a ser servidas em tomus.app.br (GitHub Pages), com HTTPS emitido e redirecionamento automatico de www para o dominio principal.
+- Landing page e documentacao passam a ser servidas em tomus.app.br (GitHub Pages), com HTTPS emitido e redirecionamento automatico de www para o dominio principal. O nome da release passa a exibir a versao acompanhada de Beta (ex.: v1.4.4 Beta), mantendo o selo de versao mais recente. O corpo do release nao afirma mais que e rascunho depois de promovido.
 
 ## [1.4.2] - publicada em 2026-11-28
 
