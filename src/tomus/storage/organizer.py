@@ -1686,6 +1686,7 @@ class LibraryOrganizer:
         sha256: str,
         error_message: str,
         used_ocr: bool = False,
+        texto_extraido: bool = False,
     ) -> FileManifestEntry:
         """Registrar um erro (arquivo corrompido etc.) em revisao_manual."""
         revisao_dir = self.target_dir / REVISAO_DIR
@@ -1722,6 +1723,7 @@ class LibraryOrganizer:
             sha256=sha256,
             status=ProcessStatus.ERROR,
             used_ocr=used_ocr,
+            texto_extraido=texto_extraido,
             error_message=error_message,
         )
         self.entries.append(entry)
