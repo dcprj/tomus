@@ -50,9 +50,6 @@ O projeto adota uma stack moderna, minimalista e pragmática, priorizando robust
 │   PySide6 (Qt 6.8+) │ QWebEngineView (Chromium) │ QWebChannel (IPC)    │
 │   HTML5 Semântico │ CSS Moderno (Design Tokens) │ Vanilla JavaScript  │
 ├────────────────────────────────────────────────────────────────────────┤
-│                     Camada de Orquestração & CLI                       │
-│        Typer + Rich │ Threads de Trabalho Qt (QThread)                 │
-├────────────────────────────────────────────────────────────────────────┤
 │                       Camada do Motor Central (Core)                   │
 │   Pipeline Reativo │ Pydantic v2 (Schemas) │ SQLite (Cache & Hash)    │
 │   Pool Multi-Chave & Circuit Breaker │ Rotação Automática de Fallback │
@@ -80,7 +77,6 @@ O projeto adota uma stack moderna, minimalista e pragmática, priorizando robust
 | **OCR de Layout (RapidOCR/ONNXRuntime)** | `opencv-python-headless` (< 4.11), `rapidocr` e `onnxruntime` | OCR seletivo de páginas escaneadas (primeiras 8 e últimas 2) | `cv2.setNumThreads(0)` e `OPENCV_FOR_THREADS_NUM=1` evitam contenção de threads com onnxruntime em bundles congelados PyInstaller; fallback seguro retorna texto vazio sem quebrar o processo. |
 | **Cliente HTTP / APIs**| `httpx` (0.28+) com HTTP/2 e TLS 1.3 | Comunicação com provedores de IA e metadados | Suporte nativo a chamadas síncronas e assíncronas, pools de conexão e controle fino de timeouts para evitar travamentos de rede. |
 | **Persistência de Cache**| `sqlite3` (embutido na stdlib) | Cache local de extração e classificação | Banco relacional serverless, ACID, sem dependências externas, garantindo recuperação instantânea de sessões e integridade de dados. |
-| **CLI & Terminal** | `typer` + `rich` | Interface de linha de comando para automação | Ponto de entrada `tomus = "tomus.cli.main:app"` em `pyproject.toml`; execução headless, pipelines de laboratório e automações via shell script/PowerShell com logs coloridos. |
 | **Empacotamento macOS**| `pyinstaller` (6.11+) + `create-dmg` / `hdiutil` | Geração de `.app` e imagem de disco `.dmg` | `packaging/build_macos.sh` + `packaging/smoke_check_macos.py`; `.app` assinado ad-hoc e DMG com atalho para `/Applications`. |
 | **Empacotamento Windows**| `pyinstaller` + Inno Setup (`ISCC`) | Geração do instalador `.exe` | `packaging/build_windows.ps1` + `packaging/smoke_check_windows.py` + `packaging/windows_installer.iss` (`PrivilegesRequired=lowest`, `SolidCompression=no`, `x64compatible`, `unins000.exe`). |
 
@@ -92,9 +88,6 @@ O código-fonte do Tomus é estruturado sob o pacote principal `tomus`, com estr
 
 ```
 src/tomus/
-├── cli/                 # Interface de Linha de Comando (CLI)
-│   ├── main.py          # Ponto de entrada Typer + Rich (subcomandos run, config, cache)
-│   └── presenter.py     # Renderização visual no terminal com Rich (tabelas, progresso)
 ├── core/                # Motor de Negócio e Engenharia (agnóstico de interface)
 │   ├── config.py        # Configuração Pydantic (TOML, pool de chaves, fallbacks, caminhos por SO)
 │   ├── llm.py           # Provedores de IA (Gemini, Groq, NVIDIA, DeepSeek, Claude)
@@ -351,7 +344,7 @@ O Tomus segue convenções de diretório de usuário específicas de cada sistem
 
 * **Configuração:** `config.toml` (permissão `0600` via `secure_chmod_600` no macOS/Linux; operação ignorada com segurança no Windows) em `~/.config/tomus/` (macOS/Linux) ou `%USERPROFILE%\.config\tomus` (Windows).
 * **Cache:** banco SQLite de extração e classificação indexado por SHA-256 em `~/.cache/tomus/` (macOS/Linux) ou `%USERPROFILE%\.cache\tomus` (Windows).
-* **Logs:** na GUI, o log é gravado em `~/.tomus/tomus.log` (macOS/Linux) ou `%USERPROFILE%\.tomus\tomus.log` (Windows) via `setup_logging()` com fallback silencioso para `NullHandler` em caso de falha de permissão (nunca dentro do bundle/.exe em Program Files); na CLI, o padrão de `setup_logging` grava `tomus.log` no diretório de execução.
+* **Logs:** na GUI, o log é gravado em `~/.tomus/tomus.log` (macOS/Linux) ou `%USERPROFILE%\.tomus\tomus.log` (Windows) via `setup_logging()` com fallback silencioso para `NullHandler` em caso de falha de permissão (nunca dentro do bundle/.exe em Program Files).
 * **Desinstalação limpa no macOS:** arraste `Tomus.app` para o Lixo e, opcionalmente, remova `~/.config/tomus`, `~/.cache/tomus` e `~/.tomus`.
 * **Desinstalação limpa no Windows:** use **Configurações > Aplicativos > Aplicativos instalados** (ou execute `unins000.exe` na pasta de instalação) e, opcionalmente, remova `%USERPROFILE%\.config\tomus`, `%USERPROFILE%\.cache\tomus` e `%USERPROFILE%\.tomus`.
 
