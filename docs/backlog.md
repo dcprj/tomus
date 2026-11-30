@@ -1,6 +1,6 @@
 # Backlog do Tomus
 
-> **Última atualização:** 29/11/2026
+> **Última atualização:** 30/11/2026
 > **Baseline vigente:** `v1.4.1` (ver `docs/governanca/baseline.md`)
 > **Histórico de itens concluídos (v1.0.0 a v1.4.1):** `docs/historico/backlog_v1_concluido.md` e `CHANGELOG.md`
 
@@ -8,48 +8,31 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ## Prioridade Alta (Próximas Entregas)
 
-### [BUG-LLM-01] Investigação e Validação Ponta a Ponta de Todos os Provedores de Classificação
-- **Status:** Aberto
-- **Responsáveis:** Forja (Core/LLM) e Lince (Testes/Integração)
-- **Escopo:** `src/tomus/core/llm.py`, `src/tomus/core/config.py`, `tests/test_multi_provider.py`
-- **Objetivo:** Em teste real usando exclusivamente o Groq, a chave foi validada, mas o provedor não classificou os documentos. Investigar a causa raiz no Groq e validar de ponta a ponta a classificação real (envio do prompt, retorno JSON estrito e parsing da resposta) em todos os provedores suportados (Groq, NVIDIA, DeepSeek e Claude), mantendo o Gemini já funcional como referência.
-
-### [TEST-LLM-01] Validação Efetiva da Cadeia de Fallback e Rotação de Chaves
-- **Status:** Aberto
-- **Responsáveis:** Forja (Core/LLM) e Atlas (Foundation)
-- **Escopo:** `src/tomus/core/llm.py`, `src/tomus/core/config.py`, `tests/test_multi_provider.py`
-- **Objetivo:** Testar de forma efetiva o comportamento quando uma chave esgota cota ou falha (HTTP 429, erro de autenticação ou indisponibilidade), garantindo tanto a rotação para a próxima chave válida no pool do mesmo provedor quanto a troca automática para o próximo provedor com chave validada na cadeia de fallback.
-
-### [BUG-UI-01] Indicador de Provedor Validado na Tela Principal Não Atualiza ao Trocar Chave
-- **Status:** Aberto
-- **Responsáveis:** Prisma (UX/UI) e Forja (Bridge/Config)
-- **Escopo:** `src/tomus/gui/`, `src/tomus/gui/web/`, `src/tomus/core/key_validator.py`
-- **Objetivo:** O badge de "provedor validado" na tela principal não reflete a troca de chave entre provedores (ex.: testando apenas NVIDIA, a tela ainda exibe "Groq validado"). A chave de execução está correta (modelo real usado no lote é `nvidia/nemotron-3.5-super-vl-120b-a12b`), mas o indicador visual fica desatualizado, gerando confusão sobre qual provedor está realmente ativo. Sincronizar o indicador com a chave validada/selecionada no momento.
-
-### [BUG-UI-02] Validação de Múltiplas Chaves sem Feedback Individual no Campo do Provedor
-- **Status:** Aberto (relato do Chefe em 27/11/2026, confirmado em código)
+### [BUG-UI-02] Validação de Múltiplas Chaves sem Feedback Individual no Campo do Provedor — REABERTO
+- **Status:** Reaberto em 30/11/2026 — o registro da sprint de 28/11 marcou este item como concluído, mas o defeito descrito continua no código
 - **Responsáveis:** Prisma (UX/UI) e Forja (Worker/Validação)
 - **Escopo:** `src/tomus/gui/widgets/preferences_dialog.py` (`_gather_pending_credentials`, `_on_validation_result`, `KeyValidationWorker`), `tests/`
-- **Diagnóstico confirmado:** o campo de chave do provedor aceita múltiplas chaves separadas por vírgula, mas `_gather_pending_credentials()` aplica `raw.split(",")[0]` e valida ao vivo **apenas a primeira** — as demais são gravadas no `config.toml` sem nunca serem testadas. Além disso `_on_validation_result()` registra o resultado em `_validation_results[field_name]` (por provedor), então o feedback visual é **um único ✓/✗ por campo**, sem distinguir as chaves.
-- **Objetivo:** validar **todas** as chaves informadas em cada campo e apresentar feedback individual por chave (ex.: lista com a chave mascarada e status ✓ validado / ✗ 401 / ✗ 403 / ✗ formato inválido), mantendo a persistência sempre garantida antes da validação e o comportamento não-bloqueante. Alinhar com o feedback por chave que o `KeyPoolDialog` já oferece.
+- **Diagnóstico confirmado (Forja e Prisma, 30/11/2026):** o defeito **não** está no `_gather_pending_credentials()` — esse método (linha ~1380) já foi corrigido e itera sobre todas as chaves. O defeito persiste em **dois outros métodos**: `_provider_has_key()` (linha 696, `edit.text().strip().split(",")[0].strip()`) e `_update_primary_status()` (linha 712, `txt.split(",")[0].strip()`). Ambos validam apenas a primeira chave de um pool separado por vírgula.
+- **Consequência real:** se a primeira chave do campo for inválida mas a segunda válida, o sistema não reconhece que existe chave válida — daí o indicador de provedor ficar incorreto, que era o sintoma original do `[BUG-UI-01]`.
+- **Diagnóstico:** o campo de chave do provedor aceita múltiplas chaves separadas por vírgula, mas só a primeira é testada — as demais são gravadas no `config.toml` sem nunca serem validadas. O feedback visual é um único ✓/✗ por campo, sem distinguir as chaves.
+- **Objetivo:** validar todas as chaves informadas em cada campo e apresentar feedback individual por chave (chave mascarada + status ✓ validado / ✗ 401 / ✗ 403 / ✗ formato inválido), mantendo persistência sempre garantida antes da validação e comportamento não-bloqueante. Alinhar com o feedback por chave do `KeyPoolDialog`.
+- **Nota de processo:** abrir e fechar item se confere no código, não no registro. Este item foi fechado contra a evidência — é exatamente a divergência que a revisão periódica de organização existe para caçar.
 
-### [FEAT-TRIAGE-01] Companion Markdown em Revisão Manual, Edição Guiada e Materialização Seletiva
-- **Status:** Aberto
-- **Responsáveis:** Forja (Core/Pipeline/Storage) e Prisma (UX/UI)
-- **Escopo:** `src/tomus/storage/companion.py`, `src/tomus/storage/organizer.py`, `src/tomus/gui/bridge.py`, `src/tomus/gui/web/`
-- **Objetivo:** Gerar arquivo `.md` também para documentos enviados a `revisao_manual/` (com metadados preliminares e motivo da revisão), permitir edição direta dos campos no inspetor da GUI (título, autores, ano, taxonomia CAPES/CNPq e tipo documental), registrar trilha de auditoria no front matter YAML (`revisao_manual.editado_manualmente`, `revisado_em`, `campos_alterados`) e oferecer ação para promover itens completos à árvore definitiva com relatório de desfecho.
+### [BUG-PKG-01] Caminho de Instalação pela GUI no macOS Não Funciona (Gatekeeper)
+- **Status:** Aberto (achado testado por Dario em 29/11/2026) — mitigação documental delegada ao Prisma; correção de build depende de decisão de assinatura
+- **Responsáveis:** Farol (packaging/assinatura) e Prisma (documentação, em andamento)
+- **Escopo:** `packaging/` (build do `.app`/DMG), `docs/`, `README.md`
+- **Sintoma:** a documentação apresenta dois caminhos para a primeira execução no macOS — clique com botão direito no Finder → Abrir, e `xattr -cr /Applications/Tomus.app` no Terminal. Na prática somente o do terminal funciona; o caminho pela GUI não abre o app.
+- **Causa provável, não verificada:** o app é distribuído sem assinatura de desenvolvedor; o macOS aplica o atributo `com.apple.quarantine` a todo arquivo baixado, e o atalho do Finder não remove o bloqueio neste build.
+- **Caminhos de correção:** (1) assinatura ad-hoc no build (`codesign`), custo zero, pode restaurar o caminho pelo Finder; (2) Apple Developer ID paga (US$ 99/ano), elimina o aviso por completo — decisão de custo do Dario, autorização expressa necessária; (3) manter apenas o caminho do terminal, que é a mitigação documental já em curso.
+- **Impacto:** primeira interação do usuário com o produto. Com a documentação corrigida há saída, mas o atrito permanece.
+- **Encaminhado:** correção da documentação delegada ao Prisma nas quatro superfícies (landing, README, manual .md e manual .html), mantendo a coerência entre elas.
 
 ### [FEAT-BATCH-01] Processamento Fracionado de Grandes Acervos (Sub-Lotes de 50 a 100 PDFs com Retomada)
 - **Status:** Aberto (recomendado executar após `[REFACT-MOD-01]`)
 - **Responsáveis:** Forja (Core/Session) e Prisma (UX/UI)
 - **Escopo:** `src/tomus/core/session.py`, `src/tomus/core/pipeline.py`, `src/tomus/storage/organizer.py`, `src/tomus/gui/web/`
 - **Objetivo:** Ao detectar mais de 100 PDFs pendentes na origem, oferecer fatiamento opcional em sub-lotes de 50 ou 100 arquivos, com persistência determinística do progresso por par `(source_dir, target_dir)`, consolidação cumulativa em `manifest.json` e `relatorio_revisao.md` sem sobrescrever lotes anteriores, e banner de retomada ao reabrir o app.
-
-### [FEAT-AUDIT-01] Auditoria e Saneamento Automático de Biblioteca Organizada
-- **Status:** Aberto
-- **Responsáveis:** Sentinela (AppSec/Quality) e Forja (Core/Pipeline)
-- **Escopo:** `src/tomus/storage/organizer.py`, `src/tomus/storage/companion.py`, `src/tomus/gui/bridge.py`
-- **Objetivo:** Inspecionar uma biblioteca já organizada para identificar PDFs sem companion `.md` válido (órfãos, cópias soltas ou corrompidos), permitindo recolocar pendências na fila de classificação ou confirmar integridade.
 
 ### [FEAT-AUTH-02] Validação Ativa de Chaves no Salvamento (Google Books e Provedores)
 - **Status:** Aberto (parcialmente coberto em Preferências; revisar uniformidade entre provedores e modo offline)
@@ -70,25 +53,11 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Relacionado:** superfície de release do `[PROD-BETA-01]` (identificar beta nas superfícies oficiais) — este item recorta apenas a página de releases, sem tocar na tag.
 - **Achado secundário no mesmo arquivo:** o corpo do release (`release_body.md`, gerado no passo `Extrair notas do release`) ainda afirma "Este release é um **rascunho**" mesmo depois de promovido com `gh release edit <TAG> --draft=false` — texto falso para quem lê a release publicada. Corrigir junto ou em item próprio.
 
-### [GOV-01] Higiene Pós-Aposentadoria do Canal OneDrive
-- **Status:** Aberto (decisão do Chefe em 28/11/2026)
-- **Responsáveis:** Sentinela (auditoria) e Farol (docs/governança)
-- **Escopo:** `scripts/validate_onedrive_protocol.py` (trackeado), `AGENTS.md`, `docs/governanca/fluxo_trabalho.md`, `scripts/sync_maestri_roles.py`
-- **Objetivo:** com o canal OneDrive aposentado (substituído pelo Maestri Wire), o validador do protocolo OneDrive (`scripts/validate_onedrive_protocol.py`) e seu teste (`tests/test_validate_onedrive_protocol.py`) ficam obsoletos, assim como as seções de `AGENTS.md` e `fluxo_trabalho.md` que descrevem o canal e o Agente Windows operando "mediante ordens do Chefe pelo OneDrive". Avaliar por `develop`: remover o script e o teste, atualizar a documentação de governança para refletir o Maestri Wire como canal primário, e registrar que os artefatos operacionais internos (scripts de monitoramento, VM/smoke e roteiros) estão protegidos no `.gitignore`.
-
 ### [REFACT-MOD-01] Modularização Gradual dos 4 Módulos Monolíticos
 - **Status:** Aberto (pré-requisito técnico antes de `[FEAT-BATCH-01]` e da v2.0)
 - **Responsáveis:** Atlas (Foundation) e Forja (Pipeline)
 - **Escopo:** `src/tomus/core/llm.py`, `src/tomus/storage/organizer.py`, `src/tomus/gui/web/app.js`, `src/tomus/gui/widgets/preferences_dialog.py`
 - **Objetivo:** Quebrar esses quatro arquivos em submódulos menores e coesos sem alterar o comportamento externo nem quebrar testes.
-
-### [FEAT-REL-01] Publicar Release como Draft até o Smoke dos Assets Gerados pela Action
-- **Status:** Aberto (decisão do Chefe em 27/11/2026 — fica para a **próxima** release; a 1.4.2 já está testada e validada)
-- **Responsáveis:** Farol (Release & GitOps)
-- **Escopo:** `.github/workflows/release.yml`
-- **Objetivo:** adicionar `draft: true` ao passo `softprops/action-gh-release` para que os bundles gerados pela action sejam publicados como rascunho e testados **antes** da publicação definitiva. Fluxo alvo: criar tag `v*` no commit da `stage` → action gera `.dmg`, `.exe` e `SHA256SUMS.txt` e publica como **draft** → baixar os assets do draft e aplicar o smoke real nos dois SOs → aprovado, publicar (`gh release edit <tag> --draft=false`) → promover `stage → main`. Benefício: o artefato testado é **exatamente** o publicado (mesmo run), eliminando a divergência de hash entre o bundle gerado localmente e o publicado pela action — builds PyInstaller/Inno não são bit-a-bit reproduzíveis.
-- **Observação:** hoje o job `release` exige tag com prefixo `v` e valida a tag contra `pyproject.toml`; tags `RC-*` não disparam o job de release, por isso a solução por rascunho é preferível à estratégia de tag RC.
-- **Notas de release curadas:** na 1.4.2 o `generate_release_notes: true` gerou um "What's Changed" listando todos os PRs (inclusive chores internos e promoções de branch), o que polui o changelog — o texto teve de ser reescrito manualmente após a publicação. Para a próxima release: usar `generate_release_notes: false` e um corpo curado (novidades em linguagem de usuário, correções, instalação, verificação de hashes e requisitos), mantendo o `CHANGELOG.md` do repositório como registro técnico completo.
 
 ### [FEAT-ENRICH-01] Suporte Opcional a `openalex_api_key` (OpenAlex)
 - **Status:** Aberto
@@ -96,38 +65,12 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Escopo:** `src/tomus/core/enrichers.py`, `src/tomus/core/key_validator.py`, `src/tomus/core/config.py`, `src/tomus/gui/widgets/preferences_dialog.py`
 - **Objetivo:** Substituir ou complementar o parâmetro `mailto` legado da OpenAlex por autenticação opcional via `openalex_api_key`, mantendo falha graciosa em `try/except` no Stage 3.
 
-### [FEAT-UX-03] Botão Apoio com Destaque Sutil e QR Code Pix Offline
-- **Status:** Aberto (prioridade baixa/média)
-- **Responsáveis:** Prisma (UX/UI) e Sentinela (Validação)
-- **Escopo:** `src/tomus/gui/web/index.html`, `src/tomus/gui/web/styles.css`, `src/tomus/gui/web/app.js`, `tests/`
-- **Objetivo:** Adicionar botão discreto `Apoio` na barra utilitária abrindo modal com chave Pix (`dpinheiro+tomus@gmail.com`), botão copiar, aviso legal (Art. 538 CC) e QR Code Pix EMVCo BR Code gerado localmente sem dependência externa.
-
-### [FEAT-UX-04] Imagem de Fundo no DMG Instruindo "Arraste Tomus.app para Aplicativos"
-- **Status:** Aberto (sugestão do Chefe em 27/11/2026, durante smoke do `.dmg`)
-- **Responsáveis:** Prisma (UX/UI) e Farol (Empacotamento)
-- **Escopo:** `packaging/build_macos.sh`, imagem de fundo do DMG (ex.: `packaging/dmg_background.png`), `packaging/`
-- **Objetivo:** Adicionar imagem de fundo à janela do DMG montado instruindo usuários novatos a arrastar `Tomus.app` para a pasta `Applications`. Hoje o volume abre mostrando apenas `Tomus.app`, o `.Volumelcon.icns` e a pasta Aplicativos, sem nenhuma instrução visual — há risco de o usuário executar o aplicativo direto do volume montado. Adotar o padrão de apps estabelecidos (ilustração/seta com "Arraste para Aplicativos"), aplicado via `create-dmg --background` (ou o mecanismo de posicionamento/background já usado no build macOS), mantendo o tamanho do instalador inalterado.
-
-### [AUD-RESIDUAL] Itens Médios e Baixos Remanescentes da Auditoria de 24/11/2026
-- **Status:** Aberto (ref. detalhada em `docs/historico/2026-11-24_auditoria_completa.md`)
-- **Responsáveis:** Atlas, Lince e Sentinela
-- **Escopo:** `src/tomus/core/`, `src/tomus/extractors/`, `tomus.example.toml`
-- **Objetivo:** Tratar pendências não-bloqueantes remanescentes: validação explícita de cabeçalho `%PDF-` e timeout no OCR (LINCE-09/10), eliminação de leitura dupla no scanner, cache da estrutura de taxonomia, validação de `int(volume)`, limpeza do campo `github_token` sem uso em `tomus.example.toml` e renomeação de testes com versão no nome (`test_periodicals_v133.py`).
-
 ### [BUG-UI-03] Badge do Provedor Não se Adapta à Janela Reduzida
 - **Status:** Aberto (achado cosmético do smoke da 1.4.3, 28/11/2026)
 - **Responsáveis:** Prisma (UX/UI)
 - **Escopo:** `src/tomus/gui/web/index.html`, `src/tomus/gui/web/style.css`
 - **Objetivo:** o badge de provedor validado na barra principal não reduz proporcionalmente quando a janela é estreitada, ficando cortado ou sobrepondo o campo de modelo. Aplicar responsividade (flex-shrink, min-width, ellipsis ou reorganização em duas linhas).
 
-### [FEAT-UX-05] Instrução de Instalação no DMG — RESOLVIDO, item arquivado
-- **Status:** Resolvido em 28/11/2026 (PR #30, entra na 1.4.4)
-- **Responsáveis:** Farol (empacotamento)
-- **Escopo:** `packaging/icons/background.png`
-- **O que era:** um defeito só, não dois. A imagem de fundo era um retângulo branco com faixa azul, sem seta nem texto. Ela renderizava normalmente — era branco sobre branco, invisível.
-- **Correção:** asset substituído por imagem com seta e texto "Arraste TOMUS para Aplicativos", redimensionada para 600x400 (bate com o `--window-size 600 400` do `create-dmg`). Aprovada visualmente pelo Chefe em build local.
-- **Diagnóstico que estavam errados e ficam registrados para não repetir:** (1) suspeitei de problema de `backgroundImageAlias_` no `.DS_Store` — não era; (2) suspeitei que o runner headless do CI não conseguia gerar o `.DS_Store` — o build local com Finder produziu o mesmo `.DS_Store` e renderizou; (3) cheguei a afirmar que eram "dois defeitos" — era um. Em nenhuma das três hipóteses eu tinha olhado a imagem antes de diagnosticar.
-- **Aprendizado:** antes de diagnosticar renderização, abrir o artefato. `strings` em `.DS_Store` não substitui ver a imagem.
 ### [FEAT-UX-06] QR Code Pix Real no Modal de Apoio
 - **Status:** Aberto (o QR falso foi removido na 1.4.3)
 - **Responsáveis:** Forja (backend) e Prisma (interface)
@@ -151,13 +94,6 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Contexto:** o caminho de destino usa `area_basica/subarea/tipo` desde a baseline v1.4.1. A taxonomia resolve corretamente `Psicologia → Ciências Humanas`, `Turismo → Ciências Sociais Aplicadas` etc., mas `grande_area` nunca é usada no path. Consequência: hierarquia truncada em 2 níveis; áreas básicas de grandes áreas diferentes ficam irmãs no topo.
 - **Impacto de mudar:** afeta bibliotecas já organizadas (do Dario e de usuários). Exige migração ou reclassificação.
 - **Recomendação:** decidir fora do calor de release. Se um dia o Tomus for usado por bibliotecas grandes, o terceiro nível passa a importar mais.
-
-### [FEAT-WEB-06] Domínio Próprio na Landing Page
-- **Status:** Aberto (domínio `tomus.app.br` registrado; DNS em transição em 28/11/2026)
-- **Responsáveis:** Farol (Pages) e Prisma (landing)
-- **Escopo:** `docs/CNAME`, configuração do GitHub Pages, DNS
-- **Objetivo:** servir a landing page e a documentação em `tomus.app.br` via GitHub Pages (gratuito, HTTPS automático). Passos: 4 registros A do GitHub (185.199.108-111.153) + CNAME de www para dcprj.github.io; custom domain em Settings → Pages; arquivo `docs/CNAME`; Enforce HTTPS. Downloads continuam no GitHub Releases.
-- **Futuro:** subdomínio de downloads ou espelho dos assets no domínio próprio.
 
 ### [FEAT-WEB-07] Landing Page com Animações (Skill de Clonagem com Quality Gate Visual)
 - **Status:** Aberto (melhoria futura — registrada em 28/11/2026)
@@ -186,6 +122,23 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Achado:** o snapshot `PFDs_para_testes_no_disco_c` (nome com typo) **não** tem a conta `tomusagent`, portanto a credencial falha ali e ele não serve para execução autônoma. A base que funciona é **`tomusagent_com_pdfs`**, que tem conta e PDFs.
 - **Objetivo:** tornar `tomusagent_com_pdfs` a base canônica do smoke (renomear `PFDs_para_testes_no_disco_c` ou documentar explicitamente a distinção, para que ninguém repita o erro), e manter uma subpasta `pdfs_teste/` com **10 PDFs de referência** cobrindo variedade de tipos documentais (livro, revista, tese, artigo), de tamanhos (ao menos um pequeno e um grande), pelo menos um arquivo escaneado sem camada de texto (para exercitar o OCR) e anos distintos, sem duplicatas óbvias.
 - **Benefício:** conjunto fixo transforma o smoke em teste reproduzível — mesmos arquivos em toda release, resultado comparável entre execuções, e variação no número de organizados passa a indicar regressão em vez de sorte da amostra.
+
+### [FEAT-QA-03] Smoke do Pipeline Não Valida `used_ocr` (Confiança Falsa)
+- **Status:** Aberto (achado no smoke Windows da 1.4.3, 28/11/2026)
+- **Responsáveis:** Forja (script)
+- **Escopo:** `scripts/vm_smoke_pipeline.py`, `tests/`
+- **Contexto:** no smoke Windows o OCR estava quebrado no venv e o resultado foi `used_ocr=False` em todas as entradas — e o smoke **passou**, porque os critérios conferem contagens e confiança, não o uso de OCR. A classificação seguiu pelo provedor mock com confiança 0,9 uniforme.
+- **Por que é grave:** um smoke que passa com o caminho principal quebrado é pior que nenhum smoke — gera confiança falsa. O conjunto de referência existe justamente para exercitar o OCR nos arquivos escaneados; sem a verificação, os 10 PDFs de referência poderiam ser trocados por 10 digitais sem ninguém notar.
+- **Correção:** incluir `used_ocr` como campo conferido e falhar se qualquer escaneado do conjunto de referência vier `False`. Exigir que o conjunto mantenha ao menos 2 arquivos sem camada de texto.
+- **Como a falha foi detectada:** por acerto de ambiente feito pelo Agente Windows ao corrigir os runtimes, não pelo smoke. Registrado como aprendizado: a validação não pode depender de o operador perceber o sintoma.
+
+### [FEAT-QA-04] Documentar Setup do venv do Smoke (Runtimes VC++ e Diretório Correto)
+- **Status:** Aberto
+- **Responsáveis:** Agente Windows (VM) e Farol (documentação)
+- **Escopo:** documentação de smoke
+- **Contexto:** no smoke Windows o venv exigiu **quatro** runtimes VC++ (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll e MSVCP140_1.dll), copiados para o diretório do `.pyd` que os importa — 3 em `site-packages/pymupdf` e 4 em `site-packages/onnxruntime/capi`. O mecanismo é o `LOAD_WITH_ALTERED_SEARCH_PATH`: o `.pyd` pede busca no próprio diretório, e a pasta do binário do Python não participa.
+- **Armadilhas registradas:** copiar para `Scripts` ou `System32` **não** funciona; o quarto runtime não existe em lugar algum do sistema e foi encontrado lendo a tabela de imports declarada no `.pyd`, não por tentativa — e veio de `_internal\PySide6\` do nosso próprio bundle.
+- **Benefício:** quem montar venv de smoke novo a partir do snapshot canônico `tomusagent_com_pdfs_teste_v3` não precisa redescobrir nada disso.
 
 ## Decisões de Produto (Sem Prazo Definido)
 

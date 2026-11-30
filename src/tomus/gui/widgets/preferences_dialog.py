@@ -693,9 +693,10 @@ class PreferencesDialog(QDialog):
         field_name = f"{prov}_api_key"
         edit = self._fields.get(field_name)
         if edit and edit.text().strip():
-            first = edit.text().strip().split(",")[0].strip()
-            ok, _ = _validate_single_key(prov, first)
-            return ok
+            keys = [k.strip() for k in edit.text().strip().split(",") if k.strip()]
+            if not keys:
+                return False
+            return any(_validate_single_key(prov, k)[0] for k in keys)
         info = PROVIDER_INFO.get(prov)
         if info and _env_active(info.get("env_keys", [])):
             return True
@@ -709,9 +710,13 @@ class PreferencesDialog(QDialog):
         edit = self._fields.get(field_name)
         txt = edit.text().strip() if edit else ""
         if txt:
-            first = txt.split(",")[0].strip()
-            ok, _ = _validate_single_key(prov, first)
-            if ok:
+            keys = [k.strip() for k in txt.split(",") if k.strip()]
+            if not keys:
+                self.lbl_primary_key_status.setText("⚠️ Sem chave cadastrada")
+                self.lbl_primary_key_status.setStyleSheet("color: #D97706; font-weight: 500; font-size: 11px;")
+                return
+            first_valid = next((k for k in keys if _validate_single_key(prov, k)[0]), None)
+            if first_valid is not None:
                 self.lbl_primary_key_status.setText("✓ Chave Configurada")
                 self.lbl_primary_key_status.setStyleSheet("color: #16A34A; font-weight: 600; font-size: 11px;")
             else:
