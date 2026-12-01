@@ -13,7 +13,16 @@ used_ocr True, e e creditado como escaneado com OCR exercitado.
 
 from __future__ import annotations
 
-from scripts.vm_smoke_pipeline import _verificar_ocr
+import importlib.util
+from pathlib import Path
+
+# Carrega _verificar_ocr diretamente do arquivo de script (nao depende de
+# scripts ser um pacote Python, que pode nao estar no sys.path do pytest no CI).
+_script_path = Path(__file__).resolve().parent.parent / "scripts" / "vm_smoke_pipeline.py"
+_spec = importlib.util.spec_from_file_location("vm_smoke_pipeline", _script_path)
+_vm_smoke_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_vm_smoke_module)  # type: ignore[union-attr]
+_verificar_ocr = _vm_smoke_module._verificar_ocr
 
 
 def _entry(texto_extraido: bool | None, used_ocr: bool | None) -> dict:
