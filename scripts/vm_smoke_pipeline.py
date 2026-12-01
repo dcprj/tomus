@@ -37,6 +37,7 @@ import sys
 from pathlib import Path
 
 from tomus.core.config import AppConfig
+from tomus.core.models import ProcessStatus
 from tomus.core.pipeline import run_pipeline
 
 
@@ -107,6 +108,16 @@ def _verificar_ocr(entries: list[dict]) -> dict:
     for entry in entries:
         classificacao = entry.get("classification") or {}
         titulo = classificacao.get("title", entry.get("source_path", "?"))
+
+        # Entradas com destino explícito (erro / revisão manual / duplicata /
+        # obsoleto) não são avaliadas como escaneados pelo verificador de OCR:
+        # só entradas ORGANIZED entram na contagem. Um documento com zero
+        # páginas enviado para revisão manual, por exemplo, nunca é contado
+        # como escaneado sem OCR. Entradas sem campo status (conjunto legado)
+        # continuam sendo avaliadas normalmente.
+        status = entry.get("status")
+        if status is not None and status != ProcessStatus.ORGANIZED:
+            continue
 
         # Campos ausentes nunca defaultam para False: reportam e falham.
         if "texto_extraido" not in entry:
