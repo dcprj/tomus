@@ -80,6 +80,7 @@ class ExtractedDocument(BaseModel):
     used_ocr: bool = False
     native_metadata: dict[str, Any] = Field(default_factory=dict)
     sampled_text: str = ""
+    texto_nativo: str = ""
     cip_text: str = ""
     detected_doi: str | None = None
     detected_isbn: str | None = None

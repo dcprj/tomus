@@ -479,7 +479,12 @@ def _process_one(
     try:
         with finalize_lock:
             doc: ExtractedDocument = extract_document_content(source_path, sha256)
-        texto_extraido = bool(doc.sampled_text)
+        # texto_nativo e o texto extraível ANTES de qualquer OCR. Define se o
+        # documento e digital (texto nativo presente) ou escaneado (texto nativo
+        # vazio). Usar sampled_text aqui estaria errado: depois de um OCR bem
+        # sucedido, sampled_text contem o texto do OCR e um escaneado seria
+        # lido como digital, impedindo que o OCR fosse creditado.
+        texto_extraido = bool(getattr(doc, "texto_nativo", doc.sampled_text))
     except Exception as exc:
         _emit(
             emit,
