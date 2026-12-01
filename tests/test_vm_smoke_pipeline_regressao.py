@@ -16,6 +16,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+from tomus.core.models import ProcessStatus
+
 # Carrega _verificar_ocr diretamente do arquivo de script (nao depende de
 # scripts ser um pacote Python, que pode nao estar no sys.path do pytest no CI).
 _script_path = Path(__file__).resolve().parent.parent / "scripts" / "vm_smoke_pipeline.py"
@@ -164,3 +166,50 @@ def test_conjunto_canonico_dos_10_com_newlines_escaneados_passa():
     assert verificacao["sem_ocr"] == 0
     assert verificacao["ocr_exercitado"] is True
     assert verificacao["falhas"] == []
+
+
+# --------------------------------------------------------------------------- #
+# Regressao do defeito de zero paginas (VM, base 6b26a04, etapa 1):
+# documento com zero paginas (PyMuPDF abre mas devolve page_count=0) NAO pode
+# ser classificado como escaneado sem OCR. Deve ir para revisao manual com
+# mensagem clara, nunca contar como escaneado sem OCR.
+# --------------------------------------------------------------------------- #
+def test_verificador_ignora_entrada_nao_organizada():
+    """Entrada com status diferente de ORGANIZED (ex.: revisao manual por
+    zero paginas) nao e contada como escaneado pelo verificador de OCR."""
+    entry = _entry(texto_extraido=False, used_ocr=False)
+    entry["status"] = ProcessStatus.MANUAL_REVIEW
+    verificacao = _verificar_ocr([entry])
+
+    assert verificacao["escaneados"] == 0
+    assert verificacao["com_ocr"] == 0
+    assert verificacao["sem_ocr"] == 0
+    assert verificacao["ocr_exercitado"] is False
+    assert verificacao["falhas"] == []
+
+
+def test_documento_zero_paginas_sem_texto_nativo_e_texto_extraido_falso():
+    """Zero paginas => texto_nativo vazio => texto_extraido False (defensivo:
+    so texto nao-espaco conta)."""
+    from tomus.extractors import extract_document_content
+
+    def fake_native(path):
+        return {
+            "metadata": {},
+            "total_pages": 0,
+            "sampled_text": "",
+            "file_size_bytes": 0,
+            "needs_ocr": False,
+            "inspected_pages": [],
+        }
+
+    import tomus.extractors.native_pdf as native_mod
+
+    native_mod.extract_native_pdf = fake_native
+
+    doc = extract_document_content(Path("/tmp/zero_paginas.pdf"), "sha-zero")
+    assert doc.total_pages == 0
+    assert doc.texto_nativo == ""
+    assert doc.used_ocr is False
+    assert (doc.texto_nativo or "").strip() == ""
+    assert bool((doc.texto_nativo or "").strip()) is False

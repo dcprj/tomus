@@ -487,6 +487,29 @@ def _process_one(
         # creditado. O .strip() e essencial: o PyMuPDF devolve um '\n' por
         # pagina em PDF imagem (apenas newlines), e bool("\n") e True em
         # Python, o que faria um escaneado entrar como digital.
+        #
+        # Documento com zero páginas (ou páginas não extraíveis) não pode ser
+        # classificado como escaneado sem OCR: não há páginas para extrair
+        # texto nem para executar OCR. Rota explícita para revisão manual com
+        # mensagem clara, nunca como escaneado sem OCR.
+        if doc.total_pages == 0:
+            with finalize_lock:
+                entry = organizer.add_manual_review(
+                    source_path,
+                    sha256,
+                    "Documento não legível: PDF com zero páginas (não há páginas para extrair texto nem executar OCR).",
+                    used_ocr=False,
+                    texto_extraido=False,
+                    classification=None,
+                )
+            _emit_terminal(
+                "organizer",
+                "manual_review",
+                "Documento não legível (zero páginas): enviado para revisão manual.",
+                destination_path=entry.destination_path,
+            )
+            return organizer.entries[-1]
+
         texto_extraido = bool((getattr(doc, "texto_nativo", doc.sampled_text) or "").strip())
     except Exception as exc:
         _emit(
