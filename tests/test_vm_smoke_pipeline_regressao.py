@@ -109,3 +109,58 @@ def test_conjunto_misto_escaneados_com_ocr_e_digitais_passa():
     assert verificacao["sem_ocr"] == 0
     assert verificacao["ocr_exercitado"] is True
     assert verificacao["falhas"] == []
+
+
+# --------------------------------------------------------------------------- #
+# Regressao do buraco do fix PR #63: texto_nativo com apenas whitespace
+# (newline por pagina em PDF imagem via PyMuPDF) NAO deve contar como texto.
+# O chefe prova na VM (01/12): Almeida e outros escaneados com OCR bem
+# sucedido entravam como digitais porque texto_nativo so tinha newlines e
+# bool("\n") e True em Python.
+# --------------------------------------------------------------------------- #
+def _texto_extraido_de(texto_nativo: str | None) -> bool:
+    """Replica a decisão do pipeline em src/tomus/core/pipeline.py."""
+    return bool((texto_nativo or "").strip())
+
+
+def test_texto_nativo_apenas_newlines_nao_e_texto():
+    """PDF imagem: PyMuPDF devolve '\n' por pagina. bool('\n') e True, mas
+    depois do .strip() vazio, texto_extraido deve ser False."""
+    assert _texto_extraido_de("\n") is False
+    assert _texto_extraido_de("\n\n\n") is False
+    assert _texto_extraido_de("\n" * 88) is False
+
+
+def test_texto_nativo_apenas_espacos_nao_e_texto():
+    """Apenas espacos em branco tambem nao conta como texto."""
+    assert _texto_extraido_de("   ") is False
+    assert _texto_extraido_de("\t \t") is False
+
+
+def test_texto_nativo_curto_real_eh_texto():
+    """Texto real curto (tipo Xausa, texto nativo escasso mas real) conta
+    como texto: texto_extraido True."""
+    assert _texto_extraido_de("Xausa") is True
+    assert _texto_extraido_de("Titulo de teste") is True
+
+
+def test_texto_nativo_longo_eh_texto():
+    """Texto longo conta como texto."""
+    assert _texto_extraido_de("A" * 1000) is True
+
+
+def test_conjunto_canonico_dos_10_com_newlines_escaneados_passa():
+    """Canonico dos 10: 3 escaneados com OCR (texto_nativo apenas newlines,
+    texto_extraido=False, used_ocr=True) + Xausa e 7 digitais com texto nativo
+    real (texto_extraido=True, used_ocr=False) -> PASSA, sem falhas, nenhum
+    falso escaneado sem OCR."""
+    entries = [
+        _entry(texto_extraido=False, used_ocr=True) for _ in range(3)
+    ] + [_entry(texto_extraido=True, used_ocr=False) for _ in range(8)]
+    verificacao = _verificar_ocr(entries)
+
+    assert verificacao["escaneados"] == 3
+    assert verificacao["com_ocr"] == 3
+    assert verificacao["sem_ocr"] == 0
+    assert verificacao["ocr_exercitado"] is True
+    assert verificacao["falhas"] == []
