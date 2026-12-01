@@ -372,6 +372,7 @@ input:disabled,
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
 
 /* ==========================================================================
