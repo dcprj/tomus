@@ -35,6 +35,10 @@ def extract_document_content(path: Path, sha256: str) -> ExtractedDocument:
 
     native = extract_native_pdf(path)
 
+    # Texto nativo extraível ANTES de qualquer OCR. Define se o documento
+    # e digital (texto nativo presente) ou escaneado (texto nativo vazio).
+    texto_nativo = native["sampled_text"]
+
     text = native["sampled_text"]
     used_ocr = False
 
@@ -63,6 +67,7 @@ def extract_document_content(path: Path, sha256: str) -> ExtractedDocument:
         used_ocr=used_ocr,
         native_metadata=native["metadata"],
         sampled_text=sampled_text,
+        texto_nativo=texto_nativo,
         cip_text=cip_text,
         detected_doi=detected_doi,
         detected_isbn=detected_isbn,
