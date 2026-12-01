@@ -1550,18 +1550,21 @@ input:disabled,
 /* Modal de Apoio (Pix QR Code) */
 .support-content {
   display: flex;
-  gap: 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   margin: 20px 0;
-  flex-wrap: wrap;
 }
 
 .support-pix-box {
-  flex: 1;
   min-width: 200px;
+  width: 100%;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   align-items: center;
+  gap: 10px;
+  text-align: center;
 }
 
 .support-pix-label {
