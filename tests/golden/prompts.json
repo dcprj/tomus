@@ -1,0 +1,218 @@
+[
+  {
+    "entrada": {
+      "raw": "Donald Woods Winnicott"
+    },
+    "saida": "Winnicott, Donald Woods"
+  },
+  {
+    "entrada": {
+      "raw": "Winnicott, Donald Woods"
+    },
+    "saida": "Winnicott, Donald Woods"
+  },
+  {
+    "entrada": {
+      "raw": "CFP"
+    },
+    "saida": "Conselho Federal de Psicologia"
+  },
+  {
+    "entrada": {
+      "raw": "conselho federal de psicologia"
+    },
+    "saida": "Conselho Federal de Psicologia"
+  },
+  {
+    "entrada": {
+      "raw": "APA"
+    },
+    "saida": "American Psychiatric Association"
+  },
+  {
+    "entrada": {
+      "raw": "OMS"
+    },
+    "saida": "Organização Mundial da Saúde"
+  },
+  {
+    "entrada": {
+      "raw": "WHO"
+    },
+    "saida": "Organização Mundial da Saúde"
+  },
+  {
+    "entrada": {
+      "raw": "Silva Filho"
+    },
+    "saida": "Silva, Filho"
+  },
+  {
+    "entrada": {
+      "raw": "Silva, Júnior"
+    },
+    "saida": "Silva, Júnior"
+  },
+  {
+    "entrada": {
+      "raw": "Autor Desconhecido"
+    },
+    "saida": "Autor Desconhecido"
+  },
+  {
+    "entrada": {
+      "raw": "desconhecido"
+    },
+    "saida": "Autor Desconhecido"
+  },
+  {
+    "entrada": {
+      "raw": "anonimo"
+    },
+    "saida": "Autor Desconhecido"
+  },
+  {
+    "entrada": {
+      "raw": ""
+    },
+    "saida": "Autor Desconhecido"
+  },
+  {
+    "entrada": {
+      "raw": null
+    },
+    "saida": "Autor Desconhecido"
+  },
+  {
+    "entrada": {
+      "authors": [
+        "Winnicott, Donald Woods",
+        "Lacan, Jacques"
+      ]
+    },
+    "saida": [
+      "Winnicott, Donald Woods",
+      "Lacan, Jacques"
+    ]
+  },
+  {
+    "entrada": {
+      "authors": [
+        "Donald Woods Winnicott",
+        "Jacques Lacan"
+      ]
+    },
+    "saida": [
+      "Winnicott, Donald Woods",
+      "Lacan, Jacques"
+    ]
+  },
+  {
+    "entrada": {
+      "authors": []
+    },
+    "saida": []
+  },
+  {
+    "entrada": {
+      "authors": null
+    },
+    "saida": []
+  },
+  {
+    "entrada": {
+      "authors": [
+        "Winnicott, Donald Woods"
+      ]
+    },
+    "saida": "winnicott"
+  },
+  {
+    "entrada": {
+      "authors": [
+        "Lacan, Jacques"
+      ]
+    },
+    "saida": "lacan"
+  },
+  {
+    "entrada": {
+      "authors": [
+        "CFP"
+      ]
+    },
+    "saida": "conselhofederaldepsicologia"
+  },
+  {
+    "entrada": {
+      "authors": []
+    },
+    "saida": ""
+  },
+  {
+    "entrada": {
+      "raw": "CFP"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "raw": "Associação Americana de Psiquiatria"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "raw": "Silva, João"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "raw": "Winnicott, Donald Woods"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "title": "sem título"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "title": "Sem Título"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "title": "untitled"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "title": "O festim dos corvos"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "title": "Micro Sistemas - 1986-07"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "title": null
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "title": ""
+    },
+    "saida": true
+  }
+]

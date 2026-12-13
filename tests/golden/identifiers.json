@@ -1,0 +1,176 @@
+[
+  {
+    "entrada": {
+      "text": "DOI: 10.1037/arc0000014 e mais texto"
+    },
+    "saida": "10.1037/arc0000014"
+  },
+  {
+    "entrada": {
+      "text": "https://doi.org/10.1000/xyz123."
+    },
+    "saida": "10.1000/xyz123"
+  },
+  {
+    "entrada": {
+      "text": "não há doi aqui"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "text": "ISBN 978-85-363-1234-7"
+    },
+    "saida": "9788536312347"
+  },
+  {
+    "entrada": {
+      "text": "531581939"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "text": "não há isbn aqui"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "raw": "0-306-40615-2"
+    },
+    "saida": "0306406152"
+  },
+  {
+    "entrada": {
+      "raw": "0306406152"
+    },
+    "saida": "0306406152"
+  },
+  {
+    "entrada": {
+      "raw": "1-234-56789-X"
+    },
+    "saida": "123456789X"
+  },
+  {
+    "entrada": {
+      "raw": "0-306-40615-3"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "raw": "123"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "raw": "1234-5679"
+    },
+    "saida": "1234-5679"
+  },
+  {
+    "entrada": {
+      "raw": "12345679"
+    },
+    "saida": "1234-5679"
+  },
+  {
+    "entrada": {
+      "raw": "7000-000X"
+    },
+    "saida": "7000-000X"
+  },
+  {
+    "entrada": {
+      "raw": "10.1037/arc0000014"
+    },
+    "saida": "10.1037/arc0000014"
+  },
+  {
+    "entrada": {
+      "raw": "https://doi.org/10.1000/xyz123."
+    },
+    "saida": "10.1000/xyz123"
+  },
+  {
+    "entrada": {
+      "raw": "não há doi aqui"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "text": "Sumário\n...\nFicha catalográfica\nSilva, João.\nTítulo da obra / João Silva. -- São Paulo : Editora, 2021.\nCDD 150.19"
+    },
+    "saida": "Ficha catalográfica\nSilva, João.\nTítulo da obra / João Silva. -- São Paulo : Editora, 2021.\nCDD 150.19"
+  },
+  {
+    "entrada": {
+      "text": "apenas texto comum sem ficha"
+    },
+    "saida": ""
+  },
+  {
+    "entrada": {
+      "isbn": "0000000000"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "isbn": "9780000000000"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "isbn": "9780306406157"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "issn": "0000-0000"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "issn": "1111-1111"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "issn": "9999-9999"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "issn": "1234-5679"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "doi": "10.1590/1980-53148425"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "doi": "10.56083/rcv5n6-015"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "doi": "10.1037/arc0000014"
+    },
+    "saida": false
+  }
+]

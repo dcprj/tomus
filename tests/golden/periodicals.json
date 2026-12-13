@@ -1,0 +1,306 @@
+[
+  {
+    "entrada": {
+      "name": "micro sistemas"
+    },
+    "saida": "Micro Sistemas"
+  },
+  {
+    "entrada": {
+      "name": "MICRO SISTEMAS"
+    },
+    "saida": "Micro Sistemas"
+  },
+  {
+    "entrada": {
+      "name": "microsistemas"
+    },
+    "saida": "Micro Sistemas"
+  },
+  {
+    "entrada": {
+      "name": "Revista de Tecnologia"
+    },
+    "saida": "Revista de Tecnologia"
+  },
+  {
+    "entrada": {
+      "name": null
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "name": ""
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "name": "   "
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "name": "Micro Sistemas"
+    },
+    "saida": "micro sistemas"
+  },
+  {
+    "entrada": {
+      "name": "MICRO SISTEMAS"
+    },
+    "saida": "micro sistemas"
+  },
+  {
+    "entrada": {
+      "value": "V"
+    },
+    "saida": 5
+  },
+  {
+    "entrada": {
+      "value": "VIII"
+    },
+    "saida": 8
+  },
+  {
+    "entrada": {
+      "value": "X"
+    },
+    "saida": 10
+  },
+  {
+    "entrada": {
+      "value": "Ano V"
+    },
+    "saida": 5
+  },
+  {
+    "entrada": {
+      "value": ""
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "value": "ABCD"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "value": "VV"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "value": "58"
+    },
+    "saida": {
+      "kind": "simple",
+      "value": "58",
+      "label": "n0058",
+      "primary": "58"
+    }
+  },
+  {
+    "entrada": {
+      "value": "52/53"
+    },
+    "saida": {
+      "kind": "double",
+      "value": "52-53",
+      "label": "n0052-0053",
+      "primary": "52"
+    }
+  },
+  {
+    "entrada": {
+      "value": "52A"
+    },
+    "saida": {
+      "kind": "alpha",
+      "value": "52A",
+      "label": "n0052A",
+      "primary": "52"
+    }
+  },
+  {
+    "entrada": {
+      "value": "0"
+    },
+    "saida": {
+      "kind": "zero",
+      "value": "0",
+      "label": "n0000",
+      "primary": "0"
+    }
+  },
+  {
+    "entrada": {
+      "value": "informática86"
+    },
+    "saida": {
+      "kind": "raw",
+      "value": "informática86",
+      "label": "informática86",
+      "primary": "informática86"
+    }
+  },
+  {
+    "entrada": {
+      "value": "julho de 1986"
+    },
+    "saida": {
+      "year": 1986,
+      "month": 7,
+      "raw": "julho de 1986"
+    }
+  },
+  {
+    "entrada": {
+      "value": "July 1986"
+    },
+    "saida": {
+      "year": 1986,
+      "month": 7,
+      "raw": "July 1986"
+    }
+  },
+  {
+    "entrada": {
+      "value": "07/1986"
+    },
+    "saida": {
+      "year": 1986,
+      "month": 7,
+      "raw": "07/1986"
+    }
+  },
+  {
+    "entrada": {
+      "value": "1986"
+    },
+    "saida": {
+      "year": 1986,
+      "month": null,
+      "raw": "1986"
+    }
+  },
+  {
+    "entrada": {
+      "value": ""
+    },
+    "saida": {
+      "year": null,
+      "month": null,
+      "raw": ""
+    }
+  },
+  {
+    "entrada": {
+      "value": "supl-01"
+    },
+    "saida": "supl-01"
+  },
+  {
+    "entrada": {
+      "value": "supl. 01"
+    },
+    "saida": "supl-01"
+  },
+  {
+    "entrada": {
+      "value": "suplemento"
+    },
+    "saida": "supl-00"
+  },
+  {
+    "entrada": {
+      "value": null
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "value": ""
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "journal": "Micro Sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": null,
+      "volume_label": null,
+      "issue": null,
+      "designation": null
+    },
+    "saida": "Micro Sistemas - 1986-07"
+  },
+  {
+    "entrada": {
+      "journal": "Micro Sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": "5",
+      "issue": "58",
+      "designation": "supl-01",
+      "volume_label": null
+    },
+    "saida": "Micro Sistemas - 1986-07 - v005 - n0058 - supl-01"
+  },
+  {
+    "entrada": {
+      "designation": "N° 109",
+      "number": "109"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "designation": "Nº 110",
+      "number": "110"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "designation": "n. 109",
+      "number": "109"
+    },
+    "saida": true
+  },
+  {
+    "entrada": {
+      "designation": "Edição Especial",
+      "number": "109"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "designation": "Suplemento",
+      "number": "109"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "designation": null,
+      "number": "109"
+    },
+    "saida": false
+  },
+  {
+    "entrada": {
+      "designation": "N° 109",
+      "number": null
+    },
+    "saida": false
+  }
+]

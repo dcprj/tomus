@@ -1,0 +1,134 @@
+[
+  {
+    "entrada": {
+      "text": "ﬀ"
+    },
+    "saida": "ff"
+  },
+  {
+    "entrada": {
+      "text": "ﬁ"
+    },
+    "saida": "fi"
+  },
+  {
+    "entrada": {
+      "text": "ﬂ"
+    },
+    "saida": "fl"
+  },
+  {
+    "entrada": {
+      "text": "ﬃ"
+    },
+    "saida": "ffi"
+  },
+  {
+    "entrada": {
+      "text": "ﬄ"
+    },
+    "saida": "ffl"
+  },
+  {
+    "entrada": {
+      "text": "¸c"
+    },
+    "saida": "ç"
+  },
+  {
+    "entrada": {
+      "text": "¸ C"
+    },
+    "saida": "Ç"
+  },
+  {
+    "entrada": {
+      "text": "˜a"
+    },
+    "saida": "ã"
+  },
+  {
+    "entrada": {
+      "text": "~o"
+    },
+    "saida": "õ"
+  },
+  {
+    "entrada": {
+      "text": "~n"
+    },
+    "saida": "ñ"
+  },
+  {
+    "entrada": {
+      "text": "´a"
+    },
+    "saida": "á"
+  },
+  {
+    "entrada": {
+      "text": "ˊe"
+    },
+    "saida": "é"
+  },
+  {
+    "entrada": {
+      "text": "ı"
+    },
+    "saida": "í"
+  },
+  {
+    "entrada": {
+      "text": "ˆo"
+    },
+    "saida": "ô"
+  },
+  {
+    "entrada": {
+      "text": "a^e"
+    },
+    "saida": "â"
+  },
+  {
+    "entrada": {
+      "text": "x^2"
+    },
+    "saida": "x^2"
+  },
+  {
+    "entrada": {
+      "text": "¨u"
+    },
+    "saida": "ü"
+  },
+  {
+    "entrada": {
+      "text": "ˋa"
+    },
+    "saida": "à"
+  },
+  {
+    "entrada": {
+      "text": null
+    },
+    "saida": ""
+  },
+  {
+    "entrada": {
+      "text": ""
+    },
+    "saida": ""
+  },
+  {
+    "entrada": {
+      "text": "texto sem acento"
+    },
+    "saida": "texto sem acento"
+  },
+  {
+    "entrada": {
+      "text": "~/documentos/livro.pdf"
+    },
+    "saida": "~/documentos/livro.pdf"
+  }
+]

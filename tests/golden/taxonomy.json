@@ -1,0 +1,195 @@
+[
+  {
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Engenharias",
+      "area_basica": "Engenharia Civil"
+    },
+    "saida": [
+      "Engenharias",
+      "Engenharia Civil"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "ciências humanas",
+      "area_basica": "psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Exatas e da Terra",
+      "area_basica": "Psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Exatas e da Terra",
+      "area_basica": "ciencia da computacao"
+    },
+    "saida": [
+      "Ciências Exatas e da Terra",
+      "Computação"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Exatas e da Terra",
+      "area_basica": "ciencias da computacao"
+    },
+    "saida": [
+      "Ciências Exatas e da Terra",
+      "Computação"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Não Existe",
+      "area_basica": "Também Não Existe"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Letras",
+      "subarea": "Literatura",
+      "especialidade": ""
+    },
+    "saida": [
+      "Letras",
+      "Literatura",
+      "Geral",
+      "Geral"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Letras",
+      "subarea": "Literatura",
+      "especialidade": "Teoria Literária"
+    },
+    "saida": [
+      "Letras",
+      "Literatura",
+      "Teoria Literária",
+      "Geral"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Psicanálise",
+      "especialidade": ""
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia",
+      "Psicanálise",
+      "Geral"
+    ]
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Letras",
+      "subarea": "",
+      "especialidade": ""
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "grande_area": "Não Existe",
+      "area_basica": "Também Não Existe",
+      "subarea": "X",
+      "especialidade": "Y"
+    },
+    "saida": null
+  },
+  {
+    "entrada": {
+      "label": "psicanálise"
+    },
+    "saida": "Psicanálise"
+  },
+  {
+    "entrada": {
+      "label": "psicanalise"
+    },
+    "saida": "Psicanálise"
+  },
+  {
+    "entrada": {
+      "label": "teoria psicanalítica"
+    },
+    "saida": "Psicanálise"
+  },
+  {
+    "entrada": {
+      "label": "psicologia clínica"
+    },
+    "saida": "Psicologia Clínica"
+  },
+  {
+    "entrada": {
+      "label": "avaliação psicológica"
+    },
+    "saida": "Avaliação Psicológica"
+  },
+  {
+    "entrada": {
+      "label": "Geral"
+    },
+    "saida": "Geral"
+  },
+  {
+    "entrada": {
+      "label": ""
+    },
+    "saida": "Geral"
+  },
+  {
+    "entrada": {
+      "label": null
+    },
+    "saida": "Geral"
+  },
+  {
+    "entrada": {
+      "label": "neuropsicologia"
+    },
+    "saida": "Neuropsicologia"
+  },
+  {
+    "entrada": {
+      "label": "psicologia jurídica"
+    },
+    "saida": "Psicologia Jurídica"
+  },
+  {
+    "entrada": {
+      "grande_area": "Ciências Humanas"
+    },
+    "saida": null
+  }
+]
