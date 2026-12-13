@@ -3,9 +3,9 @@ resolver = "2"
 members = [
     "crates/tomus-pdf",
     "crates/tomus-ocr",
+    "crates/tomus-core",
 ]
 # Future crates (not created in Phase 0):
-# "crates/tomus-core",
 # "crates/tomus-llm",
 # "crates/tomus-storage",
 # "crates/tomus-pipeline",
