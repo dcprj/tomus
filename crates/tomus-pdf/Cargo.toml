@@ -1,0 +1,37 @@
+[package]
+name = "tomus-pdf"
+version = "2.0.0"
+edition = "2021"
+description = "Extração nativa de PDF, renderização de páginas e identificadores (DOI, ISBN, ISSN, CIP)"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dcprj/tomus"
+authors = ["Dario Pinheiro <dario@dcprj.com>"]
+
+[dependencies]
+# Workspace dependencies
+pdfium-render = { workspace = true }
+pdfium-sys = { workspace = true }
+pdfium-bundled = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+walkdir = { workspace = true }
+sha2 = { workspace = true }
+once_cell = { workspace = true }
+regex = { workspace = true }
+dirs = { workspace = true }
+
+# Image handling for rendering
+image = { workspace = true }
+imageproc = { workspace = true }
+
+# Platform-specific: libpdfium loading
+#[cfg(target_os = "macos")]
+libloading = "0.8"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+tempfile = "3"
+rstest = "0.18"

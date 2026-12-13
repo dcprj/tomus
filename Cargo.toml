@@ -1,0 +1,85 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tomus-pdf",
+    "crates/tomus-ocr",
+]
+# Future crates (not created in Phase 0):
+# "crates/tomus-core",
+# "crates/tomus-llm",
+# "crates/tomus-storage",
+# "crates/tomus-pipeline",
+# "apps/tomus-desktop",
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dcprj/tomus"
+authors = ["Dario Pinheiro <dario@dcprj.com>"]
+description = "Tomus v2.0 - Organizador de biblioteca acadêmica em Rust + Tauri v2"
+
+[workspace.dependencies]
+# PDF extraction and rendering
+# pdfium-render 0.9.x fornece a API Rust (Pdfium, PdfDocument, etc.).
+# pdfium-sys 0.1.x é a dependência de baixo nível (necessária pelo pdfium-render).
+# pdfium-bundled 0.2 faz o download automático de binários pré-compilados do
+# PDFium (versão 8066), evitando a necessidade de compilar a partir do fonte
+# ou ter headers do sistema instalados.
+pdfium-render = { version = "0.9", features = ["image_025"] }
+pdfium-sys = { version = "0.1", default-features = false }
+pdfium-bundled = "0.2"
+
+# OCR - ONNX Runtime + PP-OCR via ort crate (2.0 ainda em release candidate)
+ort = { version = "2.0.0-rc.15", features = ["cuda", "download-binaries"] }  # cuda for potential GPU acceleration; download-binaries for auto-download of ONNX Runtime binaries
+image = "0.25"
+imageproc = "0.25"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+once_cell = "1.19"
+regex = "1.10"
+dirs = "5.0"
+
+# Async runtime
+tokio = { version = "1.40", features = ["full"] }
+tokio-util = { version = "0.7" }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# File system
+walkdir = "2"
+sha2 = "0.10"
+
+# Platform-specific
+#[cfg(target_os = "macos")]
+# objc = "0.2"  # for potential macOS-specific integrations
+
+# Testing
+#[dev-dependencies]
+# pretty_assertions = "1.4"
+# rstest = "0.18"
+# tempfile = "3"
+
+[profile.dev]
+opt-level = 1
+debug = true
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.test]
+opt-level = 2
+debug = true

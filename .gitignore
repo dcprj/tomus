@@ -27,6 +27,10 @@ Thumbs.db
 test_output/
 test-results/
 
+# Build Rust
+target/
+Cargo.lock
+
 # Arquivo de configuração local com chaves de API
 tomus.toml
 .tomus.example.toml
