@@ -9,7 +9,6 @@ authors = ["Dario Pinheiro <dario@dcprj.com>"]
 
 [dependencies]
 # Workspace dependencies
-ort = { workspace = true }
 image = { workspace = true }
 imageproc = { workspace = true }
 serde = { workspace = true }
@@ -17,16 +16,18 @@ serde_json = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
-tokio = { workspace = true }
-tokio-util = { workspace = true }
 walkdir = { workspace = true }
 sha2 = { workspace = true }
+
+# ONNX model handling
+reqwest = { version = "0.12", features = ["rustls-tls", "json"], optional = true }
 
 # PDF integration (for rendering pages to feed OCR)
 tomus-pdf = { path = "../tomus-pdf" }
 
-# ONNX model handling
-reqwest = { version = "0.12", features = ["rustls-tls", "json"], optional = true }
+# Real OCR engine: PP-OCRv4/v5/v6 via ONNX Runtime, zero OpenCV (Apache-2.0)
+# auto-download: baixa modelos + dicionario PP-OCR no primeiro uso
+oar-ocr = { version = "0.11", features = ["auto-download"] }
 
 # Platform-specific native OCR backends (optional, v2.1+)
 #[cfg(target_os = "macos")]
@@ -43,3 +44,6 @@ download-models = ["dep:reqwest"]
 pretty_assertions = "1.4"
 tempfile = "3"
 rstest = "0.18"
+ab_glyph = "0.2"
+libc = "0.2"
+dirs = { workspace = true }

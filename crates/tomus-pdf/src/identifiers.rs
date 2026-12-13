@@ -120,6 +120,7 @@ static ISBN_BLACKLIST: Lazy<HashSet<&'static str>> = Lazy::new(|| {
         "00000000",
         "11111111",
         "99999999",
+        "9780000000000",
     ].into_iter().collect()
 });
 
@@ -191,7 +192,8 @@ mod tests {
     fn test_normalize_isbn10_valid() {
         assert_eq!(normalize_isbn10("0-306-40615-2"), Some("0306406152".to_string()));
         assert_eq!(normalize_isbn10("0306406152"), Some("0306406152".to_string()));
-        assert_eq!(normalize_isbn10("0-306-40615-X"), Some("030640615X".to_string()));
+        // Exemplo classico com digito verificador X: 1-234-56789-X
+        assert_eq!(normalize_isbn10("1-234-56789-X"), Some("123456789X".to_string()));
     }
 
     #[test]
@@ -216,7 +218,8 @@ mod tests {
     fn test_normalize_issn_valid() {
         assert_eq!(normalize_issn("1234-5679"), Some("1234-5679".to_string()));
         assert_eq!(normalize_issn("12345679"), Some("1234-5679".to_string()));
-        assert_eq!(normalize_issn("1234-567X"), Some("1234-567X".to_string()));
+        // Exemplo valido com digito verificador X: 7000-000X (soma = 66, divisivel por 11)
+        assert_eq!(normalize_issn("7000-000X"), Some("7000-000X".to_string()));
     }
 
     #[test]

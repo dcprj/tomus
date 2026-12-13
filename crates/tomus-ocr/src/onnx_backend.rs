@@ -1,125 +1,165 @@
-//! Backend ONNX Runtime para OCR (PP-OCRv4/v5) via `ort` crate
+//! Backend OCR real via `oar-ocr` (PP-OCRv6 + ONNX Runtime, zero OpenCV)
 //!
-//! Zero dependência de OpenCV - usa `image`/`imageproc` para pré-processamento
-//!
-//! NOTA (Fase 0 spike): O `ort 2.0.0-rc.15` tem uma API diferente da esperada
-//! neste código. O backend ONNX está como stub compilável; a integração
-//! completa com modelos ONNX será feita na Fase 1 quando os modelos PP-OCR
-//! estiverem disponíveis e a API do `ort` estiver estabilizada.
+//! Fase 0 spike (integracao real):
+//! - Usa o crate `oar-ocr` (Apache-2.0), que implementa a pipeline completa
+//!   DBNet (deteccao) + CRNN (reconhecimento) + CTC decode + dicionario PP-OCR
+//!   sobre ONNX Runtime via `ort`.
+//! - Modelos PP-OCRv6 (mesma familia do RapidOCR usado no Python v1.4.3),
+//!   baixados automaticamente no primeiro uso (feature `auto-download`).
+//! - Pre/pos-processamento 100% Rust (`image`/`imageproc`), sem OpenCV.
 
 use anyhow::{Context, Result};
-use std::path::{Path, PathBuf};
-use tracing::{debug, info, warn};
+use image::DynamicImage;
+use std::path::Path;
+use tracing::{debug, info};
 
 use super::{OcrBox, OcrEngine};
 
-/// Diretório padrão para modelos ONNX
-fn default_models_dir() -> PathBuf {
-    if cfg!(debug_assertions) {
-        PathBuf::from("models")
-    } else {
-        PathBuf::from(".").join("tomus").join("models")
-    }
+/// Tamanho do modelo PP-OCRv6 a usar
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PpOcrSize {
+    /// Modelo pequeno/rapido (menor peso, boa qualidade para texto impresso)
+    Small,
 }
 
-/// URLs dos modelos PP-OCRv4 (públicos, Apache-2.0 compatível)
-const PP_OCR_V4_DET_URL: &str = "https://github.com/ultralytics/assets/releases/download/v0.0.0/ppocr_v4_det.onnx";
-const PP_OCR_V4_REC_URL: &str = "https://github.com/ultralytics/assets/releases/download/v0.0.0/ppocr_v4_rec.onnx";
-const PP_OCR_V4_CLS_URL: &str = "https://github.com/ultralytics/assets/releases/download/v0.0.0/ppocr_v4_cls.onnx";
-
-/// Nomes dos arquivos de modelo locais
-const DET_MODEL_NAME: &str = "ppocr_v4_det.onnx";
-const REC_MODEL_NAME: &str = "ppocr_v4_rec.onnx";
-const CLS_MODEL_NAME: &str = "ppocr_v4_cls.onnx";
-
-/// Engine OCR baseado em ONNX Runtime + PP-OCR
+/// Engine OCR real baseado em `oar-ocr` + PP-OCRv6
 pub struct OnnxOcrEngine {
-    models_dir: PathBuf,
-    initialized: bool,
+    inner: Option<oar_ocr::oarocr::OAROCR>,
+    size: PpOcrSize,
 }
 
 impl OnnxOcrEngine {
-    /// Cria novo engine (modelos serão carregados sob demanda ou via download)
+    /// Cria novo engine. Os modelos sao baixados no primeiro uso
+    /// (feature `auto-download` do `oar-ocr`).
     pub fn new() -> Result<Self> {
-        let models_dir = default_models_dir();
-        std::fs::create_dir_all(&models_dir)?;
-
         Ok(Self {
-            models_dir,
-            initialized: false,
+            inner: None,
+            size: PpOcrSize::Small,
         })
     }
 
-    /// Cria engine com diretório de modelos customizado
-    pub fn with_models_dir(models_dir: PathBuf) -> Result<Self> {
-        std::fs::create_dir_all(&models_dir)?;
-        Ok(Self {
-            models_dir,
-            initialized: false,
-        })
+    /// Cria engine com tamanho de modelo customizado
+    pub fn with_size(size: PpOcrSize) -> Result<Self> {
+        Ok(Self { inner: None, size })
     }
 
-    /// Inicializa carregando os modelos (lazy loading)
+    /// Inicializa carregando a pipeline PP-OCRv6
     pub fn initialize(&mut self) -> Result<()> {
-        if self.initialized {
+        if self.inner.is_some() {
             return Ok(());
         }
 
-        info!("Inicializando ONNX OCR Engine (PP-OCRv4)...");
+        info!("Inicializando ONNX OCR Engine (PP-OCRv6 via oar-ocr)...");
 
-        let det_path = self.models_dir.join(DET_MODEL_NAME);
-        let rec_path = self.models_dir.join(REC_MODEL_NAME);
-        let cls_path = self.models_dir.join(CLS_MODEL_NAME);
+        let size = match self.size {
+            PpOcrSize::Small => oar_ocr::oarocr::PpOcrV6Size::Small,
+        };
 
-        let det_exists = det_path.exists();
-        let rec_exists = rec_path.exists();
-        let cls_exists = cls_path.exists();
+        // Sem modelos customizados: o preset resolve os caminhos registrados
+        // e baixa via feature `auto-download` quando necessario.
+        let ocr = oar_ocr::oarocr::OAROCRBuilder::pp_ocrv6(size)
+            .build()
+            .context("Falha ao construir pipeline PP-OCRv6 (oar-ocr)")?;
 
-        info!(
-            "Modelos ONNX: det={}, rec={}, cls={} em {}",
-            det_exists,
-            rec_exists,
-            cls_exists,
-            self.models_dir.display()
-        );
-
-        if !det_exists || !rec_exists {
-            warn!("Modelos ONNX não encontrados. O OCR estará indisponível até que os modelos sejam baixados.");
-            info!(
-                "Baixe os modelos de: {}, {}",
-                PP_OCR_V4_DET_URL, PP_OCR_V4_REC_URL
-            );
-        }
-
-        self.initialized = true;
-        info!("ONNX OCR Engine inicializado (stub - modelos não carregados)");
+        self.inner = Some(ocr);
+        info!("ONNX OCR Engine inicializado (PP-OCRv6, small)");
         Ok(())
     }
 
-    /// Verifica se modelos estão disponíveis localmente
-    pub fn check_models_available(models_dir: &Path) -> (bool, bool, bool) {
-        let det = models_dir.join(DET_MODEL_NAME).exists();
-        let rec = models_dir.join(REC_MODEL_NAME).exists();
-        let cls = models_dir.join(CLS_MODEL_NAME).exists();
-        (det, rec, cls)
+    /// Verifica se o engine esta pronto para inferencia
+    pub fn is_ready(&self) -> bool {
+        self.inner.is_some()
+    }
+}
+
+impl Default for OnnxOcrEngine {
+    fn default() -> Self {
+        Self::new().expect("Failed to create OnnxOcrEngine")
     }
 }
 
 impl OcrEngine for OnnxOcrEngine {
     fn name(&self) -> &'static str {
-        "onnx-ppocr-v4-stub"
+        "onnx-ppocr-v6"
     }
 
     fn initialize(&mut self) -> Result<()> {
         self.initialize()
     }
 
-    fn recognize(&self, _image: &image::DynamicImage) -> Result<Vec<OcrBox>> {
-        warn!("ONNX OCR Engine está em modo stub - nenhum modelo carregado");
-        Ok(vec![])
+    fn recognize(&self, image: &DynamicImage) -> Result<Vec<OcrBox>> {
+        let ocr = self
+            .inner
+            .as_ref()
+            .context("Engine nao inicializado - chame initialize() antes de recognize()")?;
+
+        // oar-ocr espera RgbImage
+        let rgb: image::RgbImage = image.to_rgb8();
+        let results = ocr
+            .predict(vec![rgb])
+            .context("Falha na inferencia PP-OCRv6")?;
+
+        let mut boxes = Vec::new();
+
+        for page in &results {
+            for region in &page.text_regions {
+                // BoundingBox (pontos): extrai min/max via metodos do oar-ocr
+                let bbox = &region.bounding_box;
+                let x = bbox.x_min().round().max(0.0) as u32;
+                let y = bbox.y_min().round().max(0.0) as u32;
+                let x2 = bbox.x_max().round().max(0.0) as u32;
+                let y2 = bbox.y_max().round().max(0.0) as u32;
+
+                if let Some(text) = &region.text {
+                    if text.trim().is_empty() {
+                        continue;
+                    }
+
+                    boxes.push(OcrBox {
+                        text: text.to_string(),
+                        confidence: region.confidence.unwrap_or(0.0),
+                        x,
+                        y,
+                        width: x2.saturating_sub(x),
+                        height: y2.saturating_sub(y),
+                    });
+                }
+            }
+        }
+
+        debug!("PP-OCRv6 reconheceu {} regioes de texto", boxes.len());
+        Ok(boxes)
     }
 
     fn is_available(&self) -> bool {
-        self.initialized
+        self.inner.is_some()
+    }
+}
+
+/// Verifica disponibilidade dos modelos (para logs/diagnostico)
+pub fn check_models_available(models_dir: &Path) -> (bool, bool, bool) {
+    (
+        models_dir.join("text_detection.onnx").exists(),
+        models_dir.join("text_recognition.onnx").exists(),
+        models_dir.join("character_dict.txt").exists(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_engine_creation() {
+        let engine = OnnxOcrEngine::new();
+        assert!(engine.is_ok());
+        let engine = engine.unwrap();
+        assert!(!engine.is_available()); // ainda nao inicializado
+    }
+
+    #[test]
+    fn test_engine_with_size() {
+        let engine = OnnxOcrEngine::with_size(PpOcrSize::Small);
+        assert!(engine.is_ok());
     }
 }

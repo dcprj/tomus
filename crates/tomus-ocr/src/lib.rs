@@ -109,6 +109,26 @@ impl OcrProcessor {
         })
     }
 
+    /// Inicializa a engine de OCR (carrega modelos ONNX)
+    pub fn initialize(&mut self) -> Result<()> {
+        self.engine.initialize()
+    }
+
+    /// Nome da engine em uso
+    pub fn engine_name(&self) -> &'static str {
+        self.engine.name()
+    }
+
+    /// Verifica se a engine está pronta para inferência
+    pub fn is_engine_available(&self) -> bool {
+        self.engine.is_available()
+    }
+
+    /// Reconhece texto diretamente em uma imagem (útil para smoke tests)
+    pub fn recognize_image(&self, image: &image::DynamicImage) -> Result<Vec<OcrBox>> {
+        self.engine.recognize(image)
+    }
+
     /// Processa um PDF e retorna resultado do OCR
     pub fn process_pdf(&self, pdf_path: &Path) -> Result<PdfOcrResult> {
         let start_time = std::time::Instant::now();
@@ -251,22 +271,30 @@ impl OcrProcessor {
 
         let mut text = String::new();
         let mut alnum_count = 0;
+        let mut prev_mid: Option<u32> = None;
+        let mut first = true;
 
         for box_item in &sorted {
-            if !text.is_empty() {
-                // Heurística: quebra de linha se y_mid mudou significativamente
-                if let Some(last) = sorted.iter().rev().find(|b| !b.text.is_empty()) {
-                    let last_mid = last.y + last.height / 2;
-                    let curr_mid = box_item.y + box_item.height / 2;
-                    if (curr_mid as i32 - last_mid as i32).abs() > (box_item.height as i32 / 2) {
-                        text.push('\n');
-                    } else {
-                        text.push(' ');
+            if !first {
+                // Heurística: quebra de linha se y_mid mudou mais que meia altura
+                let curr_mid = box_item.y + box_item.height / 2;
+                let should_break = match prev_mid {
+                    Some(last_mid) => {
+                        (curr_mid as i32 - last_mid as i32).abs()
+                            > (box_item.height as i32 / 2).max(1)
                     }
-                }
+                    None => false,
+                };
+                text.push(if should_break { '\n' } else { ' ' });
             }
             text.push_str(&box_item.text);
-            alnum_count += box_item.text.chars().filter(|c| c.is_ascii_alphanumeric()).count();
+            alnum_count += box_item
+                .text
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric())
+                .count();
+            prev_mid = Some(box_item.y + box_item.height / 2);
+            first = false;
         }
 
         (text, alnum_count)

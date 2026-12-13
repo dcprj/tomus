@@ -31,7 +31,9 @@ pdfium-sys = { version = "0.1", default-features = false }
 pdfium-bundled = "0.2"
 
 # OCR - ONNX Runtime + PP-OCR via ort crate (2.0 ainda em release candidate)
-ort = { version = "2.0.0-rc.15", features = ["cuda", "download-binaries"] }  # cuda for potential GPU acceleration; download-binaries for auto-download of ONNX Runtime binaries
+# CPU-only por padrao: sem feature "cuda" (evita dependencias CUDA em maquinas sem GPU NVIDIA).
+# "download-binaries" baixa os binarios do ONNX Runtime sob demanda.
+ort = { version = "2.0.0-rc.15", features = ["download-binaries"] }
 image = "0.25"
 imageproc = "0.25"
 
