@@ -59,3 +59,6 @@ scripts/verificar_novas_mensagens_windows.ps1
 # Uso interno da orquestração: NUNCA entram em releases.
 scripts/vm_smoke_installer.ps1
 scripts/vm_smoke_roteiro_dario.md
+
+# Canal de comunicacao Consultor <-> Chefe (operacional interno)
+comunicacao_consultor_chefe/
