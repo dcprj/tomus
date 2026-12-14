@@ -104,18 +104,18 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Entregue:** workspace Cargo com `tomus-pdf` (`pdfium-render`/`pdfium-bundled`), `tomus-ocr` (`oar-ocr 0.11.2`, PP-OCRv6, zero OpenCV) — `--self-test-ocr` com `used_ocr = true` (conf 1.00), 22-23% mais rápido/página e 45-56% menos RAM que o RapidOCR Python; peso combinado ~52 MB vs 289 MB; `cargo deny check licenses` verde (zero GPL/AGPL).
 
 ### [MIG-F1] Fase 1 — `tomus-core` + Golden Fixtures + Retrocompatibilidade
-- **Status:** Em andamento (macOS) — último commit `08ae828` (14/12/2026)
-- **Concluído no macOS:** `tomus-core` com `models`, `config`, `taxonomy`, `text_utils`, `periodicals`, `prompts`, `scanner` portados com paridade comprovada por ~120 Golden Fixtures gerados do Python real (`tools/export_golden_fixtures.py`); `cargo test --workspace` 100/100; `cargo clippy --all-targets -- -D warnings` limpo; `cargo deny` verde.
-- **Pendente:**
-  - `cache.rs` (rusqlite WAL, fail-closed 0600), `file_security.rs` (chmod 0600/ACL), `logging.rs` (redação), `session.rs`
-  - Teste de retrocompatibilidade: ler `config.toml` e `state.db` gerados pela v1.4.3
-  - Validação Windows (bloqueador do gate da Fase 1)
-- **Responsáveis:** Forja (implementação), Chefe (orquestração/paridade), Vigia (revisão nos gatilhos)
+- **Status:** CONCLUÍDA — GATE APROVADO dual-OS em 14/12/2026 (commits até `c088687`)
+- **Concluído:** todos os módulos de `tomus-core` com paridade comprovada por ~120 Golden Fixtures gerados do Python real; `cache.rs` (rusqlite WAL, fail-closed 0600, mock guard), `file_security.rs` (0600 + icacls), `logging.rs` (redação), `session.rs`; **retrocompatibilidade comprovada com `state.db` (85 entradas) e `config.toml` reais da v1.4.3**; macOS 128/128 e Windows 125/125 (MSVC; 3 testes de chmod são Unix-only); clippy `-D warnings` e deny verdes nos dois SO
+- **Achados dual-OS corrigidos:** `getrusage` cfg-gateado (E0425 no MSVC); grant `icacls` exigia prefixo `*` (`*SID:F`, paridade Python) — 5 testes do cache falhavam até a correção
+- **Responsáveis:** Chefe (trilha de paridade), Forja (M1/M2), Agente Windows (validação), Vigia (revisão pendente nos gatilhos de segurança do cache/file_security)
 
 ### [MIG-WIN-BLOCKER] Linker C/C++ na máquina Windows (Inspiron15)
-- **Status:** Aberto — bloqueia a validação Windows da Fase 1
-- **Ação:** instalar VS Build Tools 2022 com workload "Desenvolvimento para desktop com C++" (MSVC `link.exe`). Opção B documentada: MSYS2 + `mingw-w64-ucrt-x86_64-gcc`.
-- **Responsáveis:** Dario (instalação), Agente Windows (validação pós-instalação)
+- **Status:** RESOLVIDO (14/12/2026) — VS Build Tools 2022 instalado por Dario; validação Windows verde (125/125)
+
+### [MIG-F2] Fase 2 — `tomus-storage`
+- **Status:** Liberada (14/12/2026)
+- **Escopo:** Golden Fixtures de `namer.py`/`companion.py`/`organizer.py`; portar `namer.rs` (sanitização cross-OS, truncamento UTF-8, `WIN_SAFE_FULL_PATH_CHARS`), `companion.rs` (front matter YAML, ABNT NBR 6023), `index.rs` (L1/L2/L3 + guardas G1–G4), `organizer.rs`, `audit.rs`
+- **Responsáveis:** Forja
 
 ### [MIG-PDFIUM-VER] Alinhar versão do PDFium em release
 - **Status:** Aberto (Fase 5)
