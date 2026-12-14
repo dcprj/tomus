@@ -8,7 +8,6 @@ repository = "https://github.com/dcprj/tomus"
 authors = ["Dario Pinheiro <dario@dcprj.com>"]
 
 [dependencies]
-thiserror = { workspace = true }
 anyhow = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -17,7 +16,6 @@ once_cell = { workspace = true }
 regex = { workspace = true }
 tracing = { workspace = true }
 sha2 = { workspace = true }
-unicode-segmentation = { workspace = true }
 chrono = { workspace = true }
 
 # Dependência do core para modelos compartilhados (ProcessStatus, etc.)

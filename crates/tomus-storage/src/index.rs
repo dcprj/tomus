@@ -185,7 +185,7 @@ impl Record {
             _tkey: tkey.clone(),
             _fkey: fkey.clone(),
             _sub_tokens: sub_tokens,
-            _weak: _weak,
+            _weak,
             _disc: disc,
             _base_wkey: format!("{}|{}", akey, tkey),
             _full_wkey: format!("{}|{}", akey, fkey),

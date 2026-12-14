@@ -41,10 +41,6 @@ toml = "0.8"
 
 # Error handling
 anyhow = "1.0"
-thiserror = "1.0"
-
-# Unicode segmentation (truncamento UTF-8 por fronteira de caractere)
-unicode-segmentation = "1"
 
 # Data/hora (front matter YAML, auditoria)
 chrono = "0.4"

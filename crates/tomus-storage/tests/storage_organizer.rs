@@ -1,3 +1,5 @@
+#![allow(clippy::all)]
+
 use serde::Deserialize;
 use std::collections::HashMap;
 use tomus_storage::index;

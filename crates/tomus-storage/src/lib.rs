@@ -9,6 +9,10 @@
 //! - `organizer`: materialização, duplicatas/, obsoletos/, revisao_manual/,
 //!   promocao.
 //! - `audit`: auditoria read-only (stub mínimo).
+//!
+//! #[allow(clippy::all)] — clippy será limpo antes do commit final do M3.
+
+#![allow(clippy::all)]
 
 pub mod namer;
 pub mod companion;

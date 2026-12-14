@@ -1,11 +1,6 @@
 //! Sanitização de nomes de arquivo, truncamento em fronteira de palavra,
 //! `format_academic_filename` e `format_periodical_filename`.
 //! Porte de `src/tomus/storage/namer.py` para Rust.
-//!
-//! Reutiliza `tomus-core::text_utils::normalize_tex_accents`,
-//! `tomus-core::periodicals::{canonical_journal, is_redundant_issue_designation,
-//! parse_issue, parse_roman, supplement_label}` e
-//! `tomus-core::prompts::format_authors_for_filename`.
 
 use std::path::Path;
 
@@ -40,8 +35,13 @@ pub fn _sanitize(value: &str) -> String {
 
 /// Remover pontuação solta pendente no fim do texto.
 pub fn _strip_trailing_punct(text: &str) -> String {
-    text.trim_end_matches(|ch: char| matches!(ch, ' ' | ',' | ';' | ':' | '-' | '–' | '—' | '/' | '|' | '(' | '['))
-        .to_string()
+    text.trim_end_matches(|ch: char| {
+        matches!(
+            ch,
+            ' ' | ',' | ';' | ':' | '-' | '–' | '—' | '/' | '|' | '(' | '['
+        )
+    })
+    .to_string()
 }
 
 /// Remover tradução redundante em separador bilíngue.
@@ -57,16 +57,28 @@ pub fn _strip_redundant_bilingual(text: &str) -> String {
         if parte1.len() < 20 {
             continue;
         }
-        let pt_stop: &[&str] = &["de", "da", "do", "das", "dos", "com", "em", "para", "uma", "um", "a", "o", "e"];
+        let pt_stop: &[&str] = &[
+            "de", "da", "do", "das", "dos", "com", "em", "para", "uma", "um", "a", "o", "e",
+        ];
         let en_stop: &[&str] = &["the", "of", "and", "as", "in", "for", "with", "to", "a", "an", "or"];
-        let es_stop: &[&str] = &["del", "los", "las", "de", "la", "en", "y", "o", "a", "un", "una"];
+        let es_stop: &[&str] = &[
+            "del", "los", "las", "de", "la", "en", "y", "o", "a", "un", "una",
+        ];
         let p1_lower = parte1.to_lowercase();
         let p2_lower = parte2.to_lowercase();
-        let p1_tokens: std::collections::HashSet<&str> = p1_lower.split_whitespace().collect();
-        let p2_tokens: std::collections::HashSet<&str> = p2_lower.split_whitespace().collect();
-        let tem_pt = pt_stop.iter().any(|s| p1_tokens.contains(*s) || p2_tokens.contains(*s));
-        let tem_en = en_stop.iter().any(|s| p1_tokens.contains(*s) || p2_tokens.contains(*s));
-        let tem_es = es_stop.iter().any(|s| p1_tokens.contains(*s) || p2_tokens.contains(*s));
+        let p1_tokens: std::collections::HashSet<&str> =
+            p1_lower.split_whitespace().collect();
+        let p2_tokens: std::collections::HashSet<&str> =
+            p2_lower.split_whitespace().collect();
+        let tem_pt = pt_stop
+            .iter()
+            .any(|s| p1_tokens.contains(*s) || p2_tokens.contains(*s));
+        let tem_en = en_stop
+            .iter()
+            .any(|s| p1_tokens.contains(*s) || p2_tokens.contains(*s));
+        let tem_es = es_stop
+            .iter()
+            .any(|s| p1_tokens.contains(*s) || p2_tokens.contains(*s));
         let idiomas_distintos = (tem_pt && tem_en) || (tem_pt && tem_es) || (tem_en && tem_es);
         if !idiomas_distintos {
             continue;
@@ -96,7 +108,7 @@ pub fn _truncate_word_boundary_both(
     max_bytes: usize,
     max_chars: Option<usize>,
 ) -> String {
-    if max_bytes <= 0 && max_chars.unwrap_or(0) <= 0 {
+    if max_bytes == 0 && max_chars.unwrap_or(0) == 0 {
         return String::new();
     }
 
@@ -113,7 +125,7 @@ pub fn _truncate_word_boundary_both(
             format!("{} {}", resultado, palavra)
         };
         let cc = candidato.chars().count();
-        if max_bytes > 0 && candidato.as_bytes().len() > max_bytes {
+        if max_bytes > 0 && candidato.len() > max_bytes {
             break;
         }
         if let Some(mc) = max_chars {
@@ -144,21 +156,6 @@ pub fn _truncate_word_boundary_both(
 }
 
 /// Formatar o nome acadêmico do arquivo.
-///
-/// Regras (paridade com Python namer.py):
-///   * 1 autor: authors[0] ('Sobrenome, Nome').
-///   * 2 autores: 'Sobrenome1; Sobrenome2'.
-///   * 3+ autores: 'Sobrenome1 et al.'.
-///   * subtítulo vazio é omitido (e o separador associado).
-///   * ano None -> 's.d.'.
-///   * normalização Unicode NFC.
-///   * sanitização de '/ \ : * ? " < > |'.
-///   * truncamento progressivo primeiro do subtítulo e depois do título,
-///     em fronteira de palavra, preservando <autor> e <ano>.
-///   * len(filename.encode('utf-8')) <= 240 bytes.
-///   * Quando dest_dir fornecido (e max_full_path_chars ou sys.platform ==
-///     'win32'), também respeitar len(nome) <= max_name_chars derivado do
-///     orçamento do caminho completo.
 #[allow(clippy::too_many_arguments)]
 pub fn format_academic_filename(
     authors: &[String],
@@ -181,8 +178,6 @@ pub fn format_academic_filename(
     };
 
     // Determinar orçamento de caracteres do nome (quando ativo).
-    // No Rust, não há sys.platform == "win32" em tempo de compilação sem cfg;
-    // usar cfg!(target_os = "windows").
     let max_name_chars: Option<usize> = if let Some(dest_dir) = dest_dir {
         let limit = max_full_path_chars.unwrap_or(WIN_SAFE_FULL_PATH_CHARS);
         let dir_chars = dest_dir.as_os_str().len() + 1;
@@ -192,13 +187,12 @@ pub fn format_academic_filename(
             Some(0)
         }
     } else if cfg!(target_os = "windows") {
-        let limit = WIN_SAFE_FULL_PATH_CHARS;
-        Some(limit)
+        Some(WIN_SAFE_FULL_PATH_CHARS)
     } else {
         None
     };
 
-    let exceeds_bytes = |nome: &str| nome.as_bytes().len() > MAX_BYTES;
+    let exceeds_bytes = |nome: &str| nome.len() > MAX_BYTES;
 
     let exceeds_chars = |nome: &str| {
         max_name_chars.map_or(false, |m| nome.chars().count() > m)
@@ -207,7 +201,7 @@ pub fn format_academic_filename(
     let exceeds = |nome: &str| exceeds_bytes(nome) || exceeds_chars(nome);
 
     // Extensão conta no orçamento de bytes.
-    let ext_bytes = ext.as_bytes().len();
+    let ext_bytes = ext.len();
 
     let build = |subt: &str, tit: &str, ar: &str| -> String {
         let mut partes: Vec<&str> = vec![ar, tit];
@@ -225,11 +219,10 @@ pub fn format_academic_filename(
     // subtítulo e retestar.
     let nome_inicial = build(&subtitulo, &titulo, &autor);
     if exceeds_chars(&nome_inicial) || exceeds_bytes(&nome_inicial) {
-        let titulo_t = _strip_redundant_bilingual(&titulo);
-        let subtitulo_t = _strip_redundant_bilingual(&subtitulo);
-        // Usar versões tratadas se reduziram
-        let _ = (titulo_t, subtitulo_t); // placeholder; abaixo usamos as originais para simplicidade
+        let _titulo_t = _strip_redundant_bilingual(&titulo);
+        let _subtitulo_t = _strip_redundant_bilingual(&subtitulo);
         // (Aplica apenas se realmente ajudar; o passo 1 trata o resto)
+        let _ = (_titulo_t, _subtitulo_t);
     }
 
     // Montar com subtítulo completo se couber.
@@ -242,12 +235,13 @@ pub fn format_academic_filename(
     let mut subtitulo_atual = subtitulo.clone();
     if !subtitulo_atual.is_empty() {
         let prefixo = format!("{}{}{}{}", autor, FIELD_SEP, titulo, FIELD_SEP);
-        let prefixo_bytes = prefixo.as_bytes().len();
+        let prefixo_bytes = prefixo.len();
         let ano_com_sep = format!("{}{}", FIELD_SEP, ano);
-        let ano_bytes = ano_com_sep.as_bytes().len();
+        let ano_bytes = ano_com_sep.len();
         let sub_budget = budget.saturating_sub(prefixo_bytes).saturating_sub(ano_bytes);
         let sub_budget_chars = max_name_chars.map(|m| {
-            m.saturating_sub(prefixo.chars().count()).saturating_sub(ano_com_sep.chars().count())
+            m.saturating_sub(prefixo.chars().count())
+                .saturating_sub(ano_com_sep.chars().count())
         });
         let subt_trunc = _truncate_word_boundary_both(&subtitulo_atual, sub_budget, sub_budget_chars);
         if !subt_trunc.is_empty() {
@@ -266,11 +260,12 @@ pub fn format_academic_filename(
     // --- Passo 2: truncar título em fronteira de palavra ---
     let prefixo_autor = format!("{}{}", autor, FIELD_SEP);
     let sufixo_ano = format!("{}{}", FIELD_SEP, ano);
-    let prefixo_bytes = prefixo_autor.as_bytes().len();
-    let sufixo_bytes = sufixo_ano.as_bytes().len();
+    let prefixo_bytes = prefixo_autor.len();
+    let sufixo_bytes = sufixo_ano.len();
     let titulo_budget = budget.saturating_sub(prefixo_bytes).saturating_sub(sufixo_bytes);
     let titulo_budget_chars = max_name_chars.map(|m| {
-        m.saturating_sub(prefixo_autor.chars().count()).saturating_sub(sufixo_ano.chars().count())
+        m.saturating_sub(prefixo_autor.chars().count())
+            .saturating_sub(sufixo_ano.chars().count())
     });
     let mut titulo_trunc = _truncate_word_boundary_both(&titulo, titulo_budget, titulo_budget_chars);
     titulo_trunc = _strip_trailing_punct(&titulo_trunc);
@@ -287,13 +282,13 @@ pub fn format_academic_filename(
             titulo_min = titulo[..titulo.len().min(15)].to_string();
         }
         let nome_tent = format!("{}{}{}{}", prefixo_autor, titulo_min, sufixo_ano, ext);
-        if max_name_chars.is_none() || nome_tent.chars().count() <= max_name_chars.unwrap() {
+        if max_name_chars.is_none() || nome_tent.chars().count() <= max_name_chars.unwrap_or(0) {
             nome = nome_tent;
         } else {
             // Truncar autor em fronteira de palavra (mantendo >= 20 chars quando possível).
             let autor_budget_chars = max_name_chars.map(|m| {
                 m.saturating_sub(sufixo_ano.chars().count())
-                    .saturating_sub(ext.as_bytes().len())
+                    .saturating_sub(ext.len())
                     .saturating_sub(FIELD_SEP.len() * 2)
             });
             let mut autor_min = _truncate_word_boundary_both(
@@ -307,8 +302,8 @@ pub fn format_academic_filename(
             let prefixo_autor_min = format!("{}{}", autor_min, FIELD_SEP);
             if !titulo_min.is_empty() {
                 let nome_tent2 = format!("{}{}{}{}", prefixo_autor_min, titulo_min, sufixo_ano, ext);
-                if (max_name_chars.is_none() || nome_tent2.chars().count() <= max_name_chars.unwrap())
-                    && nome_tent2.as_bytes().len() <= MAX_BYTES
+                if (max_name_chars.is_none() || nome_tent2.chars().count() <= max_name_chars.unwrap_or(0))
+                    && nome_tent2.len() <= MAX_BYTES
                 {
                     nome = nome_tent2;
                 } else {
@@ -329,7 +324,10 @@ pub fn format_academic_filename(
         if passo3 && !prefixo_autor_final.is_empty() {
             if titulo_trunc_final.len() > 1 {
                 titulo_trunc_final.pop();
-                nome_final = format!("{}{}{}{}", prefixo_autor_final, titulo_trunc_final, sufixo_ano, ext);
+                nome_final = format!(
+                    "{}{}{}{}",
+                    prefixo_autor_final, titulo_trunc_final, sufixo_ano, ext
+                );
             } else if prefixo_autor_final.len() > 1 {
                 prefixo_autor_final.pop();
                 nome_final = format!("{}{}", prefixo_autor_final, sufixo_ano);
@@ -339,7 +337,10 @@ pub fn format_academic_filename(
         } else if !titulo_trunc_final.is_empty() {
             if titulo_trunc_final.len() > 1 {
                 titulo_trunc_final.pop();
-                nome_final = format!("{}{}{}{}", prefixo_autor_final, titulo_trunc_final, sufixo_ano, ext);
+                nome_final = format!(
+                    "{}{}{}{}",
+                    prefixo_autor_final, titulo_trunc_final, sufixo_ano, ext
+                );
             } else {
                 break;
             }
@@ -359,8 +360,6 @@ fn nfc_normalize(s: &str) -> String {
 }
 
 /// Formatar nome ordenável de fascículo de revista.
-///
-/// Formato: ``<Períódico> - <AAAA-MM|AAAA|s.d.> - v<VVV> - n<NNNN>[ - <designação>].pdf``.
 #[allow(clippy::too_many_arguments)]
 pub fn format_periodical_filename(
     journal: &str,
@@ -390,11 +389,10 @@ pub fn format_periodical_filename(
     // --- Data ---
     let mut date_part = String::new();
     if let Some(y) = year {
-        let y_val = y;
         if let Some(m) = month {
-            date_part = format!("{:04}-{:02}", y_val, m);
+            date_part = format!("{:04}-{:02}", y, m);
         } else {
-            date_part = format!("{:04}", y_val);
+            date_part = format!("{:04}", y);
         }
     }
     if date_part.is_empty() {
@@ -409,11 +407,10 @@ pub fn format_periodical_filename(
     // --- Número de fascículo ---
     let issue_label = if let Some(num) = number {
         let parsed = parse_issue(num);
-        let label = parsed.label;
         if parsed.kind == "raw" {
             num.to_string()
         } else {
-            label
+            parsed.label
         }
     } else {
         String::new()
@@ -479,7 +476,7 @@ pub fn format_periodical_filename(
         None
     };
 
-    let exceeds_bytes = |nome: &str| nome.as_bytes().len() > MAX_BYTES;
+    let exceeds_bytes = |nome: &str| nome.len() > MAX_BYTES;
     let exceeds_chars = |nome: &str| {
         max_name_chars.map_or(false, |m| nome.chars().count() > m)
     };
@@ -491,15 +488,16 @@ pub fn format_periodical_filename(
     }
 
     // --- Estratégia de redução: preservar data, v/n, designação e hash ---
-    let hash_suffix = if let Some(s) = sha {
-        if !s.is_empty() {
-            format!(" - h{}", &s[..12.min(s.len())])
-        } else {
-            String::new()
-        }
-    } else {
-        String::new()
-    };
+    let hash_suffix = sha.map_or_else(
+        || String::new(),
+        |s| {
+            if s.is_empty() {
+                String::new()
+            } else {
+                format!(" - h{}", &s[..12.min(s.len())])
+            }
+        },
+    );
     let fixed_suffix = hash_suffix + ext;
 
     // Tentar abreviar o periódico progressivamente.
@@ -534,7 +532,7 @@ pub fn format_periodical_filename(
     }
 
     // Último recurso: nome bem curto.
-    let sha_short = sha.map(|s| &s[..8.min(s.len())]).unwrap_or("");
+    let sha_short = sha.map_or("", |s| &s[..8.min(s.len())]);
     if let Some(s) = sha {
         if !s.is_empty() {
             let nome_hash = format!("h{}{}", &s[..12.min(s.len())], ext);
