@@ -8,7 +8,7 @@
 
 use anyhow::{Context, Result};
 use rusqlite::OptionalExtension;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use tomus_core::cache::FileCache;
 
 fn home_file(rel: &str) -> PathBuf {
