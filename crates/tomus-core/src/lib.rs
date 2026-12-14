@@ -11,10 +11,13 @@
 //! - `scanner`: varredura de diretório, SHA-256 streaming, assinatura %PDF-
 
 pub mod config;
+pub mod file_security;
+pub mod logging;
 pub mod models;
 pub mod periodicals;
 pub mod prompts;
 pub mod scanner;
+pub mod session;
 pub mod taxonomy;
 pub mod text_utils;
 
