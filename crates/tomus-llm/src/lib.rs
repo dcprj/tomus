@@ -28,5 +28,9 @@ pub mod claude;
 pub mod key_validator;
 pub mod enrichers;
 
+// Re-exportar tipos públicos usados pelos provedores e dispatcher.
+pub use dispatcher::{ClassifyFn, ClassifyOutcome, DurmidorFalso, RelogioFalso};
+pub use gemini::LlmError;
+
 #[cfg(test)]
 mod tests;
