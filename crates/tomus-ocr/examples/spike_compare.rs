@@ -7,6 +7,11 @@ use anyhow::Result;
 use std::time::Instant;
 use tomus_ocr::{create_onnx_processor, OcrConfig};
 
+/// Pico de RSS do processo em MB.
+///
+/// Unix: `getrusage(RUSAGE_SELF).ru_maxrss`. Windows: placeholder 0.0
+/// (métrica via psapi entra na Fase 2).
+#[cfg(unix)]
 fn peak_rss_mb() -> f64 {
     let usage = unsafe {
         let mut usage: libc::rusage = std::mem::zeroed();
@@ -14,6 +19,16 @@ fn peak_rss_mb() -> f64 {
         usage
     };
     usage.ru_maxrss as f64 / (1024.0 * 1024.0)
+}
+
+#[cfg(windows)]
+fn peak_rss_mb() -> f64 {
+    0.0
+}
+
+#[cfg(not(any(unix, windows)))]
+fn peak_rss_mb() -> f64 {
+    0.0
 }
 
 fn process_pdf(pdf_path: &str, max_pages: u32) -> Result<()> {

@@ -41,5 +41,7 @@ pretty_assertions = "1.4"
 tempfile = "3"
 rstest = "0.18"
 ab_glyph = "0.2"
-libc = "0.2"
 dirs = { workspace = true }
+# libc só em Unix (getrusage); Windows tem stub
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"

@@ -10,14 +10,30 @@ use imageproc::drawing::draw_text_mut;
 use std::time::Instant;
 use tomus_ocr::{create_onnx_processor, OcrConfig};
 
+/// Pico de RSS do processo em MB.
+///
+/// macOS/Linux: `getrusage(RUSAGE_SELF).ru_maxrss` (bytes em Unix).
+/// Windows: `K32GetProcessMemoryInfo` (WorkingSetSize) via janelas Win32 —
+/// nesta fase retorna 0.0 com aviso (métrica alternativa na Fase 2).
+#[cfg(unix)]
 fn peak_rss_mb() -> f64 {
-    // macOS: getrusage ru_maxrSS retorna bytes
     let usage = unsafe {
         let mut usage: libc::rusage = std::mem::zeroed();
         libc::getrusage(libc::RUSAGE_SELF, &mut usage);
         usage
     };
     usage.ru_maxrss as f64 / (1024.0 * 1024.0)
+}
+
+#[cfg(windows)]
+fn peak_rss_mb() -> f64 {
+    // Placeholder: métrica de RAM no Windows entra via psapi na Fase 2.
+    0.0
+}
+
+#[cfg(not(any(unix, windows)))]
+fn peak_rss_mb() -> f64 {
+    0.0
 }
 
 fn main() -> Result<()> {
