@@ -25,3 +25,4 @@ tomus-core = { path = "../tomus-core" }
 
 [dev-dependencies]
 tempfile = "3"
+regex = { workspace = true }
