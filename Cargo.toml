@@ -5,9 +5,9 @@ members = [
     "crates/tomus-ocr",
     "crates/tomus-core",
     "crates/tomus-storage",
+    "crates/tomus-llm",
 ]
 # Future crates (not created in Phase 0):
-# "crates/tomus-llm",
 # "crates/tomus-pipeline",
 # "apps/tomus-desktop",
 
@@ -44,6 +44,11 @@ anyhow = "1.0"
 
 # Data/hora (front matter YAML, auditoria)
 chrono = "0.4"
+# Fuso horário America/Los_Angeles (meia-noite Pacifico para cooldown diário)
+chrono-tz = "0.9"
+
+# HTTP client com TLS nativo (rustls, sem OpenSSL/LibreSSL no sistema)
+reqwest = { version = "0.12", features = ["rustls-tls", "json", "gzip", "deflate"] }
 
 # Logging
 tracing = "0.1"

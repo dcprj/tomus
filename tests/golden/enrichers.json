@@ -1,0 +1,241 @@
+[
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": "café"
+    },
+    "saida": "cafe"
+  },
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": "ação"
+    },
+    "saida": "acao"
+  },
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": "coração"
+    },
+    "saida": "coracao"
+  },
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": "você"
+    },
+    "saida": "voce"
+  },
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": "ã õ ç"
+    },
+    "saida": "a o c"
+  },
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": "niño"
+    },
+    "saida": "nino"
+  },
+  {
+    "fn": "_strip_accents",
+    "entrada": {
+      "text": ""
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_normalize_title_for_match",
+    "entrada": {
+      "title": "Memória e Esquecimento"
+    },
+    "saida": "memoria e esquecimento"
+  },
+  {
+    "fn": "_normalize_title_for_match",
+    "entrada": {
+      "title": "  Título   com  Espaços  "
+    },
+    "saida": "titulo com espacos"
+  },
+  {
+    "fn": "_normalize_title_for_match",
+    "entrada": {
+      "title": "Capítulo 1: Introdução"
+    },
+    "saida": "capitulo 1 introducao"
+  },
+  {
+    "fn": "_normalize_title_for_match",
+    "entrada": {
+      "title": ""
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_author_surnames",
+    "entrada": {
+      "authors": [
+        "Silva, João",
+        "Souza, Maria"
+      ]
+    },
+    "saida": [
+      "silva",
+      "souza"
+    ]
+  },
+  {
+    "fn": "_author_surnames",
+    "entrada": {
+      "authors": [
+        "Rodrigo Cohen"
+      ]
+    },
+    "saida": [
+      "cohen"
+    ]
+  },
+  {
+    "fn": "_author_surnames",
+    "entrada": {
+      "authors": [
+        "Cohen, Rodrigo"
+      ]
+    },
+    "saida": [
+      "cohen"
+    ]
+  },
+  {
+    "fn": "_author_surnames",
+    "entrada": {
+      "authors": []
+    },
+    "saida": []
+  },
+  {
+    "fn": "_is_valid_text_search_title",
+    "entrada": {
+      "title": "Memória e Esquecimento na Psicologia"
+    },
+    "saida": true
+  },
+  {
+    "fn": "_is_valid_text_search_title",
+    "entrada": {
+      "title": "Capítulo"
+    },
+    "saida": false
+  },
+  {
+    "fn": "_is_valid_text_search_title",
+    "entrada": {
+      "title": "A"
+    },
+    "saida": false
+  },
+  {
+    "fn": "_is_valid_text_search_title",
+    "entrada": {
+      "title": "Introdução"
+    },
+    "saida": false
+  },
+  {
+    "fn": "_is_valid_text_search_title",
+    "entrada": {
+      "title": ""
+    },
+    "saida": false
+  },
+  {
+    "fn": "_is_valid_text_search_title",
+    "entrada": {
+      "title": "Obra Completa de Psicologia Clínica"
+    },
+    "saida": true
+  },
+  {
+    "fn": "_compute_text_match_score",
+    "entrada": {
+      "query_title": "Memória e Esquecimento",
+      "api_title": "Memória e esquecimento",
+      "query_author": "Silva",
+      "api_authors": [
+        "Silva, João"
+      ]
+    },
+    "saida": {
+      "accepted": true,
+      "score": 1.0
+    }
+  },
+  {
+    "fn": "_compute_text_match_score",
+    "entrada": {
+      "query_title": "Título Completamente Diferente",
+      "api_title": "Outra Coisa",
+      "query_author": "Autor",
+      "api_authors": [
+        "Outro, Autor"
+      ]
+    },
+    "saida": {
+      "accepted": false,
+      "score": 0.0
+    }
+  },
+  {
+    "fn": "_compute_text_match_score",
+    "entrada": {
+      "query_title": "Psicologia",
+      "api_title": "Psicologia Clínica",
+      "query_author": null,
+      "api_authors": null
+    },
+    "saida": {
+      "accepted": false,
+      "score": 0.7142857142857143
+    }
+  },
+  {
+    "fn": "_is_enricher_retryable",
+    "entrada": {
+      "caso": "timeout"
+    },
+    "saida": true
+  },
+  {
+    "fn": "_is_enricher_retryable",
+    "entrada": {
+      "caso": "transport"
+    },
+    "saida": true
+  },
+  {
+    "fn": "_is_enricher_retryable",
+    "entrada": {
+      "caso": "429"
+    },
+    "saida": true
+  },
+  {
+    "fn": "_is_enricher_retryable",
+    "entrada": {
+      "caso": "500"
+    },
+    "saida": true
+  },
+  {
+    "fn": "_is_enricher_retryable",
+    "entrada": {
+      "caso": "401"
+    },
+    "saida": false
+  }
+]

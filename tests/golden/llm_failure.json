@@ -1,0 +1,183 @@
+[
+  {
+    "fn": "_retry_after_segundos",
+    "entrada": {
+      "header_valor": ""
+    },
+    "saida": null
+  },
+  {
+    "fn": "_retry_after_segundos",
+    "entrada": {
+      "header_valor": ""
+    },
+    "saida": null
+  },
+  {
+    "fn": "_retry_after_segundos",
+    "entrada": {
+      "header_valor": "30"
+    },
+    "saida": 30.0
+  },
+  {
+    "fn": "_retry_after_segundos",
+    "entrada": {
+      "header_valor": "8.5"
+    },
+    "saida": 8.5
+  },
+  {
+    "fn": "_retry_after_segundos",
+    "entrada": {
+      "header_valor": "Wed, 21 Oct 2026 07:28:00 GMT"
+    },
+    "saida": 0.0
+  },
+  {
+    "fn": "_retry_after_segundos",
+    "entrada": {
+      "header_valor": "invalido"
+    },
+    "saida": null
+  },
+  {
+    "fn": "_pacific_midnight_deadline",
+    "entrada": {},
+    "saida": 40873.184316
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "401_permanente",
+      "status": null
+    },
+    "saida": {
+      "categoria": "permanente",
+      "escopo": "entrada",
+      "status": 401,
+      "retry_after": null,
+      "motivo": "httpx 401 credencial inválida ou expirada"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "403_permanente",
+      "status": null
+    },
+    "saida": {
+      "categoria": "permanente",
+      "escopo": "entrada",
+      "status": 403,
+      "retry_after": null,
+      "motivo": "httpx 403 credencial inválida ou expirada"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "404_par",
+      "status": null
+    },
+    "saida": {
+      "categoria": "modelo_indisponivel",
+      "escopo": "par",
+      "status": 404,
+      "retry_after": null,
+      "motivo": "httpx 404 modelo/par indisponível"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "429_rpd",
+      "status": null
+    },
+    "saida": {
+      "categoria": "cooldown_diario",
+      "escopo": "entrada",
+      "status": 429,
+      "retry_after": 40872.967436,
+      "motivo": "cota diária esgotada até o reset do Pacífico"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "429_rpm",
+      "status": null
+    },
+    "saida": {
+      "categoria": "transitorio",
+      "escopo": "par",
+      "status": 429,
+      "retry_after": null,
+      "motivo": "429 sem Retry-After"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "429_retry_delay",
+      "status": 429
+    },
+    "saida": null
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "503_transiente",
+      "status": null
+    },
+    "saida": {
+      "categoria": "transitorio",
+      "escopo": "par",
+      "status": 503,
+      "retry_after": null,
+      "motivo": "httpx 503 indisponibilidade transitória"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "504_transiente",
+      "status": null
+    },
+    "saida": {
+      "categoria": "transitorio",
+      "escopo": "par",
+      "status": 504,
+      "retry_after": null,
+      "motivo": "httpx 504 indisponibilidade transitória"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "529_transiente",
+      "status": null
+    },
+    "saida": {
+      "categoria": "transitorio",
+      "escopo": "par",
+      "status": 529,
+      "retry_after": null,
+      "motivo": "httpx 529 indisponibilidade transitória"
+    }
+  },
+  {
+    "fn": "_classificar_falha",
+    "entrada": {
+      "caso": "400_nao_reconhecido",
+      "status": null
+    },
+    "saida": {
+      "categoria": "nao_retryavel",
+      "escopo": "par",
+      "status": 400,
+      "retry_after": null,
+      "motivo": "httpx 400 erro de cliente sem cooldown coletivo"
+    }
+  }
+]

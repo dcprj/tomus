@@ -1,0 +1,185 @@
+[
+  {
+    "fn": "_strip_markdown_json",
+    "entrada": {
+      "text": "{\"titulo\": \"teste\"}"
+    },
+    "saida": "{\"titulo\": \"teste\"}"
+  },
+  {
+    "fn": "_strip_markdown_json",
+    "entrada": {
+      "text": "```json\n{\"titulo\": \"teste\"}\n```"
+    },
+    "saida": "{\"titulo\": \"teste\"}"
+  },
+  {
+    "fn": "_strip_markdown_json",
+    "entrada": {
+      "text": "```\n{\"titulo\": \"teste\"}\n```"
+    },
+    "saida": "{\"titulo\": \"teste\"}"
+  },
+  {
+    "fn": "_strip_markdown_json",
+    "entrada": {
+      "text": "json{\"titulo\": \"teste\"}"
+    },
+    "saida": "{\"titulo\": \"teste\"}"
+  },
+  {
+    "fn": "_strip_markdown_json",
+    "entrada": {
+      "text": "  {\"titulo\": \"teste\"}  "
+    },
+    "saida": "{\"titulo\": \"teste\"}"
+  },
+  {
+    "fn": "_alphanumeric_count",
+    "entrada": {
+      "text": "Olá Mundo 123!"
+    },
+    "saida": 11
+  },
+  {
+    "fn": "_alphanumeric_count",
+    "entrada": {
+      "text": "café ação coração"
+    },
+    "saida": 15
+  },
+  {
+    "fn": "_alphanumeric_count",
+    "entrada": {
+      "text": ""
+    },
+    "saida": 0
+  },
+  {
+    "fn": "_alphanumeric_count",
+    "entrada": {
+      "text": "   "
+    },
+    "saida": 0
+  },
+  {
+    "fn": "_alphanumeric_count",
+    "entrada": {
+      "text": "A1B2C3"
+    },
+    "saida": 6
+  },
+  {
+    "fn": "_sanitize_error_message",
+    "entrada": {
+      "message": "Erro genérico"
+    },
+    "saida": "Erro genérico"
+  },
+  {
+    "fn": "_sanitize_error_message",
+    "entrada": {
+      "message": "Chave AIzaSyABCDEFGHIJKLMNOPQRSTUVWXYZ inválida"
+    },
+    "saida": "Chave AIza-***REDACTED*** inválida"
+  },
+  {
+    "fn": "_sanitize_error_message",
+    "entrada": {
+      "message": "sk-ant-ABCDEFGHIJKLMNOPQRSTUVWXYZ expirada"
+    },
+    "saida": "sk-ant-***REDACTED*** expirada"
+  },
+  {
+    "fn": "_sanitize_error_message",
+    "entrada": {
+      "message": "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ não autorizada"
+    },
+    "saida": "ghp-***REDACTED*** não autorizada"
+  },
+  {
+    "fn": "_sanitize_error_message",
+    "entrada": {
+      "message": "nvapi-ABCDEFGHIJKLMNOPQRSTUVWXYZ12345 inválida"
+    },
+    "saida": "nvapi-***REDACTED*** inválida"
+  },
+  {
+    "fn": "_sanitize_error_message",
+    "entrada": {
+      "message": "gsk_ABCDEFGHIJKLMNOPQRSTUVWXYZ12345 expirada"
+    },
+    "saida": "****2345 expirada"
+  },
+  {
+    "fn": "humanize_error_message",
+    "entrada": {
+      "message": "401 Unauthorized: chave inválida"
+    },
+    "saida": "Chave de API não autorizada ou expirada. Por favor, verifique suas credenciais na tela de Preferências."
+  },
+  {
+    "fn": "humanize_error_message",
+    "entrada": {
+      "message": "429 Rate limit excedido"
+    },
+    "saida": "Cota de requisições por minuto ou limite diário excedido."
+  },
+  {
+    "fn": "humanize_error_message",
+    "entrada": {
+      "message": "503 Service Unavailable"
+    },
+    "saida": "Instabilidade temporária nos servidores. Tente novamente mais tarde."
+  },
+  {
+    "fn": "humanize_error_message",
+    "entrada": {
+      "message": "Timeout ao conectar"
+    },
+    "saida": "Tempo limite de resposta esgotado ao consultar o provedor."
+  },
+  {
+    "fn": "humanize_error_message",
+    "entrada": {
+      "message": "Erro desconhecido no provedor"
+    },
+    "saida": "Erro desconhecido no provedor"
+  },
+  {
+    "fn": "_parse_classification_json",
+    "entrada": {
+      "content": "{\"grande_area\": \"Ciências Humanas\", \"area_basica\": \"Psicologia\", \"tipo\": \"Livro\", \"authors\": [\"Silva, João\"], \"title\": \"Memória\", \"subtitle\": \"\", \"year\": 2020, \"confidence_score\": 0.95, \"reasoning\": \"ok\"}"
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "tipo": "Livro",
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Memória",
+      "subtitle": "",
+      "year": 2020,
+      "confidence_score": 0.95,
+      "reasoning": "ok"
+    }
+  },
+  {
+    "fn": "_parse_classification_json",
+    "entrada": {
+      "content": "```json\n{\"grande_area\": \"Ciências Exatas\", \"area_basica\": \"Ciência da Computação\", \"tipo\": \"Artigo\", \"authors\": [], \"title\": \"Sistemas\", \"subtitle\": \"\", \"year\": 1986, \"confidence_score\": 0.88, \"reasoning\": \"ok\"}\n```"
+    },
+    "saida": {
+      "grande_area": "Ciências Exatas",
+      "area_basica": "Ciência da Computação",
+      "tipo": "Artigo",
+      "authors": [],
+      "title": "Sistemas",
+      "subtitle": "",
+      "year": 1986,
+      "confidence_score": 0.88,
+      "reasoning": "ok"
+    }
+  }
+]
