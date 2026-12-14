@@ -68,14 +68,17 @@ fn current_user_sid() -> Option<String> {
 }
 
 /// Aplicar ACL restritiva no Windows via `icacls` (paridade com o Python).
+///
+/// Chamada atômica: remove herança do pai E substitui permissões residuais,
+/// concedendo acesso total apenas ao SID do usuário corrente
+/// (`*<SID>:F`). Semântica idêntica ao chmod 0600 POSIX em NTFS.
 #[cfg(windows)]
 fn apply_windows_restrictive_acl(path: &Path) -> bool {
     let Some(sid) = current_user_sid() else {
         tracing::warn!("não foi possível obter o SID do usuário; ACL não aplicada em {}", path.display());
         return false;
     };
-    // /inheritance:r remove heranças; concede apenas (R,W) ao SID corrente
-    let grant = format!("{}:(R,W)", sid);
+    let grant = format!("*{}:F", sid);
     let status = std::process::Command::new("icacls")
         .arg(path)
         .arg("/inheritance:r")
