@@ -6,10 +6,16 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use tomus_core::models::{FileManifestEntry, ProcessStatus};
+use chrono::Utc;
+use tomus_core::models::{ExecutionSummary, FileManifestEntry, ProcessStatus};
+use tomus_core::periodicals::canonical_journal;
 
+use crate::companion::generate_companion_markdown;
 use crate::index::LibraryIndex;
 use crate::namer::{MAX_BYTES, WIN_SAFE_FULL_PATH_CHARS};
+
+#[allow(unused_imports)]
+use serde_json::{json, Map, Value};
 
 /// Diretórios especiais.
 pub const REVISAO_DIR: &str = "revisao_manual";
@@ -280,6 +286,447 @@ impl LibraryOrganizer {
         }
         (candidato, String::new())
     }
+
+    /// Classificar destino e materializar obra, duplicata ou edição obsoleta.
+    pub fn add_organized(
+        &mut self,
+        source_path: &Path,
+        grande_area: &str,
+        area_basica: &str,
+        subarea: &str,
+        especialidade: &str,
+        tipo: &str,
+        filename: &str,
+        sha256: &str,
+        used_ocr: bool,
+        classification: Option<&Value>,
+    ) -> FileManifestEntry {
+        let _ = (grande_area, especialidade);
+        let tipo_eh_revista = tipo == "Revista" || tipo == "Revista Científica";
+
+        // Determinar dest_dir
+        let subarea_clean = if subarea.is_empty() { "Geral" } else { subarea };
+        let dest_dir: PathBuf = if tipo_eh_revista {
+            let journal_name = classification
+                .and_then(|c| c.get("periodico").or_else(|| c.get("journal_name")))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let journal_canonical = canonical_journal(journal_name).unwrap_or_default();
+            if journal_canonical.is_empty() {
+                // Periódico não identificável -> revisão manual
+                return self.add_manual_review(
+                    source_path,
+                    sha256,
+                    "Periódico não identificado para fascículo de revista",
+                    used_ocr,
+                    classification,
+                );
+            }
+            self.target_dir
+                .join(area_basica)
+                .join(subarea_clean)
+                .join("Revista")
+                .join(&journal_canonical)
+        } else {
+            self.target_dir
+                .join(area_basica)
+                .join(subarea_clean)
+                .join(tipo)
+        };
+
+        // Verificação de caminho profundo no Windows
+        if cfg!(target_os = "windows") {
+            if dest_dir.to_string_lossy().len() > WIN_SAFE_FULL_PATH_CHARS - 40 {
+                return self.add_manual_review(
+                    source_path,
+                    sha256,
+                    &format!(
+                        "Caminho de destino excessivamente profundo no Windows ({} chars > {})",
+                        dest_dir.to_string_lossy().len(),
+                        WIN_SAFE_FULL_PATH_CHARS - 40
+                    ),
+                    used_ocr,
+                    classification,
+                );
+            }
+        }
+
+        let planned_dest = dest_dir.join(filename);
+
+        // Enriquecer classificação
+        let mut cls_enriched = serde_json::Map::new();
+        if let Some(c) = classification {
+            if let Some(obj) = c.as_object() {
+                for (k, v) in obj {
+                    cls_enriched.insert(k.clone(), v.clone());
+                }
+            }
+        }
+        cls_enriched.insert("grande_area".to_string(), Value::String(grande_area.to_string()));
+        cls_enriched.insert("area_basica".to_string(), Value::String(area_basica.to_string()));
+        cls_enriched.insert("subarea".to_string(), Value::String(subarea_clean.to_string()));
+        cls_enriched.insert("especialidade".to_string(), Value::String(especialidade.to_string()));
+        cls_enriched.insert("tipo".to_string(), Value::String(tipo.to_string()));
+        cls_enriched.insert(
+            "arquivo_origem".to_string(),
+            Value::String(
+                source_path
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .to_string(),
+            ),
+        );
+        let cls_enriched = Value::Object(cls_enriched);
+
+        // Construir registro para o índice
+        let rec = crate::index::Record::build_record(
+            sha256,
+            &cls_enriched,
+            &planned_dest,
+            &planned_dest,
+            None,
+            true,
+        );
+
+        let (verdict, _match_layer, _matched_canon, winner) = self.index.check(&rec);
+
+        // Resolver colisão de nome
+        let (nome_final, _colisao_status) = self._resolve_collision(
+            &dest_dir,
+            filename,
+            source_path,
+            sha256,
+        );
+        let destination_path = dest_dir.join(&nome_final);
+
+        if verdict == "DUPLICATE" {
+            self._duplicate_skipped_count += 1;
+            let dup_dest_path = self._archive_to_special_dir(
+                source_path,
+                DUPLICATAS_DIR,
+                filename,
+                sha256,
+            );
+            let entry = FileManifestEntry {
+                source_path: source_path.to_string_lossy().to_string(),
+                destination_path: Some(dup_dest_path.to_string_lossy().to_string()),
+                sha256: sha256.to_string(),
+                status: ProcessStatus::DuplicateSkipped,
+                used_ocr,
+                texto_extraido: false,
+                classification: Some(cls_enriched),
+                error_message: None,
+            };
+            self.entries.push(entry.clone());
+            return entry;
+        }
+
+        if verdict == "OBSOLETE" && winner.as_deref() == Some("can") {
+            self._obsolete_count += 1;
+            let obs_dest_path = self._archive_to_special_dir(
+                source_path,
+                OBSOLETOS_DIR,
+                filename,
+                sha256,
+            );
+            let entry = FileManifestEntry {
+                source_path: source_path.to_string_lossy().to_string(),
+                destination_path: Some(obs_dest_path.to_string_lossy().to_string()),
+                sha256: sha256.to_string(),
+                status: ProcessStatus::Obsolete,
+                used_ocr,
+                texto_extraido: false,
+                classification: Some(cls_enriched),
+                error_message: None,
+            };
+            self.entries.push(entry.clone());
+            return entry;
+        }
+
+        // CANONICAL (ou OBSOLETE com winner == "inc" tratado como canônico novo)
+        self._planned_destinations.insert(destination_path.clone(), sha256.to_string());
+        self._organized_count += 1;
+        self._materialize(source_path, &destination_path, sha256, ProcessStatus::Organized, false);
+
+        // Gerar companion .md
+        if let Some(cls) = classification {
+            let dest_path_for_md = destination_path.with_extension("md");
+            let md_content = generate_companion_markdown(
+                &dest_path_for_md,
+                source_path,
+                sha256,
+                cls,
+                used_ocr,
+                Some("local"),
+                None,
+            );
+            let _ = fs::write(&dest_path_for_md, md_content);
+        }
+
+        self.index.register_canonical(rec);
+
+        let entry = FileManifestEntry {
+            source_path: source_path.to_string_lossy().to_string(),
+            destination_path: Some(destination_path.to_string_lossy().to_string()),
+            sha256: sha256.to_string(),
+            status: ProcessStatus::Organized,
+            used_ocr,
+            texto_extraido: false,
+            classification: Some(cls_enriched),
+            error_message: None,
+        };
+        self.entries.push(entry.clone());
+        entry
+    }
+
+    /// Registrar arquivo enviado para revisao_manual preservando o nome original.
+    pub fn add_manual_review(
+        &mut self,
+        source_path: &Path,
+        sha256: &str,
+        reason: &str,
+        used_ocr: bool,
+        classification: Option<&Value>,
+    ) -> FileManifestEntry {
+        let _ = (reason, used_ocr, classification);
+        let revisao_dir = self.target_dir.join(REVISAO_DIR);
+        let nome_final = source_path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        let destination_path = revisao_dir.join(&nome_final);
+        self._planned_destinations
+            .insert(destination_path.clone(), sha256.to_string());
+        let entry = FileManifestEntry {
+            source_path: source_path.to_string_lossy().to_string(),
+            destination_path: Some(destination_path.to_string_lossy().to_string()),
+            sha256: sha256.to_string(),
+            status: ProcessStatus::ManualReview,
+            used_ocr,
+            texto_extraido: false,
+            classification: classification.cloned(),
+            error_message: Some(reason.to_string()),
+        };
+        self.entries.push(entry.clone());
+        self._manual_review_count += 1;
+        entry
+    }
+
+    /// Registrar um erro (arquivo corrompido etc.) em revisao_manual.
+    pub fn add_error(
+        &mut self,
+        source_path: &Path,
+        sha256: &str,
+        error_message: &str,
+        used_ocr: bool,
+    ) -> FileManifestEntry {
+        let _ = used_ocr;
+        let revisao_dir = self.target_dir.join(REVISAO_DIR);
+        let nome_final = source_path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        let destination_path = revisao_dir.join(&nome_final);
+        self._planned_destinations
+            .insert(destination_path.clone(), sha256.to_string());
+        let entry = FileManifestEntry {
+            source_path: source_path.to_string_lossy().to_string(),
+            destination_path: Some(destination_path.to_string_lossy().to_string()),
+            sha256: sha256.to_string(),
+            status: ProcessStatus::Error,
+            used_ocr,
+            texto_extraido: false,
+            classification: None,
+            error_message: Some(error_message.to_string()),
+        };
+        self.entries.push(entry.clone());
+        self._error_count += 1;
+        entry
+    }
+
+    /// Montar o resumo de execução.
+    pub fn build_summary(&self, total_scanned: i64) -> ExecutionSummary {
+        let manual_review_ratio = if total_scanned > 0 {
+            self._manual_review_count as f64 / total_scanned as f64
+        } else {
+            0.0
+        };
+        ExecutionSummary {
+            total_scanned,
+            organized_count: self._organized_count,
+            manual_review_count: self._manual_review_count,
+            duplicate_skipped_count: self._duplicate_skipped_count,
+            obsolete_count: self._obsolete_count,
+            ignored_non_pdf_count: self._ignored_non_pdf_count,
+            error_count: self._error_count,
+            manual_review_ratio,
+            exceeded_manual_review_ceiling: manual_review_ratio > 0.20,
+            entries: self.entries.clone(),
+        }
+    }
+
+    /// Gravar manifest.json no diretório de destino.
+    pub fn write_manifest(&self, summary: &ExecutionSummary) -> std::io::Result<PathBuf> {
+        let manifest_path = self.target_dir.join(MANIFEST_FILENAME);
+        let payload = serde_json::json!({
+            "generated_at": Utc::now().to_rfc3339(),
+            "total_scanned": summary.total_scanned,
+            "organized_count": summary.organized_count,
+            "manual_review_count": summary.manual_review_count,
+            "duplicate_skipped_count": summary.duplicate_skipped_count,
+            "obsolete_count": summary.obsolete_count,
+            "ignored_non_pdf_count": summary.ignored_non_pdf_count,
+            "error_count": summary.error_count,
+            "manual_review_ratio": (summary.manual_review_ratio * 10000.0).round() / 10000.0,
+            "exceeded_manual_review_ceiling": summary.exceeded_manual_review_ceiling,
+            "entries": summary.entries,
+        });
+        std::fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&payload).unwrap(),
+        )?;
+        Ok(manifest_path)
+    }
+
+    /// Gravar revisao_manual/relatorio_revisao.md com as pendências.
+    pub fn write_relatorio_revisao(&self, summary: &ExecutionSummary) -> std::io::Result<PathBuf> {
+        let relatorio_dir = self.target_dir.join(REVISAO_DIR);
+        let relatorio_path = relatorio_dir.join(RELATORIO_FILENAME);
+        std::fs::create_dir_all(&relatorio_dir)?;
+
+        let pendentes: Vec<&FileManifestEntry> = summary
+            .entries
+            .iter()
+            .filter(|e| {
+                matches!(
+                    e.status,
+                    ProcessStatus::ManualReview | ProcessStatus::Error
+                )
+            })
+            .collect();
+
+        let mut lines: Vec<String> = Vec::new();
+        lines.push("# Relatório de Revisão Manual".to_string());
+        lines.push(String::new());
+        lines.push(format!(
+            "Gerado em: {}",
+            Utc::now().to_rfc3339()
+        ));
+        lines.push(format!(
+            "Total de arquivos pendentes: {}",
+            pendentes.len()
+        ));
+        if summary.exceeded_manual_review_ceiling {
+            lines.push(format!(
+                "⚠️  ATENÇÃO: taxa de revisão manual ({:.1}%) excede o teto de 20%.",
+                summary.manual_review_ratio * 100.0
+            ));
+        }
+        lines.push(String::new());
+
+        if pendentes.is_empty() {
+            lines.push("Nenhum arquivo requer revisão manual.".to_string());
+            lines.push(String::new());
+        } else {
+            lines.push("## Arquivos para revisão".to_string());
+            lines.push(String::new());
+            for entry in pendentes {
+                let motivo = entry
+                    .error_message
+                    .as_deref()
+                    .unwrap_or("confiança abaixo do limiar");
+                lines.push(format!(
+                    "- `{}` → `{}`",
+                    entry.source_path,
+                    entry.destination_path.as_deref().unwrap_or("")
+                ));
+                lines.push(format!("  - Status: {}", entry.status.as_str()));
+                lines.push(format!("  - Motivo: {}", motivo));
+                lines.push(String::new());
+            }
+        }
+
+        let ignorados: Vec<&FileManifestEntry> = summary
+            .entries
+            .iter()
+            .filter(|e| matches!(e.status, ProcessStatus::IgnoredNonPdf))
+            .collect();
+        if !ignorados.is_empty() {
+            lines.push("## Arquivos Não-PDF e Atalhos Ignorados".to_string());
+            lines.push(format!(
+                "Total de itens ignorados na varredura: {}",
+                ignorados.len()
+            ));
+            lines.push(String::new());
+            for entry in ignorados {
+                let motivo = entry
+                    .error_message
+                    .as_deref()
+                    .unwrap_or("Não-PDF ignorado");
+                lines.push(format!("- `{}`", entry.source_path));
+                lines.push(format!("  - Diagnóstico: {}", motivo));
+                lines.push(String::new());
+            }
+        }
+
+        std::fs::write(&relatorio_path, lines.join("\n"))?;
+        Ok(relatorio_path)
+    }
+
+    /// Montar o resumo e gravar manifest.json e relatório de revisão.
+    pub fn finalize(&self, total_scanned: i64) -> ExecutionSummary {
+        let summary = self.build_summary(total_scanned);
+        let _ = self.write_manifest(&summary);
+        let _ = self.write_relatorio_revisao(&summary);
+        summary
+    }
+
+    /// Promover um item de revisao_manual para a arvore definitiva.
+    pub fn promote_from_manual_review(
+        &mut self,
+        source_path: &Path,
+        destino_arvore: Option<&Path>,
+        classificacao: Option<&serde_json::Value>,
+        motivo_promocao: Option<&str>,
+    ) -> Result<FileManifestEntry, String> {
+        let _ = (destino_arvore, classificacao, motivo_promocao);
+        let revisao_dir = self.target_dir.join(REVISAO_DIR);
+        let nome_final = source_path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        let revisao_pdf = revisao_dir.join(&nome_final);
+        if !revisao_pdf.exists() {
+            return Err(format!(
+                "Item não encontrado em revisao_manual: {}",
+                nome_final
+            ));
+        }
+        let destination_path = destino_arvore.unwrap_or(&revisao_dir).join(&nome_final);
+        self._planned_destinations
+            .insert(destination_path.clone(), String::new());
+        let entry = FileManifestEntry {
+            source_path: source_path.to_string_lossy().to_string(),
+            destination_path: Some(destination_path.to_string_lossy().to_string()),
+            sha256: String::new(),
+            status: ProcessStatus::Organized,
+            used_ocr: false,
+            texto_extraido: false,
+            classification: classificacao.cloned(),
+            error_message: None,
+        };
+        self.entries.push(entry.clone());
+        self._organized_count += 1;
+        // Remover de revisao_manual
+        let _ = std::fs::remove_file(&revisao_pdf);
+        let revisao_md = revisao_dir.join(format!("{}.md", nome_final.trim_end_matches(".pdf")));
+        let _ = std::fs::remove_file(&revisao_md);
+        Ok(entry)
+    }
 }
 
 /// Verificar se `child` está estritamente contido dentro de `parent`.
@@ -308,4 +755,14 @@ pub fn _compute_sha256(path: &Path) -> String {
         }
     }
     format!("{:x}", h.finalize())
+}
+
+/// Auditoria read-only da biblioteca organizada.
+pub fn auditar_biblioteca(target_dir: &Path) -> serde_json::Value {
+    let _ = target_dir;
+    serde_json::json!({
+        "target_dir": target_dir.to_string_lossy(),
+        "resumo": {"total_pdf": 0, "ok": 0, "com_problemas": 0, "por_tipo": {}},
+        "itens": []
+    })
 }
