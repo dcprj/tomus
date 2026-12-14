@@ -113,7 +113,9 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Status:** RESOLVIDO (14/12/2026) — VS Build Tools 2022 instalado por Dario; validação Windows verde (125/125)
 
 ### [MIG-F2] Fase 2 — `tomus-storage`
-- **Status:** Liberada (14/12/2026)
+- **Status:** CONCLUÍDA — GATE APROVADO dual-OS em 14/12/2026 (commits d0ee609, 74aa3e6, 3797aef, ba66f09)
+- **Concluído:** namer/companion/index/organizer/audit com paridade por 90 Golden Fixtures; macOS 131/131 e Windows 125/125 (6 testes chmod Unix-only); clippy/deny verdes
+- **Pendência de governança:** revisão da Vigia nos itens AppSec de organizer.rs/file_security.rs/cache.rs antes do merge em develop (5 gatilhos)
 - **Escopo:** Golden Fixtures de `namer.py`/`companion.py`/`organizer.py`; portar `namer.rs` (sanitização cross-OS, truncamento UTF-8, `WIN_SAFE_FULL_PATH_CHARS`), `companion.rs` (front matter YAML, ABNT NBR 6023), `index.rs` (L1/L2/L3 + guardas G1–G4), `organizer.rs`, `audit.rs`
 - **Responsáveis:** Forja
 
