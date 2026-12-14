@@ -8,6 +8,10 @@ repository = "https://github.com/dcprj/tomus"
 authors = ["Dario Pinheiro <dario@dcprj.com>"]
 
 [dependencies]
+# SQLite (cache compativel com state.db da v1.4.3)
+rusqlite = { version = "0.31", features = ["bundled"] }
+anyhow = { workspace = true }
+dirs = { workspace = true }
 # Serialization
 serde = { workspace = true }
 serde_json = { workspace = true }

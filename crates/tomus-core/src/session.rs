@@ -88,7 +88,7 @@ fn now_iso8601() -> String {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let (y, m, d, hh, mm, ss) = epoch_to_utc(now);
+    let (y, m, d, hh, mm, ss) = epoch_to_utc_pub(now);
     format!(
         "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}+00:00",
         y, m, d, hh, mm, ss
@@ -96,7 +96,7 @@ fn now_iso8601() -> String {
 }
 
 /// Converter epoch segundos → (ano, mês, dia, hora, min, seg) UTC.
-fn epoch_to_utc(epoch: u64) -> (i64, u32, u32, u32, u32, u32) {
+pub fn epoch_to_utc_pub(epoch: u64) -> (i64, u32, u32, u32, u32, u32) {
     let dias = (epoch / 86_400) as i64;
     let segs_no_dia = epoch % 86_400;
     let hh = (segs_no_dia / 3600) as u32;

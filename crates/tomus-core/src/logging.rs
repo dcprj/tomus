@@ -7,19 +7,8 @@
 use once_cell::sync::Lazy;
 use regex::Regex;
 
-/// Padrões de segredos a mascarar (paridade exata com `_SECRET_PATTERNS`).
-///
-/// Ordem importa: padrões mais específicos antes dos genéricos.
-struct SecretPattern {
-    re: &'static Lazy<Regex>,
-    replacement: &'static str,
-}
-
-macro_rules! secret_patterns {
-    ($($re:expr => $rep:expr),* $(,)?) => {
-        &[$(SecretPattern { re: &$re, replacement: $rep }),*]
-    };
-}
+// Os padrões de redação seguem abaixo, na ordem do Python
+// (específicos antes dos genéricos).
 
 static RE_KEY_OR_BEARER: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"(?i)(key=|api_key=|authorization: bearer\s*)([A-Za-z0-9._-]{8,})")

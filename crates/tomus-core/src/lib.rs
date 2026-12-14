@@ -10,6 +10,7 @@
 //! - `prompts`: prompts de sistema, normalização de autores, sanitização de caminhos
 //! - `scanner`: varredura de diretório, SHA-256 streaming, assinatura %PDF-
 
+pub mod cache;
 pub mod config;
 pub mod file_security;
 pub mod logging;
