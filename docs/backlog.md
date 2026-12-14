@@ -1,6 +1,6 @@
 # Backlog do Tomus
 
-> **Última atualização:** 30/11/2026
+> **Última atualização:** 14/12/2026
 > **Baseline vigente:** `v1.4.1` (ver `docs/governanca/baseline.md`)
 > **Histórico de itens concluídos (v1.0.0 a v1.4.1):** `docs/historico/backlog_v1_concluido.md` e `CHANGELOG.md`
 
@@ -93,6 +93,38 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Responsáveis:** Prisma (UX/UI) e Forja (Pipeline/CLI)
 - **Escopo:** `src/tomus/cli/`, `pyproject.toml`, `README.md`, `docs/`, `packaging/`
 - **Objetivo:** Remover entry points, subcomandos, flags e documentação de uso via terminal do produto final, preservando apenas scripts internos de desenvolvimento, empacotamento e CI.
+
+## Migração v2.0 (Rust + Tauri v2) — Branch `v2-rust`
+
+> Escopo detalhado em `docs/migracao_rust/` (análise) e ADRs aprovadas em 13/12/2026 (ADR-01 a ADR-05).
+> Estado por fase registrado em `comunicacao_consultor_chefe/`.
+
+### [MIG-F0] Fase 0 — Fundação, Toolchain e Spikes PDF/OCR
+- **Status:** Concluída e aprovada pelo Consultor em 13/12/2026 (commit `9188063`)
+- **Entregue:** workspace Cargo com `tomus-pdf` (`pdfium-render`/`pdfium-bundled`), `tomus-ocr` (`oar-ocr 0.11.2`, PP-OCRv6, zero OpenCV) — `--self-test-ocr` com `used_ocr = true` (conf 1.00), 22-23% mais rápido/página e 45-56% menos RAM que o RapidOCR Python; peso combinado ~52 MB vs 289 MB; `cargo deny check licenses` verde (zero GPL/AGPL).
+
+### [MIG-F1] Fase 1 — `tomus-core` + Golden Fixtures + Retrocompatibilidade
+- **Status:** Em andamento (macOS) — último commit `08ae828` (14/12/2026)
+- **Concluído no macOS:** `tomus-core` com `models`, `config`, `taxonomy`, `text_utils`, `periodicals`, `prompts`, `scanner` portados com paridade comprovada por ~120 Golden Fixtures gerados do Python real (`tools/export_golden_fixtures.py`); `cargo test --workspace` 100/100; `cargo clippy --all-targets -- -D warnings` limpo; `cargo deny` verde.
+- **Pendente:**
+  - `cache.rs` (rusqlite WAL, fail-closed 0600), `file_security.rs` (chmod 0600/ACL), `logging.rs` (redação), `session.rs`
+  - Teste de retrocompatibilidade: ler `config.toml` e `state.db` gerados pela v1.4.3
+  - Validação Windows (bloqueador do gate da Fase 1)
+- **Responsáveis:** Forja (implementação), Chefe (orquestração/paridade), Vigia (revisão nos gatilhos)
+
+### [MIG-WIN-BLOCKER] Linker C/C++ na máquina Windows (Inspiron15)
+- **Status:** Aberto — bloqueia a validação Windows da Fase 1
+- **Ação:** instalar VS Build Tools 2022 com workload "Desenvolvimento para desktop com C++" (MSVC `link.exe`). Opção B documentada: MSYS2 + `mingw-w64-ucrt-x86_64-gcc`.
+- **Responsáveis:** Dario (instalação), Agente Windows (validação pós-instalação)
+
+### [MIG-PDFIUM-VER] Alinhar versão do PDFium em release
+- **Status:** Aberto (Fase 5)
+- **Contexto:** `pdfium-render 0.9.7` (feature `pdfium_latest`) espera PDFium 8179; `pdfium-bundled 0.2` baixa 8066. Workaround validado no spike: `PDFIUM_LIB_PATH` + `PDFIUM_ALLOW_UNVERIFIED_LIB=1`.
+- **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
+
+### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
+- **Status:** Aberto (Fase 5)
+- **Ação:** embutir os 29,7 MB de modelos (`~/.oar/`) nos recursos do app Tauri para funcionar 100% offline sem download no primeiro uso.
 
 ## Visão de Longo Prazo (v2.0.0+)
 
