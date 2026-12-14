@@ -7,7 +7,6 @@
 //! Porte do `src/tomus/core/config.py` para Rust.
 
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
 
 /// Caminho global do arquivo de configuração do usuário.
 pub const GLOBAL_CONFIG_PATH: &str = "~/.config/tomus/config.toml";
@@ -60,6 +59,7 @@ impl Default for LlmConfig {
 
 /// Seção [api_keys] do config.toml.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Default)]
 pub struct ApiKeysConfig {
     pub gemini_api_key: String,
     pub google_books_api_key: String,
@@ -71,38 +71,16 @@ pub struct ApiKeysConfig {
     pub groq_api_key: String,
 }
 
-impl Default for ApiKeysConfig {
-    fn default() -> Self {
-        Self {
-            gemini_api_key: String::new(),
-            google_books_api_key: String::new(),
-            openalex_polite_email: String::new(),
-            openalex_api_key: String::new(),
-            nvidia_api_key: String::new(),
-            deepseek_api_key: String::new(),
-            claude_api_key: String::new(),
-            groq_api_key: String::new(),
-        }
-    }
-}
 
 /// Configuração principal do Tomus.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Default)]
 pub struct AppConfig {
     pub general: GeneralConfig,
     pub llm: LlmConfig,
     pub api_keys: ApiKeysConfig,
 }
 
-impl Default for AppConfig {
-    fn default() -> Self {
-        Self {
-            general: GeneralConfig::default(),
-            llm: LlmConfig::default(),
-            api_keys: ApiKeysConfig::default(),
-        }
-    }
-}
 
 impl AppConfig {
     /// Criar config com valores padrão (sem ler arquivos de disco).
@@ -156,11 +134,11 @@ mod tests {
     #[test]
     fn test_default_config() {
         let cfg = AppConfig::default();
-        assert_eq!(cfg.general.recursive, true);
+        assert!(cfg.general.recursive);
         assert_eq!(cfg.general.file_operation, "copy");
         assert_eq!(cfg.general.confidence_min, 0.70);
         assert_eq!(cfg.general.workers, 1);
-        assert_eq!(cfg.general.use_cache, true);
+        assert!(cfg.general.use_cache);
         assert_eq!(cfg.llm.provider, "gemini");
         assert_eq!(cfg.llm.model, "gemini-3.5-flash");
     }

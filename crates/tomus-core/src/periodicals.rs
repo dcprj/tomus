@@ -33,10 +33,10 @@ static MONTHS_EN: Lazy<HashMap<&'static str, u32>> = Lazy::new(|| {
 });
 
 static YEAR_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"(19|20)\d{2}").expect("regex ano inválida"));
+    Lazy::new(|| Regex::new(r"\b(19|20)\d{2}\b").expect("regex ano inválida"));
 
 static MONTH_NUM_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(0?[1-9]|1[0-2])[./-](19|20)\d{2}").expect("regex mês numérico inválida")
+    Regex::new(r"\b(0?[1-9]|1[0-2])[./-](19|20)\d{2}\b").expect("regex mês numérico inválida")
 });
 
 static MONTH_NAME_RE: Lazy<Regex> = Lazy::new(|| {
@@ -47,7 +47,7 @@ static MONTH_NAME_RE: Lazy<Regex> = Lazy::new(|| {
         .map(|m| regex::escape(m))
         .collect::<Vec<_>>()
         .join("|");
-    Regex::new(&format!(r"(?i)({})", pattern)).expect("regex mês nome inválida")
+    Regex::new(&format!(r"(?i)\b({})\b", pattern)).expect("regex mês nome inválida")
 });
 
 /// Resultado de `parse_date`.
@@ -213,33 +213,60 @@ fn strip_leading_zeros(num: &str) -> String {
     if s.is_empty() { "0".to_string() } else { s.to_string() }
 }
 
-/// Parse de número de fascículo.
+/// Preencher com zeros a esquerda (paridade `zfill` do Python).
+fn pad_left(value: &str, width: usize, pad: char) -> String {
+    if value.len() >= width {
+        value.to_string()
+    } else {
+        let mut out: String = std::iter::repeat_n(pad, width - value.len()).collect();
+        out.push_str(value);
+        out
+    }
+}
+
+static ISSUE_DOUBLE_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"^(0*[1-9]\d*)\s*/\s*(0*[1-9]\d*)$").expect("regex de fasciculo duplo invalida")
+});
+
+static ISSUE_ALPHA_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"^(0*[1-9]\d*)([A-Za-z])$").expect("regex de fasciculo alfanumerico invalida")
+});
+
+static ISSUE_SIMPLE_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"^(0*[1-9]\d*|0)$").expect("regex de fasciculo simples invalida")
+});
+
+/// Parse de número de fascículo (paridade exata com o Python).
+///
+/// Gramática estrita: `simple`, `double` (nn/nn), `alpha` (nnA), `zero` (0).
+/// Qualquer outra forma reverte para `raw` sem parsear.
 pub fn parse_issue(value: &str) -> IssueParse {
     let raw = value.trim();
     if raw.is_empty() {
-        return IssueParse { kind: "raw".to_string(), value: String::new(), label: String::new(), primary: String::new() };
+        return IssueParse {
+            kind: "raw".to_string(),
+            value: String::new(),
+            label: String::new(),
+            primary: String::new(),
+        };
     }
 
     // Duplo: 52/53
-    if let Some(pos) = raw.find('/') {
-        let parts: Vec<&str> = raw.splitn(2, '/').collect();
-        if parts.len() == 2 {
-            let first = strip_leading_zeros(parts[0].trim());
-            let second = strip_leading_zeros(parts[1].trim());
-            return IssueParse {
-                kind: "double".to_string(),
-                value: format!("{}-{}", first, second),
-                label: format!("n{}-{}", pad_left(&first, 4, '0'), pad_left(&second, 4, '0')),
-                primary: first,
-            };
-        }
+    if let Some(caps) = ISSUE_DOUBLE_RE.captures(raw) {
+        let first = strip_leading_zeros(&caps[1]);
+        let second = strip_leading_zeros(&caps[2]);
+        return IssueParse {
+            kind: "double".to_string(),
+            value: format!("{}-{}", first, second),
+            label: format!("n{}-{}", pad_left(&first, 4, '0'), pad_left(&second, 4, '0')),
+            primary: first,
+        };
     }
 
     // Alfanumérico: 52A
-    let num_part: String = raw.chars().take_while(|c| c.is_ascii_digit()).collect();
-    if !num_part.is_empty() && num_part.len() < raw.len() {
-        let letter = raw[num_part.len()..].trim().to_uppercase();
-        let num = strip_leading_zeros(&num_part);
+    if let Some(caps) = ISSUE_ALPHA_RE.captures(raw) {
+        let num = strip_leading_zeros(&caps[1]);
+        let letter = caps[2].to_uppercase();
         return IssueParse {
             kind: "alpha".to_string(),
             value: format!("{}{}", num, letter),
@@ -249,8 +276,8 @@ pub fn parse_issue(value: &str) -> IssueParse {
     }
 
     // Simples
-    let num = strip_leading_zeros(raw);
-    if num.chars().all(|c| c.is_ascii_digit()) {
+    if ISSUE_SIMPLE_RE.is_match(raw) {
+        let num = strip_leading_zeros(raw);
         return IssueParse {
             kind: if num == "0" { "zero" } else { "simple" }.to_string(),
             value: num.clone(),
@@ -259,26 +286,23 @@ pub fn parse_issue(value: &str) -> IssueParse {
         };
     }
 
-    IssueParse { kind: "raw".to_string(), value: raw.to_string(), label: raw.to_string(), primary: raw.to_string() }
+    // Gramática não reconhecida: reverter ao bruto.
+    IssueParse {
+        kind: "raw".to_string(),
+        value: raw.to_string(),
+        label: raw.to_string(),
+        primary: raw.to_string(),
+    }
 }
 
-fn pad_left(s: &str, width: usize, pad: char) -> String {
-    if s.len() >= width { return s.to_string(); }
-    format!("{}{}", pad.to_string().repeat(width - s.len()), s)
-}
+static ISSUE_PREFIX_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(?i)^(?:n[°º]?\.?|no\.?|numero\.?|#)\s*").expect("regex de prefixo inválida")
+});
 
-/// Prefixos de número de fascículo.
-const ISSUE_PREFIXES: [&str; 6] = ["n°", "nº", "n.", "no.", "numero", "#"];
-
-/// Remover prefixo de número de fascículo.
+/// Remover prefixo de número de fascículo (n., n°, nº, no., numero, #).
 fn strip_issue_prefix(value: &str) -> String {
     let v = value.trim();
-    for prefix in ISSUE_PREFIXES {
-        if let Some(rest) = v.strip_prefix(prefix) {
-            return rest.trim().to_string();
-        }
-    }
-    v.to_string()
+    ISSUE_PREFIX_RE.replace(v, "").trim().to_string()
 }
 
 /// Verificar se a designação é redundante com o número do fascículo.
@@ -316,12 +340,12 @@ pub fn supplement_label(value: &str) -> Option<String> {
         return None;
     }
     let s = value.trim().to_lowercase();
-    if let Some(rest) = s.strip_prefix("supl.").or(s.strip_prefix("supl")) {
-        let num = rest.trim().trim_start_matches('-').trim();
-        if let Ok(n) = num.parse::<u32>() {
-            return Some(format!("supl-{:02}", n));
-        }
-        return Some("supl-00".to_string());
+    // Regex do Python: r"supl\.?\s*-?\s*(\d+)" — mantem digitos como no original
+    static SUPL_RE: Lazy<Regex> = Lazy::new(|| {
+        Regex::new(r"supl\.?\s*-?\s*(\d+)").expect("regex de suplemento invalida")
+    });
+    if let Some(caps) = SUPL_RE.captures(&s) {
+        return Some(format!("supl-{}", &caps[1]));
     }
     if s == "suplemento" || s == "supl" || s == "supl." {
         return Some("supl-00".to_string());

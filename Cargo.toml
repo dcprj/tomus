@@ -11,13 +11,6 @@ members = [
 # "crates/tomus-pipeline",
 # "apps/tomus-desktop",
 
-[workspace.package]
-version = "2.0.0"
-edition = "2021"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/dcprj/tomus"
-authors = ["Dario Pinheiro <dario@dcprj.com>"]
-description = "Tomus v2.0 - Organizador de biblioteca acadêmica em Rust + Tauri v2"
 
 [workspace.dependencies]
 # PDF extraction and rendering
@@ -27,39 +20,32 @@ description = "Tomus v2.0 - Organizador de biblioteca acadêmica em Rust + Tauri
 # PDFium (versão 8066), evitando a necessidade de compilar a partir do fonte
 # ou ter headers do sistema instalados.
 pdfium-render = { version = "0.9", features = ["image_025"] }
-pdfium-sys = { version = "0.1", default-features = false }
 pdfium-bundled = "0.2"
 
 # OCR - ONNX Runtime + PP-OCR via ort crate (2.0 ainda em release candidate)
 # CPU-only por padrao: sem feature "cuda" (evita dependencias CUDA em maquinas sem GPU NVIDIA).
 # "download-binaries" baixa os binarios do ONNX Runtime sob demanda.
-ort = { version = "2.0.0-rc.15", features = ["download-binaries"] }
 image = "0.25"
 imageproc = "0.25"
 
 # Serialization
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-toml = "0.8"
+sha2 = "0.10"
 once_cell = "1.19"
 regex = "1.10"
 dirs = "5.0"
+toml = "0.8"
 
 # Async runtime
-tokio = { version = "1.40", features = ["full"] }
-tokio-util = { version = "0.7" }
 
 # Error handling
 anyhow = "1.0"
-thiserror = "1.0"
 
 # Logging
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 
 # File system
-walkdir = "2"
-sha2 = "0.10"
 
 # Platform-specific
 #[cfg(target_os = "macos")]

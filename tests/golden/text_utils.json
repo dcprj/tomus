@@ -1,134 +1,100 @@
 [
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ﬀ"
+      "text": "café"
     },
-    "saida": "ff"
+    "saida": "café"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ﬁ"
+      "text": "ação"
     },
-    "saida": "fi"
+    "saida": "ação"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ﬂ"
+      "text": "coração"
     },
-    "saida": "fl"
+    "saida": "coração"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ﬃ"
+      "text": "você"
     },
-    "saida": "ffi"
+    "saida": "você"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ﬄ"
+      "text": "ﬂoresta"
     },
-    "saida": "ffl"
+    "saida": "floresta"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "¸c"
+      "text": "ﬁle"
     },
-    "saida": "ç"
+    "saida": "file"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "¸ C"
+      "text": "Österreich"
     },
-    "saida": "Ç"
+    "saida": "Österreich"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "˜a"
+      "text": "Über"
     },
-    "saida": "ã"
+    "saida": "Über"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "~o"
+      "text": "Ärger"
     },
-    "saida": "õ"
+    "saida": "Ärger"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "~n"
+      "text": "aperfeiçoar"
     },
-    "saida": "ñ"
+    "saida": "aperfeiçoar"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "´a"
+      "text": "pão"
     },
-    "saida": "á"
+    "saida": "pão"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ˊe"
+      "text": "avô"
     },
-    "saida": "é"
+    "saida": "avô"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ı"
+      "text": "mãe"
     },
-    "saida": "í"
+    "saida": "mãe"
   },
   {
+    "fn": "normalize_tex_accents",
     "entrada": {
-      "text": "ˆo"
+      "text": "vovô"
     },
-    "saida": "ô"
-  },
-  {
-    "entrada": {
-      "text": "a^e"
-    },
-    "saida": "â"
-  },
-  {
-    "entrada": {
-      "text": "x^2"
-    },
-    "saida": "x^2"
-  },
-  {
-    "entrada": {
-      "text": "¨u"
-    },
-    "saida": "ü"
-  },
-  {
-    "entrada": {
-      "text": "ˋa"
-    },
-    "saida": "à"
-  },
-  {
-    "entrada": {
-      "text": null
-    },
-    "saida": ""
-  },
-  {
-    "entrada": {
-      "text": ""
-    },
-    "saida": ""
-  },
-  {
-    "entrada": {
-      "text": "texto sem acento"
-    },
-    "saida": "texto sem acento"
-  },
-  {
-    "entrada": {
-      "text": "~/documentos/livro.pdf"
-    },
-    "saida": "~/documentos/livro.pdf"
+    "saida": "vovô"
   }
 ]

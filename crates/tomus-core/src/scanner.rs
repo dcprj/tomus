@@ -42,7 +42,8 @@ fn is_hidden(path: &Path, source_dir: Option<&Path>) -> bool {
     path.iter().any(|p| p.to_string_lossy().starts_with('.'))
 }
 
-/// Calcular SHA-256 do arquivo em blocos de 64 KB.
+/// Calcular SHA-256 do arquivo em blocos de 64 KB (cache/dedup — Milestone 3).
+#[allow(dead_code)]
 fn compute_sha256(path: &Path) -> String {
     use std::io::Read;
     use sha2::{Sha256, Digest};
@@ -60,7 +61,8 @@ fn compute_sha256(path: &Path) -> String {
     format!("{:x}", h.finalize())
 }
 
-/// Validar a assinatura %PDF- nos primeiros 1024 bytes do arquivo.
+/// Validar a assinatura %PDF- nos primeiros 1024 bytes do arquivo (helper do scanner).
+#[allow(dead_code)]
 fn validate_pdf_signature(path: &Path) -> bool {
     use std::io::Read;
     if let Ok(mut fh) = std::fs::File::open(path) {
@@ -97,7 +99,7 @@ fn scan_pdf_once(path: &Path) -> (String, u64, bool) {
         }
     }
     let sha256 = format!("{:x}", h.finalize());
-    let is_valid = header.get(..5) == Some(PDF_SIGNATURE.as_ref());
+    let is_valid = header.get(..5) == Some(PDF_SIGNATURE);
     (sha256, file_size, is_valid)
 }
 
@@ -125,7 +127,7 @@ pub fn scan_directory(
 
     let mut valid_pdfs: Vec<ScannedFile> = Vec::new();
     let mut ignored_non_pdf: Vec<ScannedFile> = Vec::new();
-    let mut errors: Vec<String> = Vec::new();
+    let errors: Vec<String> = Vec::new();
 
     let entries: Vec<PathBuf> = if recursive {
         collect_recursive(&source_dir)
@@ -147,7 +149,7 @@ pub fn scan_directory(
         if !entry.is_file() {
             continue;
         }
-        if entry.extension().map_or(true, |ext| ext.to_ascii_lowercase() != "pdf") {
+        if entry.extension().is_none_or(|ext| !ext.eq_ignore_ascii_case("pdf")) {
             if let Ok(metadata) = entry.metadata() {
                 ignored_non_pdf.push(ScannedFile {
                     path: entry.clone(),
@@ -160,18 +162,15 @@ pub fn scan_directory(
             }
             continue;
         }
-        match scan_pdf_once(&entry) {
-            (sha256, file_size, is_valid_pdf) => {
-                valid_pdfs.push(ScannedFile {
-                    path: entry.clone(),
-                    sha256,
-                    file_size_bytes: file_size,
-                    is_valid_pdf,
-                    is_hidden: false,
-                    is_ignored_non_pdf: false,
-                });
-            }
-        }
+        let (sha256, file_size, is_valid_pdf) = scan_pdf_once(&entry);
+        valid_pdfs.push(ScannedFile {
+            path: entry.clone(),
+            sha256,
+            file_size_bytes: file_size,
+            is_valid_pdf,
+            is_hidden: false,
+            is_ignored_non_pdf: false,
+        });
     }
 
     ScanResult {
@@ -206,8 +205,8 @@ mod tests {
     #[test]
     fn test_is_hidden() {
         let source = Path::new("/src");
-        assert!(is_hidden(&Path::new("/src/.hidden.pdf"), Some(source)));
-        assert!(!is_hidden(&Path::new("/src/visivel.pdf"), Some(source)));
+        assert!(is_hidden(Path::new("/src/.hidden.pdf"), Some(source)));
+        assert!(!is_hidden(Path::new("/src/visivel.pdf"), Some(source)));
     }
 
     #[test]

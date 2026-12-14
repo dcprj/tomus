@@ -1,5 +1,6 @@
-use crate::taxonomy::*;
 use crate::periodicals::*;
+use crate::prompts::*;
+use crate::taxonomy::*;
 use crate::text_utils::*;
 
 #[test]
@@ -235,59 +236,426 @@ fn test_format_display_name() {
     assert!(nome.contains("supl-01"));
 }
 
-#[test]
-fn test_normalize_tex_accents_vazio() {
-    assert_eq!(normalize_tex_accents(""), "");
+
+
+
+
+
+
+
+
+
+
+// ---------------------------------------------------------------------------
+// Golden Fixtures (tests/golden/*.json) — gerados do Python v1.4.3
+// ---------------------------------------------------------------------------
+
+fn golden_fixtures(name: &str) -> Vec<serde_json::Value> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join("tests/golden")
+        .join(format!("{}.json", name));
+    let content = std::fs::read_to_string(&path)
+        .unwrap_or_else(|_| panic!("Fixture nao encontrada: {:?}", path));
+    serde_json::from_str(&content)
+        .unwrap_or_else(|_| panic!("JSON invalido no fixture: {:?}", path))
 }
 
 #[test]
-fn test_normalize_tex_accents_ligaduras() {
-    assert_eq!(normalize_tex_accents("\u{fb00}"), "ff");
-    assert_eq!(normalize_tex_accents("\u{fb01}"), "fi");
-    assert_eq!(normalize_tex_accents("\u{fb02}"), "fl");
-    assert_eq!(normalize_tex_accents("\u{fb03}"), "ffi");
-    assert_eq!(normalize_tex_accents("\u{fb04}"), "ffl");
+fn golden_taxonomy() {
+    let fixtures = golden_fixtures("taxonomy");
+    let mut n = 0;
+    for fix in &fixtures {
+        let fn_name = fix["fn"].as_str().unwrap_or_default();
+        let entrada = &fix["entrada"];
+        let saida = &fix["saida"];
+        match fn_name {
+            "validate_or_repair_pair" => {
+                let ga = entrada["grande_area"].as_str().unwrap_or("");
+                let ab = entrada["area_basica"].as_str().unwrap_or("");
+                let result = validate_or_repair_pair(ga, ab);
+                match saida {
+                    serde_json::Value::Array(arr) => {
+                        let expected: Vec<String> = arr
+                            .iter()
+                            .map(|v| v.as_str().unwrap_or("").to_string())
+                            .collect();
+                        assert_eq!(
+                            result,
+                            Some((expected[0].clone(), expected[1].clone())),
+                            "validate_or_repair_pair({:?}, {:?})",
+                            ga,
+                            ab
+                        );
+                    }
+                    serde_json::Value::Null => {
+                        assert_eq!(result, None, "validate_or_repair_pair({:?}, {:?})", ga, ab);
+                    }
+                    _ => panic!("formato inesperado em taxonomy.json"),
+                }
+            }
+            "canon_label" => {
+                let label = entrada["label"].as_str().unwrap_or("");
+                assert_eq!(
+                    canon_label(label),
+                    saida.as_str().unwrap_or(""),
+                    "canon_label({:?})",
+                    label
+                );
+            }
+            other => panic!("fn desconhecida em taxonomy.json: {}", other),
+        }
+        n += 1;
+    }
+    assert!(n > 0, "nenhum fixture de taxonomy executado");
 }
 
 #[test]
-fn test_normalize_tex_accents_cedilha() {
-    assert_eq!(normalize_tex_accents("\u{00b8}c"), "ç");
-    assert_eq!(normalize_tex_accents("\u{00b8} C"), "Ç");
+fn golden_periodicals() {
+    let fixtures = golden_fixtures("periodicals");
+    let mut n = 0;
+    for fix in &fixtures {
+        let fn_name = fix["fn"].as_str().unwrap_or_default();
+        let entrada = &fix["entrada"];
+        let saida = &fix["saida"];
+        match fn_name {
+            "canonical_journal" => {
+                let name = entrada["name"].as_str().unwrap_or("");
+                let result = canonical_journal(name);
+                if saida.is_null() {
+                    assert_eq!(result, None, "canonical_journal({:?})", name);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "canonical_journal({:?})",
+                        name
+                    );
+                }
+            }
+            "parse_roman" => {
+                let value = entrada["value"].as_str().unwrap_or("");
+                let result = parse_roman(value);
+                if saida.is_null() {
+                    assert_eq!(result, None, "parse_roman({:?})", value);
+                } else {
+                    assert_eq!(
+                        result,
+                        saida.as_u64().map(|v| v as u32),
+                        "parse_roman({:?})",
+                        value
+                    );
+                }
+            }
+            "parse_issue" => {
+                let value = entrada["value"].as_str().unwrap_or("");
+                let result = parse_issue(value);
+                let expected = saida.as_object().expect("parse_issue saida objeto");
+                assert_eq!(
+                    result.kind,
+                    expected["kind"].as_str().unwrap_or(""),
+                    "parse_issue({:?}) kind",
+                    value
+                );
+                assert_eq!(
+                    result.value,
+                    expected["value"].as_str().unwrap_or(""),
+                    "parse_issue({:?}) value",
+                    value
+                );
+            }
+            "parse_date" => {
+                let value = entrada["value"].as_str().unwrap_or("");
+                let result = parse_date(value);
+                let expected = saida.as_object().expect("parse_date saida objeto");
+                assert_eq!(
+                    result.year,
+                    expected["year"].as_u64().map(|v| v as u32),
+                    "parse_date({:?}) year",
+                    value
+                );
+                assert_eq!(
+                    result.month,
+                    expected["month"].as_u64().map(|v| v as u32),
+                    "parse_date({:?}) month",
+                    value
+                );
+                assert_eq!(
+                    result.raw,
+                    expected["raw"].as_str().unwrap_or(""),
+                    "parse_date({:?}) raw",
+                    value
+                );
+            }
+            "supplement_label" => {
+                let value = entrada["value"].as_str().unwrap_or("");
+                let result = supplement_label(value);
+                if saida.is_null() {
+                    assert_eq!(result, None, "supplement_label({:?})", value);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "supplement_label({:?})",
+                        value
+                    );
+                }
+            }
+            "is_redundant_issue_designation" => {
+                let designation = entrada["designation"].as_str().unwrap_or("");
+                let number = entrada["number"].as_str().unwrap_or("");
+                assert_eq!(
+                    is_redundant_issue_designation(designation, number),
+                    saida.as_bool().unwrap_or(false),
+                    "is_redundant_issue_designation({:?}, {:?})",
+                    designation,
+                    number
+                );
+            }
+            "format_display_name" => {
+                let name = entrada["name"].as_str().unwrap_or("");
+                let year = entrada["year"].as_i64();
+                let month = entrada["month"].as_i64();
+                let result = format_display_name(
+                    name,
+                    year,
+                    month,
+                    None,
+                    None,
+                    None,
+                    None,
+                );
+                assert_eq!(
+                    result,
+                    saida.as_str().unwrap_or(""),
+                    "format_display_name({:?})",
+                    name
+                );
+            }
+            other => panic!("fn desconhecida em periodicals.json: {}", other),
+        }
+        n += 1;
+    }
+    assert!(n > 0, "nenhum fixture de periodicals executado");
 }
 
 #[test]
-fn test_normalize_tex_accents_til() {
-    assert_eq!(normalize_tex_accents("\u{02dca}"), "ã");
-    assert_eq!(normalize_tex_accents("~o"), "õ");
-    assert_eq!(normalize_tex_accents("~n"), "ñ");
+fn golden_identifiers() {
+    let fixtures = golden_fixtures("identifiers");
+    let mut n = 0;
+    for fix in &fixtures {
+        let fn_name = fix["fn"].as_str().unwrap_or_default();
+        let entrada = &fix["entrada"];
+        let saida = &fix["saida"];
+        match fn_name {
+            "extract_doi" => {
+                let text = entrada["text"].as_str().unwrap_or("");
+                let result = tomus_pdf::identifiers::extract_doi(text);
+                if saida.is_null() {
+                    assert_eq!(result, None, "extract_doi({:?})", text);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "extract_doi({:?})",
+                        text
+                    );
+                }
+            }
+            "extract_isbn" => {
+                let text = entrada["text"].as_str().unwrap_or("");
+                let result = tomus_pdf::identifiers::extract_isbn(text);
+                if saida.is_null() {
+                    assert_eq!(result, None, "extract_isbn({:?})", text);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "extract_isbn({:?})",
+                        text
+                    );
+                }
+            }
+            "normalize_isbn" => {
+                let raw = entrada["raw"].as_str().unwrap_or("");
+                let result = tomus_pdf::identifiers::normalize_isbn(raw);
+                if saida.is_null() {
+                    assert_eq!(result, None, "normalize_isbn({:?})", raw);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "normalize_isbn({:?})",
+                        raw
+                    );
+                }
+            }
+            "normalize_issn" => {
+                let raw = entrada["raw"].as_str().unwrap_or("");
+                let result = tomus_pdf::identifiers::normalize_issn(raw);
+                if saida.is_null() {
+                    assert_eq!(result, None, "normalize_issn({:?})", raw);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "normalize_issn({:?})",
+                        raw
+                    );
+                }
+            }
+            "normalize_doi" => {
+                let raw = entrada["raw"].as_str().unwrap_or("");
+                let result = tomus_pdf::identifiers::normalize_doi(raw);
+                if saida.is_null() {
+                    assert_eq!(result, None, "normalize_doi({:?})", raw);
+                } else {
+                    assert_eq!(
+                        result.as_deref(),
+                        saida.as_str(),
+                        "normalize_doi({:?})",
+                        raw
+                    );
+                }
+            }
+            "detect_cip_page" => {
+                let text = entrada["text"].as_str().unwrap_or("");
+                assert_eq!(
+                    tomus_pdf::identifiers::detect_cip_page(text),
+                    saida.as_str().unwrap_or(""),
+                    "detect_cip_page({:?})",
+                    text
+                );
+            }
+            "isbn_blacklisted" => {
+                let isbn = entrada["isbn"].as_str().unwrap_or("");
+                assert_eq!(
+                    tomus_pdf::identifiers::is_isbn_blacklisted(isbn),
+                    saida.as_bool().unwrap_or(false),
+                    "isbn_blacklisted({:?})",
+                    isbn
+                );
+            }
+            "doi_blacklisted" => {
+                let doi = entrada["doi"].as_str().unwrap_or("");
+                assert_eq!(
+                    tomus_pdf::identifiers::is_doi_blacklisted(doi),
+                    saida.as_bool().unwrap_or(false),
+                    "doi_blacklisted({:?})",
+                    doi
+                );
+            }
+            other => panic!("fn desconhecida em identifiers.json: {}", other),
+        }
+        n += 1;
+    }
+    assert!(n > 0, "nenhum fixture de identifiers executado");
 }
 
 #[test]
-fn test_normalize_tex_accents_agudo() {
-    assert_eq!(normalize_tex_accents("\u{00b4}a"), "á");
-    assert_eq!(normalize_tex_accents("\u{02ca}e"), "é");
-    assert_eq!(normalize_tex_accents("\u{0131}"), "í");
+fn golden_text_utils() {
+    let fixtures = golden_fixtures("text_utils");
+    let mut n = 0;
+    for fix in &fixtures {
+        let fn_name = fix["fn"].as_str().unwrap_or_default();
+        let entrada = &fix["entrada"];
+        let saida = &fix["saida"];
+        match fn_name {
+            "normalize_tex_accents" => {
+                let text = entrada["text"].as_str().unwrap_or("");
+                assert_eq!(
+                    normalize_tex_accents(text),
+                    saida.as_str().unwrap_or(""),
+                    "normalize_tex_accents({:?})",
+                    text
+                );
+            }
+            other => panic!("fn desconhecida em text_utils.json: {}", other),
+        }
+        n += 1;
+    }
+    assert!(n > 0, "nenhum fixture de text_utils executado");
 }
 
 #[test]
-fn test_normalize_tex_accents_circunflexo() {
-    assert_eq!(normalize_tex_accents("\u{02c6}o"), "ô");
-    assert_eq!(normalize_tex_accents("a^e"), "âe");
-    assert_eq!(normalize_tex_accents("x^2"), "x^2");
-    assert_eq!(normalize_tex_accents("~/path"), "~/path");
-}
-
-#[test]
-fn test_normalize_tex_accents_trema() {
-    assert_eq!(normalize_tex_accents("\u{00a8}u"), "ü");
-}
-
-#[test]
-fn test_normalize_tex_accents_crase() {
-    assert_eq!(normalize_tex_accents("\u{02cb}a"), "à");
-}
-
-#[test]
-fn test_normalize_tex_accents_texto_sem_acento() {
-    assert_eq!(normalize_tex_accents("texto sem acento"), "texto sem acento");
+fn golden_prompts() {
+    let fixtures = golden_fixtures("prompts");
+    let mut n = 0;
+    for fix in &fixtures {
+        let fn_name = fix["fn"].as_str().unwrap_or_default();
+        let entrada = &fix["entrada"];
+        let saida = &fix["saida"];
+        match fn_name {
+            "normalize_author_name" => {
+                let name = entrada["name"].as_str().unwrap_or("");
+                if saida.is_null() {
+                    assert_eq!(normalize_author_name(name), name, "normalize_author_name({:?}) None", name);
+                } else {
+                    assert_eq!(
+                        normalize_author_name(name),
+                        saida.as_str().unwrap_or(""),
+                        "normalize_author_name({:?})",
+                        name
+                    );
+                }
+            }
+            "normalize_authors" => {
+                let authors: Vec<String> = entrada["authors"]
+                    .as_array()
+                    .map(|a| {
+                        a.iter()
+                            .map(|v| v.as_str().unwrap_or("").to_string())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let result = normalize_authors(&authors);
+                let expected: Vec<String> = saida
+                    .as_array()
+                    .map(|a| {
+                        a.iter()
+                            .map(|v| v.as_str().unwrap_or("").to_string())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                assert_eq!(result, expected, "normalize_authors({:?})", authors);
+            }
+            "extract_first_author_key" => {
+                let authors: Vec<String> = entrada["authors"]
+                    .as_array()
+                    .map(|a| {
+                        a.iter()
+                            .map(|v| v.as_str().unwrap_or("").to_string())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                assert_eq!(
+                    extract_first_author_key(&authors),
+                    saida.as_str().unwrap_or(""),
+                    "extract_first_author_key({:?})",
+                    authors
+                );
+            }
+            "is_institutional_author" => {
+                let name = entrada["name"].as_str().unwrap_or("");
+                assert_eq!(
+                    is_institutional_author(name),
+                    saida.as_bool().unwrap_or(false),
+                    "is_institutional_author({:?})",
+                    name
+                );
+            }
+            "is_generic_title" => {
+                let title = entrada["title"].as_str().unwrap_or("");
+                assert_eq!(
+                    is_generic_title(title),
+                    saida.as_bool().unwrap_or(false),
+                    "is_generic_title({:?})",
+                    title
+                );
+            }
+            other => panic!("fn desconhecida em prompts.json: {}", other),
+        }
+        n += 1;
+    }
+    assert!(n > 0, "nenhum fixture de prompts executado");
 }

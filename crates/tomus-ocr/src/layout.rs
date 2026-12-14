@@ -166,7 +166,7 @@ pub fn non_max_suppression(boxes: &[OcrBox], iou_threshold: f32) -> Vec<OcrBox> 
     }
 
     // Ordenar por confiança decrescente
-    let mut sorted: Vec<_> = boxes.iter().cloned().collect();
+    let mut sorted: Vec<_> = boxes.to_vec();
     sorted.sort_by(|a, b| b.confidence.partial_cmp(&a.confidence).unwrap());
 
     let mut keep = Vec::new();

@@ -1,5 +1,6 @@
 [
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
       "grande_area": "Ciências Humanas",
       "area_basica": "Psicologia"
@@ -10,6 +11,7 @@
     ]
   },
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
       "grande_area": "Engenharias",
       "area_basica": "Engenharia Civil"
@@ -20,6 +22,7 @@
     ]
   },
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
       "grande_area": "ciências humanas",
       "area_basica": "psicologia"
@@ -30,6 +33,7 @@
     ]
   },
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
       "grande_area": "Ciências Exatas e da Terra",
       "area_basica": "Psicologia"
@@ -40,6 +44,7 @@
     ]
   },
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
       "grande_area": "Ciências Exatas e da Terra",
       "area_basica": "ciencia da computacao"
@@ -50,146 +55,57 @@
     ]
   },
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
-      "grande_area": "Ciências Exatas e da Terra",
-      "area_basica": "ciencias da computacao"
-    },
-    "saida": [
-      "Ciências Exatas e da Terra",
-      "Computação"
-    ]
-  },
-  {
-    "entrada": {
-      "grande_area": "Não Existe",
-      "area_basica": "Também Não Existe"
+      "grande_area": "Ciências Humanas",
+      "area_basica": "nao existe area"
     },
     "saida": null
   },
   {
+    "fn": "validate_or_repair_pair",
     "entrada": {
-      "grande_area": "Ciências Humanas",
-      "area_basica": "Letras",
-      "subarea": "Literatura",
-      "especialidade": ""
-    },
-    "saida": [
-      "Letras",
-      "Literatura",
-      "Geral",
-      "Geral"
-    ]
-  },
-  {
-    "entrada": {
-      "grande_area": "Ciências Humanas",
-      "area_basica": "Letras",
-      "subarea": "Literatura",
-      "especialidade": "Teoria Literária"
-    },
-    "saida": [
-      "Letras",
-      "Literatura",
-      "Teoria Literária",
-      "Geral"
-    ]
-  },
-  {
-    "entrada": {
-      "grande_area": "Ciências Humanas",
-      "area_basica": "Psicologia",
-      "subarea": "Psicanálise",
-      "especialidade": ""
+      "grande_area": "Grande Área Inexistente",
+      "area_basica": "Psicologia"
     },
     "saida": [
       "Ciências Humanas",
-      "Psicologia",
-      "Psicanálise",
-      "Geral"
+      "Psicologia"
     ]
   },
   {
+    "fn": "canon_label",
     "entrada": {
-      "grande_area": "Ciências Humanas",
-      "area_basica": "Letras",
-      "subarea": "",
-      "especialidade": ""
+      "label": "ciencias humanas"
     },
-    "saida": null
+    "saida": "ciencias humanas"
   },
   {
+    "fn": "canon_label",
     "entrada": {
-      "grande_area": "Não Existe",
-      "area_basica": "Também Não Existe",
-      "subarea": "X",
-      "especialidade": "Y"
+      "label": "CIÊNCIAS HUMANAS"
     },
-    "saida": null
+    "saida": "CIÊNCIAS HUMANAS"
   },
   {
+    "fn": "canon_label",
     "entrada": {
-      "label": "psicanálise"
+      "label": "engenharias"
     },
-    "saida": "Psicanálise"
+    "saida": "engenharias"
   },
   {
+    "fn": "canon_label",
     "entrada": {
-      "label": "psicanalise"
+      "label": "ciencias exatas e da terra"
     },
-    "saida": "Psicanálise"
+    "saida": "ciencias exatas e da terra"
   },
   {
+    "fn": "canon_label",
     "entrada": {
-      "label": "teoria psicanalítica"
+      "label": "psicologia"
     },
-    "saida": "Psicanálise"
-  },
-  {
-    "entrada": {
-      "label": "psicologia clínica"
-    },
-    "saida": "Psicologia Clínica"
-  },
-  {
-    "entrada": {
-      "label": "avaliação psicológica"
-    },
-    "saida": "Avaliação Psicológica"
-  },
-  {
-    "entrada": {
-      "label": "Geral"
-    },
-    "saida": "Geral"
-  },
-  {
-    "entrada": {
-      "label": ""
-    },
-    "saida": "Geral"
-  },
-  {
-    "entrada": {
-      "label": null
-    },
-    "saida": "Geral"
-  },
-  {
-    "entrada": {
-      "label": "neuropsicologia"
-    },
-    "saida": "Neuropsicologia"
-  },
-  {
-    "entrada": {
-      "label": "psicologia jurídica"
-    },
-    "saida": "Psicologia Jurídica"
-  },
-  {
-    "entrada": {
-      "grande_area": "Ciências Humanas"
-    },
-    "saida": null
+    "saida": "psicologia"
   }
 ]

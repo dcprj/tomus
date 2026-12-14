@@ -14,17 +14,13 @@ serde_json = { workspace = true }
 toml = { workspace = true }
 once_cell = { workspace = true }
 regex = { workspace = true }
+sha2 = { workspace = true }
 
 # Error handling
-anyhow = { workspace = true }
-thiserror = { workspace = true }
 
 # Logging
-tracing = { workspace = true }
 
 # File system
-walkdir = { workspace = true }
-sha2 = { workspace = true }
 
 # SQLite (cache será Milestone 3; incluído aqui por antecipação)
 # rusqlite = { workspace = true, features = ["bundled"], optional = true }

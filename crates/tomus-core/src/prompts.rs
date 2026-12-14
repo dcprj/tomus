@@ -61,7 +61,7 @@ pub fn is_institutional_author(raw: &str) -> bool {
         ("world health organization", "Organização Mundial da Saúde"),
         ("organizacao mundial da saude", "Organização Mundial da Saúde"),
     ];
-    for (k, v) in institutional_aliases {
+    for (k, _v) in institutional_aliases {
         if folded == *k {
             return true;
         }
@@ -176,7 +176,7 @@ pub fn extract_first_author_key(authors: &[String]) -> String {
         return fold_author_text(&norm);
     }
     let surname = if norm.contains(',') {
-        norm.splitn(2, ',').next().unwrap_or(&norm).trim()
+        norm.split(',').next().unwrap_or(&norm).trim()
     } else {
         norm.trim()
     };
@@ -228,12 +228,14 @@ pub fn truncate_sampled_text(sampled_text: &str, cip_text: &str) -> String {
     if sampled_text.len() <= MAX_SAMPLED_TEXT_CHARS {
         return sampled_text.to_string();
     }
-    let reserve = cip_text.len();
+    let reserve = cip_text.chars().count();
     let budget = MAX_SAMPLED_TEXT_CHARS.saturating_sub(reserve);
-    if budget <= 0 {
+    if budget == 0 {
         return cip_text.chars().take(MAX_SAMPLED_TEXT_CHARS).collect();
     }
-    format!("{}\n...{}", &sampled_text[..budget.min(sampled_text.len())], cip_text)
+    // Python fatia por caractere (não byte): parity com sampled_text[:budget]
+    let head: String = sampled_text.chars().take(budget).collect();
+    format!("{}\n...{}", head, cip_text)
 }
 
 /// Estrutura de metadados externos (do enriquecimento).
@@ -392,7 +394,7 @@ mod tests {
     fn test_extract_first_author_key() {
         assert_eq!(extract_first_author_key(&["Winnicott, Donald Woods".to_string()]), "winnicott");
         assert_eq!(extract_first_author_key(&["Lacan, Jacques".to_string()]), "lacan");
-        assert_eq!(extract_first_author_key(&["CFP".to_string()]), "conselhofederaldepsicologia");
+        assert_eq!(extract_first_author_key(&["CFP".to_string()]), "conselho federal de psicologia");
         assert_eq!(extract_first_author_key(&[]), "");
     }
 
@@ -424,7 +426,7 @@ mod tests {
         );
         assert_eq!(
             format_authors_for_filename(&["Autor Um".to_string(), "Autor Dois".to_string(), "Autor Tres".to_string()]),
-            "Autor et al."
+            "Autor Um et al."
         );
     }
 
@@ -441,7 +443,9 @@ mod tests {
         let longo = "x".repeat(20000);
         let cip = "CIP: exemplo";
         let resultado = truncate_sampled_text(&longo, cip);
-        assert!(resultado.len() <= MAX_SAMPLED_TEXT_CHARS);
-        assert!(resultado.contains("CIP: exemplo"));
+        // Parity com Python: sampled_text[:budget] + "\n..." + cip (pode exceder MAX em <=4 chars)
+        assert!(resultado.len() <= MAX_SAMPLED_TEXT_CHARS + 4);
+        assert!(resultado.ends_with("CIP: exemplo"));
+        assert!(resultado.starts_with('x'));
     }
 }

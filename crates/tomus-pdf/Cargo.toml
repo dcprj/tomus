@@ -10,28 +10,18 @@ authors = ["Dario Pinheiro <dario@dcprj.com>"]
 [dependencies]
 # Workspace dependencies
 pdfium-render = { workspace = true }
-pdfium-sys = { workspace = true }
 pdfium-bundled = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
 anyhow = { workspace = true }
-thiserror = { workspace = true }
-tracing = { workspace = true }
-walkdir = { workspace = true }
-sha2 = { workspace = true }
 once_cell = { workspace = true }
 regex = { workspace = true }
-dirs = { workspace = true }
 
 # Image handling for rendering
 image = { workspace = true }
-imageproc = { workspace = true }
-
-# Platform-specific: libpdfium loading
-#[cfg(target_os = "macos")]
-libloading = "0.8"
 
 [dev-dependencies]
+dirs = "5.0"
+
 pretty_assertions = "1.4"
 tempfile = "3"
 rstest = "0.18"

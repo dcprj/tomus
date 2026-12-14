@@ -21,6 +21,7 @@ pub const TAXONOMY_VERSION: &str = "capes-cnpq-v1";
 
 #[derive(Debug, Deserialize)]
 struct TaxonomyRaw {
+    #[allow(dead_code)]
     version: String,
     areas: BTreeMap<String, Vec<String>>,
     #[allow(dead_code)]
@@ -36,7 +37,8 @@ struct TaxonomyIndex {
     basica_por_dobra: HashMap<String, (String, String)>,
     /// area_basica -> grande_area mãe
     area_to_grande: HashMap<String, String>,
-    /// subárea controlada -> conjunto de Áreas Básicas proprietárias
+    /// subárea controlada -> conjunto de Áreas Básicas proprietárias (reparo nível 4 — reservado)
+    #[allow(dead_code)]
     subarea_owners: HashMap<String, BTreeSet<String>>,
 }
 
@@ -129,7 +131,7 @@ pub fn get_taxonomy_version() -> &'static str {
 
 /// Retornar a lista de Grandes Áreas oficiais.
 pub fn get_grandes_areas() -> Vec<String> {
-    let mut areas: BTreeSet<String> = TAXONOMY_INDEX
+    let areas: BTreeSet<String> = TAXONOMY_INDEX
         .grande_por_dobra
         .values()
         .cloned()
@@ -142,7 +144,7 @@ pub fn get_areas_basicas(grande_area: &str) -> Vec<String> {
     let mut result: Vec<String> = TAXONOMY_INDEX
         .basica_por_dobra
         .iter()
-        .filter_map(|(fold, (ga, ab))| {
+        .filter_map(|(_fold, (ga, ab))| {
             if ga == grande_area {
                 Some(ab.clone())
             } else {
@@ -161,6 +163,13 @@ pub fn get_subareas(_area_basica: &str) -> Vec<String> {
 }
 
 /// Validar ou reparar o par (grande_area, area_basica).
+/// Tabela de aliases de Áreas Básicas (rótulo dobrado → rótulo canônico).
+/// Paridade exata com `AREA_BASICA_ALIASES` do Python.
+static AREA_BASICA_ALIASES: &[(&str, &str)] = &[
+    ("ciencia da computacao", "Computação"),
+    ("ciencias da computacao", "Computação"),
+];
+
 pub fn validate_or_repair_pair(
     grande_area: &str,
     area_basica: &str,
@@ -169,12 +178,16 @@ pub fn validate_or_repair_pair(
     let ga_fold = _fold_tax(grande_area);
     let ab_fold = _fold_tax(area_basica);
 
-    // Resolver o canônico da Área Básica: direto no catálogo.
-    let ab_canonical = index.basica_por_dobra.get(&ab_fold).map(|(_, ab)| ab.clone());
+    // Resolver o canônico da Área Básica: direto no catálogo ou por alias.
+    let ab_canonical: Option<String> = if let Some((_, ab)) = index.basica_por_dobra.get(&ab_fold) {
+        Some(ab.clone())
+    } else if let Some((_, canonical)) = AREA_BASICA_ALIASES.iter().find(|(k, _)| *k == ab_fold.as_str()) {
+        Some(canonical.to_string())
+    } else {
+        None
+    };
 
-    if ab_canonical.is_none() {
-        return None;
-    }
+    ab_canonical.as_ref()?;
     let ab_canonical = ab_canonical.unwrap();
 
     let mother_ga = index.area_to_grande.get(&ab_canonical);
@@ -197,7 +210,7 @@ pub fn validate_or_repair_pair(
 pub fn repair_taxonomy_levels(
     grande_area: &str,
     area_basica: &str,
-    mut subarea: &str,
+    subarea: &str,
     especialidade: &str,
 ) -> Option<(String, String, String, String)> {
     if let Some((ga, ab)) = validate_or_repair_pair(grande_area, area_basica) {
@@ -242,9 +255,7 @@ pub fn repair_taxonomy_levels(
                 "none",
                 "null",
                 "",
-            ]
-            .iter()
-            .any(|f| *f == esp_fold.as_str());
+            ].contains(&esp_fold.as_str());
         if esp_não_vazia {
             return Some((
                 mother_ga.clone(),

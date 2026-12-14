@@ -66,7 +66,7 @@ fn main() -> Result<()> {
     // 5. Verificar tamanho da libpdfium
     println!("\n--- Informações da libpdfium ---");
     let cache_dir = dirs::cache_dir()
-        .unwrap_or_else(|| std::env::temp_dir())
+        .unwrap_or_else(std::env::temp_dir)
         .join("pdfium-bundled")
         .join("pdfium-8066");
     let lib_path = cache_dir.join("libpdfium.dylib");

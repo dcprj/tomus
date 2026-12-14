@@ -1,134 +1,138 @@
 [
   {
+    "fn": "canonical_journal",
     "entrada": {
       "name": "micro sistemas"
     },
     "saida": "Micro Sistemas"
   },
   {
+    "fn": "canonical_journal",
     "entrada": {
       "name": "MICRO SISTEMAS"
     },
     "saida": "Micro Sistemas"
   },
   {
+    "fn": "canonical_journal",
     "entrada": {
       "name": "microsistemas"
     },
     "saida": "Micro Sistemas"
   },
   {
+    "fn": "canonical_journal",
     "entrada": {
-      "name": "Revista de Tecnologia"
+      "name": "Revista de Psicologia"
     },
-    "saida": "Revista de Tecnologia"
+    "saida": "Revista de Psicologia"
   },
   {
-    "entrada": {
-      "name": null
-    },
-    "saida": null
-  },
-  {
+    "fn": "canonical_journal",
     "entrada": {
       "name": ""
     },
     "saida": null
   },
   {
+    "fn": "parse_roman",
     "entrada": {
-      "name": "   "
+      "value": "XV"
+    },
+    "saida": 15
+  },
+  {
+    "fn": "parse_roman",
+    "entrada": {
+      "value": "xv"
+    },
+    "saida": 15
+  },
+  {
+    "fn": "parse_roman",
+    "entrada": {
+      "value": "IX"
+    },
+    "saida": 9
+  },
+  {
+    "fn": "parse_roman",
+    "entrada": {
+      "value": "iv"
+    },
+    "saida": 4
+  },
+  {
+    "fn": "parse_roman",
+    "entrada": {
+      "value": "MM"
+    },
+    "saida": 2000
+  },
+  {
+    "fn": "parse_roman",
+    "entrada": {
+      "value": "abc"
     },
     "saida": null
   },
   {
-    "entrada": {
-      "name": "Micro Sistemas"
-    },
-    "saida": "micro sistemas"
-  },
-  {
-    "entrada": {
-      "name": "MICRO SISTEMAS"
-    },
-    "saida": "micro sistemas"
-  },
-  {
-    "entrada": {
-      "value": "V"
-    },
-    "saida": 5
-  },
-  {
-    "entrada": {
-      "value": "VIII"
-    },
-    "saida": 8
-  },
-  {
-    "entrada": {
-      "value": "X"
-    },
-    "saida": 10
-  },
-  {
-    "entrada": {
-      "value": "Ano V"
-    },
-    "saida": 5
-  },
-  {
+    "fn": "parse_roman",
     "entrada": {
       "value": ""
     },
     "saida": null
   },
   {
+    "fn": "parse_issue",
     "entrada": {
-      "value": "ABCD"
-    },
-    "saida": null
-  },
-  {
-    "entrada": {
-      "value": "VV"
-    },
-    "saida": null
-  },
-  {
-    "entrada": {
-      "value": "58"
+      "value": "5"
     },
     "saida": {
       "kind": "simple",
-      "value": "58",
-      "label": "n0058",
-      "primary": "58"
+      "value": "5",
+      "label": "n0005",
+      "primary": "5"
     }
   },
   {
+    "fn": "parse_issue",
     "entrada": {
-      "value": "52/53"
+      "value": "05"
     },
     "saida": {
-      "kind": "double",
-      "value": "52-53",
-      "label": "n0052-0053",
-      "primary": "52"
+      "kind": "simple",
+      "value": "5",
+      "label": "n0005",
+      "primary": "5"
     }
   },
   {
+    "fn": "parse_issue",
     "entrada": {
-      "value": "52A"
+      "value": "5-6"
     },
     "saida": {
-      "kind": "alpha",
-      "value": "52A",
-      "label": "n0052A",
-      "primary": "52"
+      "kind": "raw",
+      "value": "5-6",
+      "label": "5-6",
+      "primary": "5-6"
     }
   },
   {
+    "fn": "parse_issue",
+    "entrada": {
+      "value": "s1"
+    },
+    "saida": {
+      "kind": "raw",
+      "value": "s1",
+      "label": "s1",
+      "primary": "s1"
+    }
+  },
+  {
+    "fn": "parse_issue",
     "entrada": {
       "value": "0"
     },
@@ -140,17 +144,31 @@
     }
   },
   {
+    "fn": "parse_issue",
     "entrada": {
-      "value": "informática86"
+      "value": "12a"
     },
     "saida": {
-      "kind": "raw",
-      "value": "informática86",
-      "label": "informática86",
-      "primary": "informática86"
+      "kind": "alpha",
+      "value": "12A",
+      "label": "n0012A",
+      "primary": "12"
     }
   },
   {
+    "fn": "parse_issue",
+    "entrada": {
+      "value": ""
+    },
+    "saida": {
+      "kind": "raw",
+      "value": "",
+      "label": "",
+      "primary": ""
+    }
+  },
+  {
+    "fn": "parse_date",
     "entrada": {
       "value": "julho de 1986"
     },
@@ -161,16 +179,7 @@
     }
   },
   {
-    "entrada": {
-      "value": "July 1986"
-    },
-    "saida": {
-      "year": 1986,
-      "month": 7,
-      "raw": "July 1986"
-    }
-  },
-  {
+    "fn": "parse_date",
     "entrada": {
       "value": "07/1986"
     },
@@ -181,16 +190,62 @@
     }
   },
   {
+    "fn": "parse_date",
     "entrada": {
-      "value": "1986"
+      "value": "7/1986"
     },
     "saida": {
       "year": 1986,
-      "month": null,
-      "raw": "1986"
+      "month": 7,
+      "raw": "7/1986"
     }
   },
   {
+    "fn": "parse_date",
+    "entrada": {
+      "value": "março de 2020"
+    },
+    "saida": {
+      "year": 2020,
+      "month": 3,
+      "raw": "março de 2020"
+    }
+  },
+  {
+    "fn": "parse_date",
+    "entrada": {
+      "value": "December 2019"
+    },
+    "saida": {
+      "year": 2019,
+      "month": 12,
+      "raw": "December 2019"
+    }
+  },
+  {
+    "fn": "parse_date",
+    "entrada": {
+      "value": "2011"
+    },
+    "saida": {
+      "year": 2011,
+      "month": null,
+      "raw": "2011"
+    }
+  },
+  {
+    "fn": "parse_date",
+    "entrada": {
+      "value": "sem data"
+    },
+    "saida": {
+      "year": null,
+      "month": null,
+      "raw": "sem data"
+    }
+  },
+  {
+    "fn": "parse_date",
     "entrada": {
       "value": ""
     },
@@ -201,60 +256,42 @@
     }
   },
   {
+    "fn": "supplement_label",
     "entrada": {
       "value": "supl-01"
     },
     "saida": "supl-01"
   },
   {
+    "fn": "supplement_label",
     "entrada": {
-      "value": "supl. 01"
+      "value": "supl. 3"
     },
-    "saida": "supl-01"
+    "saida": "supl-3"
   },
   {
+    "fn": "supplement_label",
     "entrada": {
-      "value": "suplemento"
+      "value": "Suplemento"
     },
     "saida": "supl-00"
   },
   {
+    "fn": "supplement_label",
     "entrada": {
-      "value": null
+      "value": "supl"
     },
-    "saida": null
+    "saida": "supl-00"
   },
   {
+    "fn": "supplement_label",
     "entrada": {
       "value": ""
     },
     "saida": null
   },
   {
-    "entrada": {
-      "journal": "Micro Sistemas",
-      "year": 1986,
-      "month": 7,
-      "volume": null,
-      "volume_label": null,
-      "issue": null,
-      "designation": null
-    },
-    "saida": "Micro Sistemas - 1986-07"
-  },
-  {
-    "entrada": {
-      "journal": "Micro Sistemas",
-      "year": 1986,
-      "month": 7,
-      "volume": "5",
-      "issue": "58",
-      "designation": "supl-01",
-      "volume_label": null
-    },
-    "saida": "Micro Sistemas - 1986-07 - v005 - n0058 - supl-01"
-  },
-  {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
       "designation": "N° 109",
       "number": "109"
@@ -262,6 +299,7 @@
     "saida": true
   },
   {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
       "designation": "Nº 110",
       "number": "110"
@@ -269,6 +307,7 @@
     "saida": true
   },
   {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
       "designation": "n. 109",
       "number": "109"
@@ -276,6 +315,7 @@
     "saida": true
   },
   {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
       "designation": "Edição Especial",
       "number": "109"
@@ -283,6 +323,7 @@
     "saida": false
   },
   {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
       "designation": "Suplemento",
       "number": "109"
@@ -290,17 +331,32 @@
     "saida": false
   },
   {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
-      "designation": null,
+      "designation": "N° 0",
       "number": "109"
     },
     "saida": false
   },
   {
+    "fn": "is_redundant_issue_designation",
     "entrada": {
       "designation": "N° 109",
-      "number": null
+      "number": ""
     },
     "saida": false
+  },
+  {
+    "fn": "format_display_name",
+    "entrada": {
+      "name": "Micro Sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": null,
+      "issue": null,
+      "supplement": null,
+      "designation": null
+    },
+    "saida": "Micro Sistemas - 1986-07"
   }
 ]

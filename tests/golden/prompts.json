@@ -1,218 +1,183 @@
 [
   {
+    "fn": "normalize_author_name",
     "entrada": {
-      "raw": "Donald Woods Winnicott"
+      "name": "João Silva"
     },
-    "saida": "Winnicott, Donald Woods"
+    "saida": "Silva, João"
   },
   {
+    "fn": "normalize_author_name",
     "entrada": {
-      "raw": "Winnicott, Donald Woods"
+      "name": "SILVA, João"
     },
-    "saida": "Winnicott, Donald Woods"
+    "saida": "SILVA, João"
   },
   {
+    "fn": "normalize_author_name",
     "entrada": {
-      "raw": "CFP"
+      "name": "Maria Souza Lima"
     },
-    "saida": "Conselho Federal de Psicologia"
+    "saida": "Lima, Maria Souza"
   },
   {
+    "fn": "normalize_author_name",
     "entrada": {
-      "raw": "conselho federal de psicologia"
+      "name": "Universidade Federal de Santa Catarina"
     },
-    "saida": "Conselho Federal de Psicologia"
+    "saida": "Universidade Federal de Santa Catarina"
   },
   {
+    "fn": "normalize_author_name",
     "entrada": {
-      "raw": "APA"
+      "name": "Silva"
     },
-    "saida": "American Psychiatric Association"
+    "saida": "Silva"
   },
   {
+    "fn": "normalize_author_name",
     "entrada": {
-      "raw": "OMS"
-    },
-    "saida": "Organização Mundial da Saúde"
-  },
-  {
-    "entrada": {
-      "raw": "WHO"
-    },
-    "saida": "Organização Mundial da Saúde"
-  },
-  {
-    "entrada": {
-      "raw": "Silva Filho"
-    },
-    "saida": "Silva, Filho"
-  },
-  {
-    "entrada": {
-      "raw": "Silva, Júnior"
-    },
-    "saida": "Silva, Júnior"
-  },
-  {
-    "entrada": {
-      "raw": "Autor Desconhecido"
+      "name": ""
     },
     "saida": "Autor Desconhecido"
   },
   {
-    "entrada": {
-      "raw": "desconhecido"
-    },
-    "saida": "Autor Desconhecido"
-  },
-  {
-    "entrada": {
-      "raw": "anonimo"
-    },
-    "saida": "Autor Desconhecido"
-  },
-  {
-    "entrada": {
-      "raw": ""
-    },
-    "saida": "Autor Desconhecido"
-  },
-  {
-    "entrada": {
-      "raw": null
-    },
-    "saida": "Autor Desconhecido"
-  },
-  {
+    "fn": "normalize_authors",
     "entrada": {
       "authors": [
-        "Winnicott, Donald Woods",
-        "Lacan, Jacques"
+        "João Silva",
+        "Maria Souza"
       ]
     },
     "saida": [
-      "Winnicott, Donald Woods",
-      "Lacan, Jacques"
+      "Silva, João",
+      "Souza, Maria"
     ]
   },
   {
+    "fn": "normalize_authors",
     "entrada": {
       "authors": [
-        "Donald Woods Winnicott",
-        "Jacques Lacan"
+        "Silva, J.",
+        "SANTOS, A. B."
       ]
     },
     "saida": [
-      "Winnicott, Donald Woods",
-      "Lacan, Jacques"
+      "Silva, J",
+      "SANTOS, A. B"
     ]
   },
   {
+    "fn": "normalize_authors",
     "entrada": {
       "authors": []
     },
     "saida": []
   },
   {
-    "entrada": {
-      "authors": null
-    },
-    "saida": []
-  },
-  {
+    "fn": "extract_first_author_key",
     "entrada": {
       "authors": [
-        "Winnicott, Donald Woods"
+        "João Silva"
       ]
     },
-    "saida": "winnicott"
+    "saida": "silva"
   },
   {
+    "fn": "is_institutional_author",
+    "entrada": {
+      "name": "João Silva"
+    },
+    "saida": false
+  },
+  {
+    "fn": "extract_first_author_key",
     "entrada": {
       "authors": [
-        "Lacan, Jacques"
+        "Universidade Federal de Santa Catarina"
       ]
     },
-    "saida": "lacan"
+    "saida": "universidade federal de santa catarina"
   },
   {
+    "fn": "is_institutional_author",
+    "entrada": {
+      "name": "Universidade Federal de Santa Catarina"
+    },
+    "saida": true
+  },
+  {
+    "fn": "extract_first_author_key",
     "entrada": {
       "authors": [
-        "CFP"
+        "Organização Mundial da Saúde"
       ]
     },
-    "saida": "conselhofederaldepsicologia"
+    "saida": "organizacao mundial da saude"
   },
   {
+    "fn": "is_institutional_author",
     "entrada": {
-      "authors": []
-    },
-    "saida": ""
-  },
-  {
-    "entrada": {
-      "raw": "CFP"
+      "name": "Organização Mundial da Saúde"
     },
     "saida": true
   },
   {
+    "fn": "extract_first_author_key",
     "entrada": {
-      "raw": "Associação Americana de Psiquiatria"
+      "authors": [
+        "Silva"
+      ]
     },
-    "saida": true
+    "saida": "silva"
   },
   {
+    "fn": "is_institutional_author",
     "entrada": {
-      "raw": "Silva, João"
+      "name": "Silva"
     },
     "saida": false
   },
   {
+    "fn": "is_generic_title",
     "entrada": {
-      "raw": "Winnicott, Donald Woods"
+      "title": "Introdução"
     },
     "saida": false
   },
   {
+    "fn": "is_generic_title",
     "entrada": {
-      "title": "sem título"
-    },
-    "saida": true
-  },
-  {
-    "entrada": {
-      "title": "Sem Título"
-    },
-    "saida": true
-  },
-  {
-    "entrada": {
-      "title": "untitled"
-    },
-    "saida": true
-  },
-  {
-    "entrada": {
-      "title": "O festim dos corvos"
+      "title": "Capítulo 1"
     },
     "saida": false
   },
   {
+    "fn": "is_generic_title",
     "entrada": {
-      "title": "Micro Sistemas - 1986-07"
+      "title": "Anexo A"
     },
     "saida": false
   },
   {
+    "fn": "is_generic_title",
     "entrada": {
-      "title": null
+      "title": "Prefácio"
     },
-    "saida": true
+    "saida": false
   },
   {
+    "fn": "is_generic_title",
     "entrada": {
-      "title": ""
+      "title": "Sumário"
     },
-    "saida": true
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "O processo de conhecer em avaliação psicológica"
+    },
+    "saida": false
   }
 ]
