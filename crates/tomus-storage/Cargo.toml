@@ -1,0 +1,27 @@
+[package]
+name = "tomus-storage"
+version = "2.0.0"
+edition = "2021"
+description = "Tomus v2.0 - Storage layer: namer, companion, index, organizer, audit"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dcprj/tomus"
+authors = ["Dario Pinheiro <dario@dcprj.com>"]
+
+[dependencies]
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+once_cell = { workspace = true }
+regex = { workspace = true }
+tracing = { workspace = true }
+sha2 = { workspace = true }
+unicode-segmentation = { workspace = true }
+chrono = { workspace = true }
+
+# Dependência do core para modelos compartilhados (ProcessStatus, etc.)
+tomus-core = { path = "../tomus-core" }
+
+[dev-dependencies]
+tempfile = "3"
