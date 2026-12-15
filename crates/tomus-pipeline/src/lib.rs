@@ -24,6 +24,7 @@ use tomus_storage::namer::{format_academic_filename, format_periodical_filename}
 
 /// DOI blacklist (paridade com tomus.extractors.identifiers.DOI_BLACKLIST).
 const DOI_BLACKLIST: &[&str] = &["10.1590/1980-53148425", "10.56083/rcv5n6-015"];
+const ISBN_BLACKLIST: &[&str] = &[];
 
 /// Normalizar DOI para forma canônica (minúsculo, sem prefixo http).
 ///
@@ -50,14 +51,120 @@ fn normalize_doi_str(doi: &str) -> Option<String> {
     Some(s)
 }
 
-/// Normalizar ISBN para forma canônica (remove traços/espaços).
-fn normalize_isbn_str(isbn: &str) -> String {
-    let s = isbn.replace(['-', ' '], "");
-    if s.is_empty() {
-        String::new()
-    } else {
-        s
+/// Normalizar ISBN para ISBN-13 canônico.
+///
+/// Espelhado de tomus.extractors.identifiers.normalize_isbn do Python:
+/// remove caracteres fora de [0-9Xx], valida com stdnum.isbn.is_valid,
+/// converte ISBN-10 para ISBN-13 via to_isbn13, filtra ISBN_BLACKLIST.
+/// Retorna None quando inválido ou listrado.
+fn normalize_isbn_str(isbn: &str) -> Option<String> {
+    if isbn.is_empty() {
+        return None;
     }
+    let s: String = isbn.chars().filter(|c| c.is_ascii_digit() || *c == 'X' || *c == 'x').collect();
+    if s.is_empty() {
+        return None;
+    }
+    // Validar ISBN-10 ou ISBN-13
+    if s.len() == 10 {
+        if !validate_isbn10(&s) {
+            return None;
+        }
+        // Converter ISBN-10 para ISBN-13
+        let s13 = to_isbn13(&s);
+        if ISBN_BLACKLIST.contains(&s13.as_str()) {
+            return None;
+        }
+        if is_trivial_isbn_body(&s13) {
+            return None;
+        }
+        Some(s13)
+    } else if s.len() == 13 {
+        if !validate_isbn13(&s) {
+            return None;
+        }
+        if ISBN_BLACKLIST.contains(&s.as_str()) {
+            return None;
+        }
+        if is_trivial_isbn_body(&s) {
+            return None;
+        }
+        Some(s)
+    } else {
+        None
+    }
+}
+
+/// Validar ISBN-10.
+fn validate_isbn10(s: &str) -> bool {
+    if s.len() != 10 {
+        return false;
+    }
+    let mut sum = 0u32;
+    for (i, c) in s.chars().enumerate() {
+        let digit = if c == 'X' || c == 'x' {
+            10
+        } else {
+            c.to_digit(10).unwrap_or(0)
+        };
+        sum += digit * (10 - i as u32);
+    }
+    sum.is_multiple_of(11)
+}
+
+/// Validar ISBN-13.
+fn validate_isbn13(s: &str) -> bool {
+    if s.len() != 13 {
+        return false;
+    }
+    let mut sum = 0u32;
+    for (i, c) in s.chars().enumerate() {
+        let digit = c.to_digit(10).unwrap_or(0);
+        if i % 2 == 0 {
+            sum += digit;
+        } else {
+            sum += digit * 3;
+        }
+    }
+    sum.is_multiple_of(10)
+}
+
+/// Converter ISBN-10 para ISBN-13.
+fn to_isbn13(s10: &str) -> String {
+    if s10.len() != 10 {
+        return s10.to_string();
+    }
+    let mut s13 = String::with_capacity(13);
+    s13.push_str("978");
+    s13.push_str(&s10[..9]);
+    // Calcular dígito verificador ISBN-13
+    let mut sum = 0u32;
+    for (i, c) in s13.chars().enumerate() {
+        let digit = c.to_digit(10).unwrap_or(0);
+        if i % 2 == 0 {
+            sum += digit;
+        } else {
+            sum += digit * 3;
+        }
+    }
+    let check_digit = (10 - sum % 10) % 10;
+    s13.push_str(&check_digit.to_string());
+    s13
+}
+
+/// Verificar se o corpo do ISBN-13 é trivial (dígito repetido).
+fn is_trivial_isbn_body(s13: &str) -> bool {
+    let digits: Vec<char> = s13.chars().collect();
+    if digits.len() != 13 {
+        return false;
+    }
+    // Verificar se todos os dígitos são iguais (exceto possivelmente o primeiro 978)
+    let first = digits[0];
+    if digits.iter().all(|&c| c == first) {
+        return true;
+    }
+    // Verificar sequências conhecidas de ISBN trivial
+    matches!(s13, "9780000000000" | "9781111111111" | "9782222222222" | "9783333333333" | "9784444444444" | "9785555555555" | "9786666666666" | "9787777777777" | "9788888888888" | "9789999999999")
 }
 
 // ---------------------------------------------------------------------------
@@ -130,7 +237,7 @@ pub fn classification_to_dict(result: &LlmClassificationOutput) -> Value {
     );
     d.insert(
         "isbn".to_string(),
-        result.isbn.as_deref().map(|i| Value::String(normalize_isbn_str(i))).unwrap_or(Value::Null),
+        result.isbn.as_deref().and_then(|i| normalize_isbn_str(i).map(Value::String)).unwrap_or(Value::Null),
     );
     d.insert(
         "confidence_score".to_string(),
@@ -296,7 +403,9 @@ pub fn apply_canonical_normalization(classification: &mut Value) {
     }
     if let Some(i) = obj.get("isbn").and_then(|v| v.as_str()) {
         if !i.is_empty() {
-            obj.insert("isbn".to_string(), Value::String(normalize_isbn_str(i)));
+            if let Some(n) = normalize_isbn_str(i) {
+                obj.insert("isbn".to_string(), Value::String(n));
+            }
         }
     }
 }
@@ -469,10 +578,9 @@ pub fn apply_enrichment_rules(
         }
         if !block_isbn && obj.get("isbn").is_none() {
             if let Some(i) = ext.isbn.as_deref() {
-                obj.insert(
-                    "isbn".to_string(),
-                    Value::String(normalize_isbn_str(i)),
-                );
+                if let Some(n) = normalize_isbn_str(i) {
+                    obj.insert("isbn".to_string(), Value::String(n));
+                }
             }
         }
     }

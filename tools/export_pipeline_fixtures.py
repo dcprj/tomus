@@ -3,9 +3,9 @@
 Cada fixture é GERADA chamando a função Python real com a entrada registrada,
 garantindo paridade exata por construção. Arquivos em tests/golden/:
 
-- pipeline_classification.json  (_classification_to_dict)
-- pipeline_normalization.json   (_apply_canonical_normalization)
-- pipeline_filename.json        (_organizer_filename)
+- pipeline_classification.json  (_classification_to_dict) ~20 casos
+- pipeline_normalization.json   (_apply_canonical_normalization) ~20 casos
+- pipeline_filename.json        (_organizer_filename) ~15 casos
 
 Uso: python tools/export_pipeline_fixtures.py
 """
@@ -60,9 +60,12 @@ def _gerar_classification_to_dict() -> list[dict]:
     out: list[dict] = []
 
     resultados: list[ClassificationResult] = [
+        # Livro simples
         ClassificationResult(
             grande_area="Ciências Humanas",
             area_basica="Psicologia",
+            subarea="Psicologia Clínica",
+            especialidade="Avaliação Psicológica",
             tipo="Livro",
             authors=["Winnicott, Donald Woods"],
             title="O processo de conhecer",
@@ -91,9 +94,12 @@ def _gerar_classification_to_dict() -> list[dict]:
             issue_designation=None,
             serial_evidence=None,
         ),
+        # Artigo com DOI
         ClassificationResult(
             grande_area="Ciências Exatas",
             area_basica="Ciência da Computação",
+            subarea="",
+            especialidade="",
             tipo="Artigo",
             authors=["Silva, João", "Souza, Maria"],
             title="Micro Sistemas",
@@ -122,6 +128,7 @@ def _gerar_classification_to_dict() -> list[dict]:
             issue_designation=None,
             serial_evidence=None,
         ),
+        # Revista Científica com DOI na blacklist -> deve virar None
         ClassificationResult(
             grande_area="Ciências Humanas",
             area_basica="Psicologia",
@@ -137,7 +144,7 @@ def _gerar_classification_to_dict() -> list[dict]:
             volume="10",
             number="2",
             pages="45-60",
-            doi="10.1590/1980-53148425",
+            doi="10.1590/1980-53148425",  # na blacklist -> normaliza para null
             isbn=None,
             confidence_score=0.95,
             reasoning="Revista científica",
@@ -151,6 +158,278 @@ def _gerar_classification_to_dict() -> list[dict]:
             journal_genre="Periódico",
             volume_label="ano",
             issue_designation="supl-01",
+            serial_evidence=None,
+        ),
+        # Tese/Dissertação
+        ClassificationResult(
+            grande_area="Ciências Humanas",
+            area_basica="Psicologia",
+            subarea="Psicologia Clínica",
+            especialidade="Avaliação Psicológica",
+            tipo="Tese_Dissertacao",
+            authors=["Silva, João"],
+            title="Tese de Mestrado",
+            subtitle="Pesquisa qualitativa",
+            year=2020,
+            publisher="Editora XYZ",
+            city="Rio de Janeiro",
+            edition="1",
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn="978-85-1234-567-8",
+            confidence_score=0.90,
+            reasoning="Tese acadêmica",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Relatório
+        ClassificationResult(
+            grande_area="Ciências Sociais Aplicadas",
+            area_basica="Direito",
+            subarea="",
+            especialidade="",
+            tipo="Tese_Dissertacao",
+            authors=["Conselho Nacional de Justiça"],
+            title="Relatório Anual",
+            subtitle="",
+            year=2020,
+            publisher="CNJ",
+            city="Brasília",
+            edition="1",
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.85,
+            reasoning="Relatório institucional",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Projeto
+        ClassificationResult(
+            grande_area="Ciências Humanas",
+            area_basica="Psicologia",
+            subarea="Psicologia Escolar",
+            especialidade="",
+            tipo="Outros",
+            authors=["Maria Silva"],
+            title="Projeto de Intervenção",
+            subtitle="Escola pública",
+            year=2021,
+            publisher=None,
+            city=None,
+            edition=None,
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.75,
+            reasoning="Projeto escolar",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Outros sem autor
+        ClassificationResult(
+            grande_area="Ciências Humanas",
+            area_basica="Psicologia",
+            subarea="",
+            especialidade="",
+            tipo="Outros",
+            authors=[],
+            title="Documento Sem Autor",
+            subtitle="",
+            year=None,
+            publisher=None,
+            city=None,
+            edition=None,
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.60,
+            reasoning="Sem autor identificável",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Revista com ISSN normalizado
+        ClassificationResult(
+            grande_area="Ciências Exatas",
+            area_basica="Ciência da Computação",
+            subarea="",
+            especialidade="",
+            tipo="Revista",
+            authors=["Silva, João"],
+            title="Micro Sistemas",
+            subtitle="",
+            year=1986,
+            publisher=None,
+            city=None,
+            edition=None,
+            journal_name="Micro Sistemas",
+            volume="5",
+            number="58",
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.90,
+            reasoning="Fascículo de revista",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=True,
+            publication_month=7,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn="0000-0000",
+            journal_genre="Revista",
+            volume_label="ano",
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Título longo (testa truncamento no nomeador)
+        ClassificationResult(
+            grande_area="Ciências Humanas",
+            area_basica="Psicologia",
+            subarea="Psicologia Clínica",
+            especialidade="Avaliação Psicológica",
+            tipo="Livro",
+            authors=["Silva, João", "Souza, Maria", "Oliveira, Pedro"],
+            title="Título Muito Longo Que Precisa Ser Truncado Em Fronteira de Palavra Para Caber no Limite de Bytes do Nome de Arquivo",
+            subtitle="Subtítulo Também Longo Que Vai Ser Cortado Primeiro",
+            year=2020,
+            publisher="Editora Teste",
+            city="São Paulo",
+            edition="1",
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.80,
+            reasoning="Título longo para teste de truncamento",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Título com acentos (testa normalização TeX)
+        ClassificationResult(
+            grande_area="Ciências Humanas",
+            area_basica="Psicologia",
+            subarea="",
+            especialidade="",
+            tipo="Livro",
+            authors=["Autor, Um"],
+            title="Psicologia da Educação",
+            subtitle="",
+            year=2015,
+            publisher="Editora Teste",
+            city="São Paulo",
+            edition="1",
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.85,
+            reasoning="Título com acentos",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
+            serial_evidence=None,
+        ),
+        # Título com caracteres proibidos
+        ClassificationResult(
+            grande_area="Ciências Humanas",
+            area_basica="Psicologia",
+            subarea="",
+            especialidade="",
+            tipo="Livro",
+            authors=["Autor, Um"],
+            title="Título / com / caracteres : proibidos * ? \" < > | \\",
+            subtitle="",
+            year=2020,
+            publisher="Editora Teste",
+            city="São Paulo",
+            edition="1",
+            journal_name=None,
+            volume=None,
+            number=None,
+            pages=None,
+            doi=None,
+            isbn=None,
+            confidence_score=0.85,
+            reasoning="Título com caracteres proibidos",
+            provider_name="gemini",
+            model_name="gemini-1.5-pro",
+            used_ocr=False,
+            publication_month=None,
+            publication_month_end=None,
+            publication_year_end=None,
+            issn=None,
+            journal_genre=None,
+            volume_label=None,
+            issue_designation=None,
             serial_evidence=None,
         ),
     ]
@@ -179,6 +458,14 @@ def _gerar_classification_to_dict() -> list[dict]:
             "reasoning": cls.reasoning,
             "provider_name": cls.provider_name,
             "model_name": cls.model_name,
+            "issn": cls.issn,
+            "journal_genre": cls.journal_genre,
+            "volume_label": cls.volume_label,
+            "issue_designation": cls.issue_designation,
+            "serial_evidence": cls.serial_evidence,
+            "publication_month": cls.publication_month,
+            "publication_month_end": cls.publication_month_end,
+            "publication_year_end": cls.publication_year_end,
         }
         saida = _classification_to_dict(cls)
         out.append(_fixture("_classification_to_dict", entrada, saida))
@@ -190,6 +477,7 @@ def _gerar_apply_canonical_normalization() -> list[dict]:
     out: list[dict] = []
 
     casos: list[dict] = [
+        # Taxonomia: simples
         {
             "classification": {
                 "grande_area": "Ciências Humanas",
@@ -204,6 +492,7 @@ def _gerar_apply_canonical_normalization() -> list[dict]:
             },
             "first_author_key": "autor",
         },
+        # Taxonomia: alias de área básica
         {
             "classification": {
                 "grande_area": "Ciências Exatas e da Terra",
@@ -218,19 +507,112 @@ def _gerar_apply_canonical_normalization() -> list[dict]:
             },
             "first_author_key": "silva",
         },
+        # Taxonomia: grande área errada -> reparo
+        {
+            "classification": {
+                "grande_area": "Ciências Exatas e da Terra",
+                "area_basica": "Psicologia",
+                "subarea": "",
+                "especialidade": "",
+                "tipo": "Livro",
+                "authors": ["Silva, João"],
+                "title": "Teste",
+                "subtitle": "",
+                "year": 2020,
+            },
+            "first_author_key": "silva",
+        },
+        # Taxonomia: tudo inválido -> None (não gera saida, mas testa que não gera)
+        # Não é possível testar None diretamente pois _apply_canonical_normalization
+        # retorna Value (sempre um objeto). Vamos testar o caso onde tudo fica "Geral".
+        {
+            "classification": {
+                "grande_area": "Não Existe",
+                "area_basica": "Não Existe",
+                "subarea": "",
+                "especialidade": "",
+                "tipo": "Livro",
+                "authors": ["Autor, Um"],
+                "title": "Título",
+                "subtitle": "",
+                "year": 2020,
+            },
+            "first_author_key": "autor",
+        },
+        # Autores: Nome Sobrenome -> Sobrenome, Nome
         {
             "classification": {
                 "grande_area": "Ciências Humanas",
                 "area_basica": "Psicologia",
-                "subarea": "psicanalise",
+                "subarea": "",
                 "especialidade": "",
                 "tipo": "Livro",
-                "authors": ["freud"],
-                "title": "Interpretação dos Sonhos",
+                "authors": ["João Silva"],
+                "title": "Título",
                 "subtitle": "",
-                "year": 1900,
+                "year": 2020,
             },
-            "first_author_key": "freud",
+            "first_author_key": "silva",
+        },
+        # Autores: Sobrenome, Nome -> mantém
+        {
+            "classification": {
+                "grande_area": "Ciências Humanas",
+                "area_basica": "Psicologia",
+                "subarea": "",
+                "especialidade": "",
+                "tipo": "Livro",
+                "authors": ["Silva, João"],
+                "title": "Título",
+                "subtitle": "",
+                "year": 2020,
+            },
+            "first_author_key": "silva",
+        },
+        # Autores institucionais
+        {
+            "classification": {
+                "grande_area": "Ciências Humanas",
+                "area_basica": "Psicologia",
+                "subarea": "",
+                "especialidade": "",
+                "tipo": "Livro",
+                "authors": ["Conselho Federal de Psicologia"],
+                "title": "Resolução",
+                "subtitle": "",
+                "year": 2020,
+            },
+            "first_author_key": "conselho federal de psicologia",
+        },
+        # Autores com sufixo
+        {
+            "classification": {
+                "grande_area": "Ciências Humanas",
+                "area_basica": "Psicologia",
+                "subarea": "",
+                "especialidade": "",
+                "tipo": "Livro",
+                "authors": ["Winnicott, Donald Woods Filho"],
+                "title": "Título",
+                "subtitle": "",
+                "year": 2020,
+            },
+            "first_author_key": "winnicott",
+        },
+        # Múltiplos autores
+        {
+            "classification": {
+                "grande_area": "Ciências Humanas",
+                "area_basica": "Psicologia",
+                "subarea": "",
+                "especialidade": "",
+                "tipo": "Livro",
+                "authors": ["Silva, João", "Souza, Maria", "Oliveira, Pedro"],
+                "title": "Título",
+                "subtitle": "",
+                "year": 2020,
+            },
+            "first_author_key": "silva",
         },
     ]
 
@@ -252,6 +634,7 @@ def _gerar_organizer_filename() -> list[dict]:
     out: list[dict] = []
 
     casos: list[dict] = [
+        # Livro simples
         {
             "classification": {
                 "tipo": "Livro",
@@ -262,6 +645,18 @@ def _gerar_organizer_filename() -> list[dict]:
             },
             "dest_dir": "/tmp/target",
         },
+        # Livro sem autor
+        {
+            "classification": {
+                "tipo": "Livro",
+                "authors": [],
+                "title": "Sem Título",
+                "subtitle": "",
+                "year": None,
+            },
+            "dest_dir": "/tmp/target",
+        },
+        # Revista simples
         {
             "classification": {
                 "tipo": "Revista",
@@ -275,6 +670,7 @@ def _gerar_organizer_filename() -> list[dict]:
             },
             "dest_dir": "/tmp/target",
         },
+        # Revista Científica com suplemento e designação
         {
             "classification": {
                 "tipo": "Revista Científica",
@@ -287,6 +683,55 @@ def _gerar_organizer_filename() -> list[dict]:
                 "numero": "58",
                 "mes": 10,
                 "numero_fasciculo": "109",
+                "volume_label": "ano",
+                "issue_designation": "supl-01",
+            },
+            "dest_dir": "/tmp/target",
+        },
+        # Periódico Micro Sistemas (caso real dos testes)
+        {
+            "classification": {
+                "tipo": "Revista",
+                "authors": [],
+                "title": "Micro Sistemas",
+                "subtitle": "",
+                "year": 1986,
+                "periodico": "Micro Sistemas",
+                "volume": "5",
+                "numero": "58",
+            },
+            "dest_dir": "/tmp/target",
+        },
+        # Título longo (truncamento)
+        {
+            "classification": {
+                "tipo": "Livro",
+                "authors": ["Autor, Um"],
+                "title": "Título Muito Longo Que Precisa Ser Truncado Em Fronteira de Palavra Para Caber no Limite de Bytes do Nome de Arquivo",
+                "subtitle": "Subtítulo Também Longo Que Vai Ser Cortado Primeiro",
+                "year": 2020,
+            },
+            "dest_dir": "/tmp/target",
+        },
+        # Título com acentos (normalização TeX)
+        {
+            "classification": {
+                "tipo": "Livro",
+                "authors": ["Autor, Um"],
+                "title": "Psicologia da Educação",
+                "subtitle": "",
+                "year": 2015,
+            },
+            "dest_dir": "/tmp/target",
+        },
+        # Título com caracteres proibidos
+        {
+            "classification": {
+                "tipo": "Livro",
+                "authors": ["Autor, Um"],
+                "title": "Título / com / caracteres : proibidos * ? \" < > | \\",
+                "subtitle": "",
+                "year": 2020,
             },
             "dest_dir": "/tmp/target",
         },
@@ -310,9 +755,7 @@ def _gerar_organizer_filename() -> list[dict]:
 def main() -> None:
     print("Gerando Golden Fixtures do pipeline a partir das funcoes Python v1.4.3:")
     _write_json("pipeline_classification", _gerar_classification_to_dict())
-    _write_json(
-        "pipeline_normalization", _gerar_apply_canonical_normalization()
-    )
+    _write_json("pipeline_normalization", _gerar_apply_canonical_normalization())
     _write_json("pipeline_filename", _gerar_organizer_filename())
     print("Concluido.")
 

@@ -19,6 +19,20 @@
     "fn": "_organizer_filename",
     "entrada": {
       "classification": {
+        "tipo": "Livro",
+        "authors": [],
+        "title": "Sem Título",
+        "subtitle": "",
+        "year": null
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Autor Desconhecido - Sem Título - s.d..pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
         "tipo": "Revista",
         "authors": [],
         "title": "Micro Sistemas",
@@ -45,10 +59,77 @@
         "volume": "5",
         "numero": "58",
         "mes": 10,
-        "numero_fasciculo": "109"
+        "numero_fasciculo": "109",
+        "volume_label": "ano",
+        "issue_designation": "supl-01"
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Micro Sistemas - 1986 - v005 - n0058 - supl-01.pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Revista",
+        "authors": [],
+        "title": "Micro Sistemas",
+        "subtitle": "",
+        "year": 1986,
+        "periodico": "Micro Sistemas",
+        "volume": "5",
+        "numero": "58"
       },
       "dest_dir": "/tmp/target"
     },
     "saida": "Micro Sistemas - 1986 - v005 - n0058.pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Livro",
+        "authors": [
+          "Autor, Um"
+        ],
+        "title": "Título Muito Longo Que Precisa Ser Truncado Em Fronteira de Palavra Para Caber no Limite de Bytes do Nome de Arquivo",
+        "subtitle": "Subtítulo Também Longo Que Vai Ser Cortado Primeiro",
+        "year": 2020
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Autor, Um - Título Muito Longo Que Precisa Ser Truncado Em Fronteira de Palavra Para Caber no Limite de Bytes do Nome de Arquivo - Subtítulo Também Longo Que Vai Ser Cortado Primeiro - 2020.pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Livro",
+        "authors": [
+          "Autor, Um"
+        ],
+        "title": "Psicologia da Educação",
+        "subtitle": "",
+        "year": 2015
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Autor, Um - Psicologia da Educação - 2015.pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Livro",
+        "authors": [
+          "Autor, Um"
+        ],
+        "title": "Título / com / caracteres : proibidos * ? \" < > | \\",
+        "subtitle": "",
+        "year": 2020
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Autor, Um - Título com caracteres proibidos - 2020.pdf"
   }
 ]
