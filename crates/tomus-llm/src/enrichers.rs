@@ -1,11 +1,69 @@
 //! Enriquecedores OpenAlex e Google Books (funções puras, sem rede).
 //! Porte de `src/tomus/core/enrichers.py` para Rust.
+//!
+//! ## Paridade do fuzzy matching
+//! O Python usa `rapidfuzz.fuzz.token_sort_ratio`. O crate Rust `rapidfuzz`
+//! (0.5) ainda não expõe essa função, então ela é implementada aqui com o
+//! algoritmo idêntico: dividir em tokens, ordenar, juntar e aplicar o
+//! **ratio Indel** (`(len_max - dist_indel) / len_max`), que é o ratio
+//! base do rapidfuzz (não é Levenshtein nem difflib).
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-/// Calcula o ratio do SequenceMatcher (difflib) entre duas strings.
-/// Usado para replicar o rapidfuzz token_sort_ratio do Python.
+/// Distância Indel (Levenshtein sem substituição) — base do ratio rapidfuzz.
+fn indel_distance(a: &[char], b: &[char]) -> usize {
+    let (len_a, len_b) = (a.len(), b.len());
+    if len_a == 0 {
+        return len_b;
+    }
+    if len_b == 0 {
+        return len_a;
+    }
+    let mut prev_row: Vec<usize> = (0..=len_b).collect();
+    let mut curr_row = vec![0usize; len_b + 1];
+    for i in 1..=len_a {
+        curr_row[0] = i;
+        for j in 1..=len_b {
+            let cost = if a[i - 1] == b[j - 1] { 0 } else { 2 };
+            curr_row[j] = (prev_row[j] + 1) // deleção
+                .min(curr_row[j - 1] + 1) // inserção
+                .min(prev_row[j - 1] + cost); // match/substituição-cara
+        }
+        std::mem::swap(&mut prev_row, &mut curr_row);
+    }
+    prev_row[len_b]
+}
+
+/// Ratio Indel em escala 0–100 (paridade `rapidfuzz.fuzz.ratio`).
+///
+/// Fórmula do rapidfuzz: `(len_a + len_b - dist_indel) / (len_a + len_b)`.
+/// (NÃO é `(max_len - dist)/max_len` — essa variante divergiria ~15 pontos
+/// em strings de tamanhos muito diferentes; flagrado por fixture real.)
+fn indel_ratio(a: &str, b: &str) -> f64 {
+    let a_chars: Vec<char> = a.chars().collect();
+    let b_chars: Vec<char> = b.chars().collect();
+    let total = a_chars.len() + b_chars.len();
+    if total == 0 {
+        return 100.0;
+    }
+    let dist = indel_distance(&a_chars, &b_chars);
+    (1.0 - dist as f64 / total as f64) * 100.0
+}
+
+/// `token_sort_ratio` fiel ao rapidfuzz: tokens ordenados + ratio Indel.
+pub fn token_sort_ratio(a: &str, b: &str) -> f64 {
+    let sort_tokens = |s: &str| -> String {
+        let mut t: Vec<&str> = s.split_whitespace().collect();
+        t.sort_unstable();
+        t.join(" ")
+    };
+    indel_ratio(&sort_tokens(a), &sort_tokens(b))
+}
+
+/// Réplica obsoleta (difflib) — mantida apenas para referência histórica.
+/// Divergia do rapidfuzz em até +9 pontos; NÃO usar em código de produção.
+#[allow(dead_code)]
 fn sequence_matcher_ratio(a: &str, b: &str) -> f64 {
     if a.is_empty() && b.is_empty() {
         return 1.0;
@@ -170,14 +228,9 @@ pub fn _compute_text_match_score(
         return (false, 0.0);
     }
 
-    // token_sort_ratio aproximado: ordenar tokens e comparar.
-    let mut q_tokens: Vec<&str> = q.split_whitespace().collect();
-    let mut a_tokens: Vec<&str> = a.split_whitespace().collect();
-    q_tokens.sort();
-    a_tokens.sort();
-    let q_sort = q_tokens.join(" ");
-    let a_sort = a_tokens.join(" ");
-    let sort_score = sequence_matcher_ratio(&q_sort, &a_sort) * 100.0;
+    // Paridade EXATA com rapidfuzz.fuzz.token_sort_ratio do Python:
+    // mesmo algoritmo Indel sobre tokens ordenados (ver docs do módulo).
+    let sort_score = token_sort_ratio(&q, &a);
 
     let q_set: HashSet<&str> = q.split_whitespace().collect();
     let a_set: HashSet<&str> = a.split_whitespace().collect();

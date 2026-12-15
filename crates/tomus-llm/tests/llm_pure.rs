@@ -291,3 +291,25 @@ fn golden_cooldown() {
     obtido.sort();
     assert_eq!(obtido, esperado);
 }
+
+#[test]
+fn golden_token_sort_ratio_fronteira() {
+    let fixtures = load_fixtures("token_sort_ratio");
+    let mut n = 0;
+    for fix in &fixtures {
+        let a = fix.entrada["a"].as_str().unwrap_or("");
+        let b = fix.entrada["b"].as_str().unwrap_or("");
+        let esperado = fix.saida.as_f64().expect("score numerico");
+        let obtido = tomus_llm::enrichers::token_sort_ratio(a, b);
+        assert!(
+            (obtido - esperado).abs() < 1e-9,
+            "token_sort_ratio({:?}, {:?}): esperado {:.6}, obtido {:.6}",
+            a,
+            b,
+            esperado,
+            obtido
+        );
+        n += 1;
+    }
+    assert!(n >= 40, "esperados >=40 fixtures de fronteira, obtidos {}", n);
+}
