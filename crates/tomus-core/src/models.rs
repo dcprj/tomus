@@ -257,6 +257,8 @@ pub struct LlmClassificationOutput {
     pub isbn: Option<String>,
     pub confidence_score: f64,
     pub reasoning: String,
+    pub provider_name: String,
+    pub model_name: String,
     // Campos opcionais para fascículos de revista (PR #14).
     pub publication_month: Option<i64>,
     pub publication_month_end: Option<i64>,

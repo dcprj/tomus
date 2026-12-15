@@ -1,0 +1,54 @@
+[
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Livro",
+        "authors": [
+          "Winnicott, Donald Woods"
+        ],
+        "title": "O processo de conhecer",
+        "subtitle": "em avaliação psicológica",
+        "year": 1971
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Winnicott, Donald Woods - O processo de conhecer - em avaliação psicológica - 1971.pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Revista",
+        "authors": [],
+        "title": "Micro Sistemas",
+        "subtitle": "",
+        "year": 1986,
+        "periodico": "Micro Sistemas",
+        "volume": "5",
+        "numero": "58"
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Micro Sistemas - 1986 - v005 - n0058.pdf"
+  },
+  {
+    "fn": "_organizer_filename",
+    "entrada": {
+      "classification": {
+        "tipo": "Revista Científica",
+        "authors": [],
+        "title": "Micro Sistemas",
+        "subtitle": "",
+        "year": 1986,
+        "periodico": "Micro Sistemas",
+        "volume": "5",
+        "numero": "58",
+        "mes": 10,
+        "numero_fasciculo": "109"
+      },
+      "dest_dir": "/tmp/target"
+    },
+    "saida": "Micro Sistemas - 1986 - v005 - n0058.pdf"
+  }
+]

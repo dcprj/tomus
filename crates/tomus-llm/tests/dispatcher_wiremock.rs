@@ -30,6 +30,8 @@ fn saida_ok() -> LlmClassificationOutput {
         isbn: None,
         confidence_score: 0.9,
         reasoning: "ok".to_string(),
+        provider_name: "test".to_string(),
+        model_name: "test".to_string(),
         publication_month: None,
         publication_month_end: None,
         publication_year_end: None,

@@ -1,0 +1,24 @@
+[package]
+name = "tomus-pipeline"
+version = "2.0.0"
+edition = "2021"
+description = "Tomus v2.0 - Pipeline de 5 estágios: scanner -> cache -> extrator -> enriquecedor -> LLM -> organizer"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dcprj/tomus"
+authors = ["Dario Pinheiro <dario@dcprj.com>"]
+
+[dependencies]
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+once_cell = { workspace = true }
+regex = { workspace = true }
+tracing = { workspace = true }
+
+# Dependências dos módulos irmãos do workspace
+tomus-core = { path = "../tomus-core" }
+tomus-storage = { path = "../tomus-storage" }
+
+[dev-dependencies]
+tempfile = "3"

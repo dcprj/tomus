@@ -6,6 +6,7 @@ members = [
     "crates/tomus-core",
     "crates/tomus-storage",
     "crates/tomus-llm",
+    "crates/tomus-pipeline",
 ]
 # Future crates (not created in Phase 0):
 # "crates/tomus-pipeline",
