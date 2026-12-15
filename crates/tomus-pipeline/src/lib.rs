@@ -17,6 +17,12 @@ use tomus_core::taxonomy::normalize_and_resolve_taxonomy;
 use tomus_core::text_utils::normalize_tex_accents;
 use tomus_storage::namer::{format_academic_filename, format_periodical_filename};
 
+// Pipeline assíncrono (run_pipeline + process_one + emit) — rede/IO via spawn_blocking.
+pub mod async_pipeline;
+pub use async_pipeline::{
+    run_pipeline, ClassifyFn, CancellationToken, EventCallback, ExtractFn,
+};
+
 // ---------------------------------------------------------------------------
 // Normalização de identificadores (equivalente a tomus.extractors.identifiers
 // normalize_doi / normalize_isbn do Python)
