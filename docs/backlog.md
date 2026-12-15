@@ -1,6 +1,6 @@
 # Backlog do Tomus
 
-> **Última atualização:** 14/12/2026
+> **Última atualização:** 15/12/2026
 > **Baseline vigente:** `v1.4.1` (ver `docs/governanca/baseline.md`)
 > **Histórico de itens concluídos (v1.0.0 a v1.4.1):** `docs/historico/backlog_v1_concluido.md` e `CHANGELOG.md`
 
@@ -111,6 +111,16 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ### [MIG-WIN-BLOCKER] Linker C/C++ na máquina Windows (Inspiron15)
 - **Status:** RESOLVIDO (14/12/2026) — VS Build Tools 2022 instalado por Dario; validação Windows verde (125/125)
+
+### [MIG-F3] Fase 3 — `tomus-llm`
+- **Status:** CONCLUÍDA — GATE APROVADO dual-OS em 15/12/2026 (commits `0284d32`, `9e368af`, `f9a25ef`)
+- **Concluído:** failure/cooldown/dispatcher (Clock/Sleeper injetados)/gemini/openai_compat/claude/key_validator/enrichers; suíte WireMock offline (401/403, 404 por par, 429 RPD/RPM, cooldown, sonda única, proteção de geração); macOS 165/165 e Windows 162/162; clippy/deny verdes
+- **Achado de paridade corrigido:** réplica do `rapidfuzz token_sort_ratio` era difflib (divergência +6..9 pts, inverteria o corte de 88) → algoritmo Indel fiel + 47 fixtures de fronteira com tolerância 1e-9
+
+### [MIG-F4] Fase 4 — `tomus-pipeline`
+- **Status:** Liberada (15/12/2026)
+- **Escopo:** `run_pipeline` (tokio + CancellationToken + PipelineEvent), bloqueio de merge (BUG-ENRICH-01), `ManualTriageService` (aprovação + undo), binário headless `--self-test-ocr`, comparativo no conjunto canônico de 10 PDFs (classificação, nomes, `.md`, `manifest.json`, `used_ocr`)
+- **Responsáveis:** Forja
 
 ### [MIG-F2] Fase 2 — `tomus-storage`
 - **Status:** CONCLUÍDA — GATE APROVADO dual-OS em 14/12/2026 (commits d0ee609, 74aa3e6, 3797aef, ba66f09)
