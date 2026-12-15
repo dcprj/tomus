@@ -1149,6 +1149,32 @@ async fn process_one(
     }
 }
 
+/// Aprovar um item de revisao_manual: move para o destino final na árvore.
+/// Espelha a lógica de aprovação de triagem manual do pipeline Python.
+pub fn approve_manual_review(
+    organizer: &mut tomus_storage::organizer::LibraryOrganizer,
+    source_path: &Path,
+    destino_arvore: Option<&Path>,
+    classificacao: Option<&serde_json::Value>,
+    motivo_promocao: Option<&str>,
+) -> Result<tomus_core::models::FileManifestEntry, String> {
+    organizer.promote_from_manual_review(
+        source_path,
+        destino_arvore,
+        classificacao,
+        motivo_promocao,
+    )
+}
+
+/// Desfazer uma promocao: mover um item organizado de volta para revisao_manual.
+pub fn undo_promotion(
+    organizer: &mut tomus_storage::organizer::LibraryOrganizer,
+    destination_path: &Path,
+    motivo: Option<&str>,
+) -> Result<tomus_core::models::FileManifestEntry, String> {
+    organizer.undo_promotion(destination_path, motivo)
+}
+
 /// Extração nativa síncrona (executada em spawn_blocking).
 fn extract_native(path: &Path, sha256: &str) -> anyhow::Result<ExtractedDocument> {
     let extractor = PdfExtractor::new()?;

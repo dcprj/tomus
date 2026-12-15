@@ -257,3 +257,148 @@ async fn test_e2e_dois_pdfs() {
     }
     assert_eq!(md_count, 2, "companion .md deve ser gerado para cada organizado");
 }
+
+#[tokio::test]
+async fn test_manual_triage_aprove_e_undo() {
+    use tomus_storage::organizer::{FileOperation, LibraryOrganizer};
+
+    let tmp = TempDir::new().expect("tmp");
+    let target = tmp.path().join("target");
+    std::fs::create_dir_all(&target).expect("target dir");
+
+    // Criar um PDF valido (assinatura %PDF-) para colocar em revisao_manual.
+    let source_pdf = tmp.path().join("documento.pdf");
+    std::fs::write(&source_pdf, b"%PDF-1.4\ndocumento de teste\n").expect("escrever pdf");
+
+    let mut organizer = LibraryOrganizer {
+        target_dir: target.clone(),
+        file_operation: FileOperation::Copy,
+        dry_run: false,
+        ..LibraryOrganizer::new(target.clone())
+    };
+
+    // 1. Adicionar item a revisao_manual.
+    let entry_revisao = organizer.add_manual_review(
+        source_pdf.as_path(),
+        "sha256-doc",
+        "motivo de teste",
+        false,
+        None,
+    );
+    // Criar o arquivo fisicamente em revisao_manual (add_manual_review so registra o entry).
+    let revisao_path = Path::new(entry_revisao.destination_path.as_deref().unwrap());
+    std::fs::create_dir_all(revisao_path.parent().unwrap()).expect("criar revisao_manual");
+    std::fs::copy(source_pdf.as_path(), revisao_path).expect("copiar pdf para revisao_manual");
+    assert!(
+        matches!(
+            entry_revisao.status,
+            tomus_core::models::ProcessStatus::ManualReview
+        ),
+        "deve estar em revisao_manual"
+    );
+    assert!(
+        entry_revisao
+            .destination_path
+            .as_deref()
+            .map(|p| p.contains("revisao_manual"))
+            .unwrap_or(false),
+        "destino deve ser revisao_manual"
+    );
+    assert!(
+        Path::new(
+            entry_revisao
+                .destination_path
+                .as_deref()
+                .unwrap()
+        )
+        .exists(),
+        "arquivo deve existir em revisao_manual"
+    );
+
+    // 2. Aprovar (promover) para destino final na árvore.
+    let destino_arvore = target.join("Ciências Humanas/Psicologia/Livro");
+    std::fs::create_dir_all(&destino_arvore).expect("criar destino arvore");
+    let entry_aprovado = tomus_pipeline::approve_manual_review(
+        &mut organizer,
+        Path::new(entry_revisao.destination_path.as_deref().unwrap()),
+        Some(destino_arvore.as_path()),
+        None,
+        Some("aprovado pelo revisor"),
+    )
+    .expect("aprovacao deve funcionar");
+    assert!(
+        matches!(
+            entry_aprovado.status,
+            tomus_core::models::ProcessStatus::Organized
+        ),
+        "deve ficar organizado apos aprovacao"
+    );
+    assert!(
+        Path::new(entry_aprovado.destination_path.as_deref().unwrap()).exists(),
+        "arquivo deve existir na arvore apos aprovacao"
+    );
+    // Naum deve mais existir em revisao_manual.
+    assert!(
+        !Path::new(
+            entry_revisao.destination_path.as_deref().unwrap()
+        )
+        .exists(),
+        "arquivo nao deve mais estar em revisao_manual apos aprovacao"
+    );
+
+    // 3. Undo: mover de volta para revisao_manual.
+    let entry_undo = tomus_pipeline::undo_promotion(
+        &mut organizer,
+        Path::new(entry_aprovado.destination_path.as_deref().unwrap()),
+        Some("desfeito por erro de avaliacao"),
+    )
+    .expect("undo deve funcionar");
+    assert!(
+        matches!(
+            entry_undo.status,
+            tomus_core::models::ProcessStatus::ManualReview
+        ),
+        "deve voltar para revisao_manual apos undo"
+    );
+    assert!(
+        Path::new(entry_undo.destination_path.as_deref().unwrap())
+            .to_string_lossy()
+            .contains("revisao_manual"),
+        "destino apos undo deve ser revisao_manual"
+    );
+    assert!(
+        Path::new(entry_undo.destination_path.as_deref().unwrap()).exists(),
+        "arquivo deve existir em revisao_manual apos undo"
+    );
+    // Naum deve mais existir na arvore.
+    assert!(
+        !Path::new(
+            entry_aprovado.destination_path.as_deref().unwrap()
+        )
+        .exists(),
+        "arquivo nao deve mais estar na arvore apos undo"
+    );
+}
+
+#[tokio::test]
+async fn test_pdf_sintetico_valido() {
+    // Validar que um PDF com assinatura %PDF- e' reconhecido como valido
+    // pelo scanner (base da geracao de PDF sintetico do self-test-ocr).
+    let tmp = TempDir::new().expect("tmp");
+    let source = tmp.path().join("source");
+    let target = tmp.path().join("target");
+    std::fs::create_dir_all(&source).expect("source dir");
+
+    // PDF com assinatura %PDF- (minimo, 1 pagina).
+    std::fs::write(
+        source.join("sintetico.pdf"),
+        b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
+    )
+    .expect("escrever pdf sintetico");
+
+    let resultado = tomus_core::scanner::scan_directory(&source, &target, false);
+
+    assert_eq!(resultado.valid_pdfs.len(), 1);
+    assert!(resultado.valid_pdfs[0].is_valid_pdf);
+    assert!(!resultado.valid_pdfs[0].sha256.is_empty());
+}

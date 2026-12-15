@@ -20,7 +20,8 @@ use tomus_storage::namer::{format_academic_filename, format_periodical_filename}
 // Pipeline assíncrono (run_pipeline + process_one + emit) — rede/IO via spawn_blocking.
 pub mod async_pipeline;
 pub use async_pipeline::{
-    run_pipeline, ClassifyFn, CancellationToken, EventCallback, ExtractFn,
+    approve_manual_review, run_pipeline, undo_promotion, ClassifyFn, CancellationToken,
+    EventCallback, ExtractFn,
 };
 
 // ---------------------------------------------------------------------------

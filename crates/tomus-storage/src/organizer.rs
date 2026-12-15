@@ -699,14 +699,24 @@ impl LibraryOrganizer {
             .unwrap_or_default()
             .to_string_lossy()
             .to_string();
-        let revisao_pdf = revisao_dir.join(&nome_final);
-        if !revisao_pdf.exists() {
+        let _revisao_pdf = revisao_dir.join(&nome_final);
+        if !_revisao_pdf.exists() {
             return Err(format!(
                 "Item não encontrado em revisao_manual: {}",
                 nome_final
             ));
         }
         let destination_path = destino_arvore.unwrap_or(&revisao_dir).join(&nome_final);
+        if let Some(parent) = destination_path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        // Copiar/mover o arquivo de revisao_manual para o destino final na arvore.
+        if !_destinations_equal(source_path, &destination_path) {
+            let _ = std::fs::copy(source_path, &destination_path).expect("falha ao copiar arquivo promovido");
+            if self.file_operation == FileOperation::Move {
+                let _ = std::fs::remove_file(source_path);
+            }
+        }
         self._planned_destinations
             .insert(destination_path.clone(), String::new());
         let entry = FileManifestEntry {
@@ -721,12 +731,93 @@ impl LibraryOrganizer {
         };
         self.entries.push(entry.clone());
         self._organized_count += 1;
-        // Remover de revisao_manual
-        let _ = std::fs::remove_file(&revisao_pdf);
+        // Remover de revisao_manual (ja copiado acima; remover original).
+        if self.file_operation == FileOperation::Copy {
+            let _ = std::fs::remove_file(&_revisao_pdf);
+        }
         let revisao_md = revisao_dir.join(format!("{}.md", nome_final.trim_end_matches(".pdf")));
         let _ = std::fs::remove_file(&revisao_md);
         Ok(entry)
     }
+
+    /// Desfazer uma promocao: mover um item organizado de volta para revisao_manual.
+    /// `destination_path` deve apontar para um arquivo ja organizado na arvore.
+    pub fn undo_promotion(
+        &mut self,
+        destination_path: &Path,
+        motivo: Option<&str>,
+    ) -> Result<FileManifestEntry, String> {
+        if !destination_path.exists() {
+            return Err(format!(
+                "Item organizado nao encontrado: {}",
+                destination_path.display()
+            ));
+        }
+        let nome_final = destination_path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        let revisao_dir = self.target_dir.join(REVISAO_DIR);
+        let _revisao_pdf = revisao_dir.join(&nome_final);
+        let _ = std::fs::create_dir_all(&revisao_dir);
+
+        // Mover arquivo de volta para revisao_manual (resolver colisao de nome).
+        let (resolved_name, _) = self._resolve_collision(
+            &revisao_dir,
+            &nome_final,
+            destination_path,
+            "",
+        );
+        let destino_final = revisao_dir.join(&resolved_name);
+        if !_destinations_equal(destination_path, &destino_final) {
+            let _ = std::fs::rename(destination_path, &destino_final);
+        }
+
+        // Remover .md companheiro da arvore, se existir.
+        let companheiro_md = destination_path.with_extension("md");
+        if companheiro_md.exists() {
+            let companheiro_revisao = revisao_dir.join(format!(
+                "{}.md",
+                resolvido_stem(&resolved_name)
+            ));
+            let _ = std::fs::rename(&companheiro_md, &companheiro_revisao);
+        }
+
+        // Localizar e atualizar o entry correspondente.
+        let destino_str = destination_path.to_string_lossy();
+        let entry_idx = self
+            .entries
+            .iter()
+            .position(|e| e.destination_path.as_deref() == Some(destino_str.as_ref()));
+        let mut entry = match entry_idx {
+            Some(i) => self.entries.remove(i),
+            None => {
+                return Err(format!(
+                    "Nenhum entry encontrado para destination: {}",
+                    destination_path.display()
+                ));
+            }
+        };
+        entry.status = ProcessStatus::ManualReview;
+        entry.destination_path = Some(destino_final.to_string_lossy().to_string());
+        entry.error_message = motivo.map(|m| m.to_string());
+        entry.used_ocr = false;
+        entry.texto_extraido = false;
+        self.entries.push(entry.clone());
+        self._organized_count = self._organized_count.saturating_sub(1);
+        self._manual_review_count += 1;
+        Ok(entry)
+    }
+}
+
+/// Extrair o stem (sem extensao) de um nome de arquivo.
+fn resolvido_stem(nome: &str) -> String {
+    Path::new(nome)
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_string()
 }
 
 /// Verificar se `child` está estritamente contido dentro de `parent`.
