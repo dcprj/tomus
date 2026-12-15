@@ -47,7 +47,7 @@ fn desenhar_texto_5x7(
 
     let mut x = margin_x;
     for ch in texto.chars() {
-        if let Some((_, bits)) = fonte.iter().find(|(c, _)| c.chars().next() == Some(ch)) {
+        if let Some((_, bits)) = fonte.iter().find(|(c, _)| c.starts_with(ch)) {
             for (y, linha) in bits.iter().enumerate() {
                 for bit in 0..5 {
                     if linha & (1 << (4 - bit)) != 0 {
