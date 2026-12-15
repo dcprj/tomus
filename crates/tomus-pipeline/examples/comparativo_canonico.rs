@@ -4,11 +4,14 @@
 //! ~/pdfs_para_testes/pdfs_teste/ e imprime resultados para comparacao com
 //! o equivalente Python (tools/comparativo_canonico.py).
 //!
-//! NOTA: o extrato nativo usa `extrator_mock` (texto fixo) porque o
-//! pdfium-bundled 8066 esta quebrado neste ambiente (simbolo
-//! FPDF_StructElement_GetRawType ausente). Portanto used_ocr sempre sera
-//! false aqui, enquanto o Python detecta os 2 escaneados com used_ocr=true.
-//! A classificacao (MockProvider) e deterministica e igual em ambos.
+//! Por default usa `extrator_mock` (texto fixo) para testes determinísticos.
+//! Passe --real para usar extracao real via pdfium (necessario PDFIUM_LIB_PATH
+//! apontando para libpdfium-8179) e OCR real via tomus-ocr.
+//!
+//! Uso:
+//!   cargo run -p tomus-pipeline --example comparativo_canonico          # mock
+//!   PDFIUM_LIB_PATH=... PDFIUM_ALLOW_UNVERIFIED_LIB=1 \
+//!     cargo run -p tomus-pipeline --example comparativo_canonico --real  # real
 
 use std::path::Path;
 use std::sync::Arc;
@@ -79,41 +82,14 @@ fn extrator_mock() -> ExtractFn {
     })
 }
 
-#[tokio::main]
-async fn main() {
-    use std::fs;
-    use tempfile::TempDir;
+fn extrator_real() -> ExtractFn {
+    Arc::new(move |path, sha| {
+        tomus_pipeline::extract_native(path, sha)
+    })
+}
 
-    let tmp = TempDir::new().expect("tmp");
-    let source = tmp.path().join("source");
-    let target = tmp.path().join("target");
-    fs::create_dir_all(&source).expect("source dir");
-
-    for entrada in fs::read_dir(PDFS_TESTE).expect("ler pdfs_teste") {
-        let entrada = entrada.expect("entrada");
-        let path = entrada.path();
-        if path.extension().and_then(|e| e.to_str()) == Some("pdf") {
-            fs::copy(&path, source.join(path.file_name().unwrap())).expect("copiar pdf");
-        }
-    }
-
-    let summary = run_pipeline(
-        &source,
-        &target,
-        &AppConfig::default(),
-        mock_classifier(),
-        None, // ocr (pdfium indisponível)
-        Some(extrator_mock()),
-        None, // cache
-        None, // organizer
-        None, // callback
-        false, // use_cache
-        false, // dry_run
-        CancellationToken::new(),
-    )
-    .await;
-
-    println!("=== Resultado Rust v2.0 ===");
+fn print_entries(summary: &tomus_core::models::ExecutionSummary, label: &str) {
+    println!("=== {label} ===");
     println!("total_scanned={} organized={} manual_review={} error={}",
         summary.total_scanned, summary.organized_count, summary.manual_review_count, summary.error_count);
 
@@ -132,16 +108,86 @@ async fn main() {
         );
     }
 
-    let manifest_path = target.join("manifest.json");
+    let manifest_path = summary
+        .entries
+        .first()
+        .and_then(|e| Path::new(&e.source_path).parent())
+        .unwrap_or(Path::new("."))
+        .join("manifest.json");
     if manifest_path.exists() {
-        let manifest: serde_json::Value =
-            serde_json::from_str(&fs::read_to_string(&manifest_path).expect("ler manifest"))
-                .expect("manifest json");
-        println!(
-            "manifest: total_scanned={} organized_count={}",
-            manifest["total_scanned"], manifest["organized_count"]
-        );
+        if let Ok(manifest) = serde_json::from_str::<serde_json::Value>(
+            &std::fs::read_to_string(&manifest_path).expect("ler manifest"),
+        ) {
+            println!(
+                "manifest: total_scanned={} organized_count={}",
+                manifest["total_scanned"], manifest["organized_count"]
+            );
+        }
     }
+}
+
+#[tokio::main]
+async fn main() {
+    use std::fs;
+    use tempfile::TempDir;
+
+    let real = std::env::args().any(|a| a == "--real");
+
+    let tmp = TempDir::new().expect("tmp");
+    let source = tmp.path().join("source");
+    let target = tmp.path().join("target");
+    fs::create_dir_all(&source).expect("source dir");
+
+    for entrada in fs::read_dir(PDFS_TESTE).expect("ler pdfs_teste") {
+        let entrada = entrada.expect("entrada");
+        let path = entrada.path();
+        if path.extension().and_then(|e| e.to_str()) == Some("pdf") {
+            fs::copy(&path, source.join(path.file_name().unwrap())).expect("copiar pdf");
+        }
+    }
+
+    let ocr = if real {
+        match tomus_ocr::create_onnx_processor(tomus_ocr::OcrConfig::default()) {
+            Ok(mut proc) => {
+                if let Err(e) = proc.initialize() {
+                    eprintln!("AVISO: OCR nao inicializado ({e}); PDFs escaneados falharão.");
+                    None
+                } else {
+                    Some(Arc::new(proc))
+                }
+            }
+            Err(e) => {
+                eprintln!("AVISO: OCR nao disponível ({e}); PDFs escaneados falharão.");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
+    let extrator = if real {
+        Some(extrator_real())
+    } else {
+        Some(extrator_mock())
+    };
+
+    let summary = run_pipeline(
+        &source,
+        &target,
+        &AppConfig::default(),
+        mock_classifier(),
+        ocr,
+        extrator,
+        None, // cache
+        None, // organizer
+        None, // callback
+        false, // use_cache
+        false, // dry_run
+        CancellationToken::new(),
+    )
+    .await;
+
+    print_entries(&summary, "Resultado Rust v2.0");
 
     // Manifest para comparacao externa.
     let out = tmp.path().join("comparativo_rust.json");

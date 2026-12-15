@@ -1176,7 +1176,7 @@ pub fn undo_promotion(
 }
 
 /// Extração nativa síncrona (executada em spawn_blocking).
-fn extract_native(path: &Path, sha256: &str) -> anyhow::Result<ExtractedDocument> {
+pub fn extract_native(path: &Path, sha256: &str) -> anyhow::Result<ExtractedDocument> {
     let extractor = PdfExtractor::new()?;
     let total_pages = extractor.count_pages(path)?;
     let texto_nativo = extractor.extract_text_window(path).unwrap_or_default();
