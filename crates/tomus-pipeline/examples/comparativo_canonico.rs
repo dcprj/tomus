@@ -19,7 +19,16 @@ use tomus_core::config::AppConfig;
 use tomus_pipeline::{run_pipeline, ClassifyFn, CancellationToken, ExtractFn};
 use tomus_core::models::{DocumentType, LlmClassificationOutput, ExtractedDocument};
 
-const PDFS_TESTE: &str = "/Users/dario/pdfs_para_testes/pdfs_teste";
+const PDFS_TESTE_MACOS: &str = "/Users/dario/pdfs_para_testes/pdfs_teste";
+
+/// Diretorio dos PDFs canonicos: override por variavel de ambiente
+/// (usado no Windows, onde o path do macOS nao existe) ou argumento.
+fn pdfs_dir() -> String {
+    if let Ok(dir) = std::env::var("PDFS_TESTE_DIR") {
+        return dir;
+    }
+    PDFS_TESTE_MACOS.to_string()
+}
 
 fn mock_output() -> LlmClassificationOutput {
     LlmClassificationOutput {
@@ -138,7 +147,7 @@ async fn main() {
     let target = tmp.path().join("target");
     fs::create_dir_all(&source).expect("source dir");
 
-    for entrada in fs::read_dir(PDFS_TESTE).expect("ler pdfs_teste") {
+    for entrada in fs::read_dir(pdfs_dir()).expect("ler diretorio de PDFs canonicos") {
         let entrada = entrada.expect("entrada");
         let path = entrada.path();
         if path.extension().and_then(|e| e.to_str()) == Some("pdf") {
