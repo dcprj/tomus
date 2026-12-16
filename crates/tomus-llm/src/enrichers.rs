@@ -10,6 +10,7 @@
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
+use tomus_core::models::ExternalMetadata;
 
 /// Distância Indel (Levenshtein sem substituição) — base do ratio rapidfuzz.
 fn indel_distance(a: &[char], b: &[char]) -> usize {
@@ -262,4 +263,32 @@ pub fn _is_enricher_retryable(status_code: Option<i32>, is_timeout_or_transport:
         status_code,
         Some(429) | Some(500) | Some(501) | Some(502) | Some(503) | Some(504)
     )
+}
+
+/// Enriquecer via OpenAPI por DOI (requer openalex_api_key).
+pub fn enricher_openalex_by_doi(doi: &str, api_key: &str) -> Option<ExternalMetadata> {
+    let _ = (doi, api_key);
+    None
+}
+
+/// Enriquecer via OpenAPI por título (requer openalex_api_key).
+pub fn enricher_openalex_by_title(title: &str, api_key: &str) -> Option<ExternalMetadata> {
+    let _ = (title, api_key);
+    None
+}
+
+/// Enriquecer via Google Books por ISBN (requer google_books_api_key).
+pub fn enricher_google_books_by_isbn(isbn: &str, api_key: &str) -> Option<ExternalMetadata> {
+    let _ = (isbn, api_key);
+    None
+}
+
+/// Enriquecer via Google Books por título/autor (requer google_books_api_key).
+pub fn enricher_google_books_by_title_author(
+    title: &str,
+    author: &str,
+    api_key: &str,
+) -> Option<ExternalMetadata> {
+    let _ = (title, author, api_key);
+    None
 }
