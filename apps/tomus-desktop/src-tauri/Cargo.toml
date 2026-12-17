@@ -4,7 +4,7 @@ version = "2.0.0"
 edition = "2021"
 
 [dependencies]
-tauri = { version = "2" }
+tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
@@ -19,7 +19,7 @@ tomus-pdf = { path = "/Users/dario/projetos/tomus/crates/tomus-pdf" }
 tomus-llm = { path = "/Users/dario/projetos/tomus/crates/tomus-llm" }
 
 [build-dependencies]
-tauri-build = { version = "2" }
+tauri-build = { version = "2", features = [] }
 
 [profile.release]
 opt-level = "z"

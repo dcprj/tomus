@@ -6,8 +6,8 @@
 - [x] M3: Portar preferences_dialog.py -> modal HTML/CSS/JS (3 abas) - interface concluída, persistência via save_preferences em backend (próximo ciclo)
 - [ ] M4: Portar os_integration.rs (macOS Finder open -R, Windows SHOpenFolderAndSelectItems) - FEITO em M1
 - [ ] M5: Portar _is_safe_path + testes AppSec - FEITO em M1
-- [x] M6: Configurar tauri.conf.json (recursos libpdfium + PP-OCR, .dmg + NSIS per-user) - libpdfium.dylib adicionado ao bundle, build.rs copia recursos, tauri.conf.json configurado
-- [x] M7: Testes e smoke (macOS concluído; Windows via Agente Windows pendente) - cargo test, clippy, deny todos verdes
+- [x] M6: Configurar tauri.conf.json (recursos libpdfium + PP-OCR, .dmg + NSIS per-user) - libpdfium.dylib (aarch64-apple-darwin) adicionado ao bundle, build.rs copia recursos, tauri.conf.json configurado
+- [x] M7: Testes e gate (macOS concluído; Windows via Agente Windows pendente) - cargo test, clippy --all-targets -- -D warnings, cargo deny check licenses: todos verdes
 
 ## Regras
 - cargo test --workspace + cargo clippy --workspace --all-targets -- -D warnings

@@ -21,7 +21,7 @@
     "active": true,
     "targets": "all",
     "icon": [
-      "../ui/icon.png"
+      "icons/Tomus.icns"
     ],
     "externalBin": [
       "resources/libpdfium.dylib"
