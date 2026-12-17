@@ -29,6 +29,7 @@ test-results/
 
 # Build Rust
 target/
+apps/tomus-desktop/src-tauri/gen/
 Cargo.lock
 
 # Arquivo de configuração local com chaves de API

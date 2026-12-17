@@ -10,7 +10,7 @@ members = [
 ]
 # Future crates (not created in Phase 0):
 # "crates/tomus-pipeline",
-# "apps/tomus-desktop",
+# "apps/tomus-desktop" (workspace separado do Tauri em apps/tomus-desktop/Cargo.toml)
 
 
 [workspace.dependencies]
