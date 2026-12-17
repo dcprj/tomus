@@ -115,11 +115,13 @@ pub struct FileCache {
 impl FileCache {
     /// Criar cache. Sem `db_path`, usa o cache real (`~/.cache/tomus/state.db`).
     pub fn new(enabled: bool, db_path: Option<PathBuf>) -> Self {
+        let is_real = db_path.is_none();
         Self {
             enabled,
             db_path: db_path.unwrap_or_else(cache_db_path),
             conn: None,
-            is_real_cache: false,
+            // Cache real (sem db_path de teste injetado) nunca lê/grava mock.
+            is_real_cache: is_real,
         }
     }
 
@@ -479,11 +481,31 @@ mod tests {
 
     #[test]
     fn test_cache_real_bloqueia_mock() {
-        // Simula cache real sem tocar no ~/.cache real: usa flag via struct.
+        // Cache real sem db_path injetado: is_real_cache deve ser true
+        // automaticamente, então mock nunca deve ser gravado nem devolvido.
         let dir = TempDir::new().unwrap();
         let db = dir.path().join("state.db");
         let mut cache = FileCache::new(true, Some(db));
-        cache.is_real_cache = true; // força semântica de cache real
+        assert!(!cache.is_real_cache, "cache com db_path não é real");
+        let mock = json!({"document_type": "mock", "confidence_score": 0.99, "reasoning": "mock"});
+        cache.put(&CacheEntry {
+                sha256: "h",
+                taxonomy_version: "v",
+                model_name: "m",
+                classification: &mock,
+                used_ocr: true,
+                confidence_min: 0.70,
+                requested_model: None,
+            }).unwrap();
+        assert!(cache.get("h", "v", "m").is_some(), "cache de teste grava mock");
+    }
+
+    #[test]
+    fn test_cache_real_sem_db_path_bloqueia_mock() {
+        // Cache real SEM db_path injetado: is_real_cache deve ser true
+        // automaticamente, então mock nunca deve ser gravado nem devolvido.
+        let mut cache = FileCache::new(true, None);
+        assert!(cache.is_real_cache, "cache sem db_path é real");
         let mock = json!({"document_type": "mock", "confidence_score": 0.99, "reasoning": "mock"});
         cache.put(&CacheEntry {
                 sha256: "h",

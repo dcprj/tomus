@@ -820,9 +820,33 @@ fn resolvido_stem(nome: &str) -> String {
         .to_string()
 }
 
+/// Normaliza um caminho lexicalmente, resolvendo Component::CurDir (.) e
+/// Component::ParentDir (..) sem acessar o sistema de arquivos.
+/// Isso evita travessias de diretório (path traversal) como
+/// /app/data/area/../../etc/passwd, que escapam do diretório alvo.
+fn normalizar_caminho(caminho: &Path) -> PathBuf {
+    let mut resultado = PathBuf::new();
+    for componente in caminho.components() {
+        match componente {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                resultado.pop();
+            }
+            componente => {
+                resultado.push(componente);
+            }
+        }
+    }
+    resultado
+}
+
 /// Verificar se `child` está estritamente contido dentro de `parent`.
+/// Normaliza ambos os caminhos lexicalmente antes de comparar, para evitar
+/// travessias de diretório (path traversal) via componentes ".." e ".".
 pub fn _is_within(child: &Path, parent: &Path) -> bool {
-    child.starts_with(parent)
+    let child_normalizado = normalizar_caminho(child);
+    let parent_normalizado = normalizar_caminho(parent);
+    child_normalizado.starts_with(parent_normalizado)
 }
 
 /// Verificar se dois caminhos apontam para o mesmo arquivo.
@@ -856,4 +880,38 @@ pub fn auditar_biblioteca(target_dir: &Path) -> serde_json::Value {
         "resumo": {"total_pdf": 0, "ok": 0, "com_problemas": 0, "por_tipo": {}},
         "itens": []
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_is_within_bloqueia_travessia_diretorio() {
+        // Caminho com ".." que escapa do diretório alvo
+        let child = Path::new("/app/data/area/../../etc/passwd");
+        let parent = Path::new("/app/data");
+        assert!(
+            !_is_within(child, parent),
+            "caminho com travessia de diretório não deve estar dentro do alvo"
+        );
+    }
+
+    #[test]
+    fn test_is_within_permite_caminho_legitimo() {
+        // Caminho legítimo dentro do diretório alvo
+        let child = Path::new("/app/data/area/subarea/arquivo.pdf");
+        let parent = Path::new("/app/data");
+        assert!(
+            _is_within(child, parent),
+            "caminho legítimo deve estar dentro do alvo"
+        );
+    }
+
+    #[test]
+    fn test_is_within_iguala_exatamente() {
+        let child = Path::new("/app/data");
+        let parent = Path::new("/app/data");
+        assert!(_is_within(child, parent), "caminho igual ao alvo deve estar dentro");
+    }
 }
