@@ -1,7 +1,8 @@
 [extend]
-  useDefault = true
+useDefault = true
 
-[[allowlist]]
-  description = "Chaves de teste WireMock offline (falso positivo gitleaks) - nao sao segredos reais"
-  path = crates/tomus-llm/tests/
-  regex = true
+[allowlist]
+description = "Chaves de teste WireMock offline (falso positivo gitleaks) - nao sao segredos reais"
+paths = [
+'''crates/tomus-llm/tests/'''
+]
