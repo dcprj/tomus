@@ -162,7 +162,9 @@
   let AREA_TO_GRANDE_AREA = {};  // preenchido pelo backend via getInitialState()
 
   // --- Inicialização do QWebChannel ---
-  let backend = null;
+  // No modo Tauri (via backend_adapter.js), window.backend já está disponível
+  // quando este script é carregado (carregado antes de app.js no index.html).
+  let backend = (typeof window.backend !== 'undefined' && window.backend) || null;
 
   function initWebChannel() {
     if (typeof QWebChannel === 'undefined' || typeof qt === 'undefined' || !qt.webChannelTransport) {

@@ -105,7 +105,7 @@
   // ------------------------------------------------------------------ //
   async function open() {
     // Carregar estado inicial do backend
-    const result = await invoke('get_initial_state', {});
+    const result = await window.__TAURI__.invoke('get_initial_state', {});
     if (result) {
       try {
         currentConfig = typeof result === 'string' ? JSON.parse(result) : result;
@@ -237,7 +237,7 @@
       alert('Insira uma chave de API.');
       return;
     }
-    const result = await invoke('validate_provider_key', { provider, key });
+    const result = await window.__TAURI__.invoke('validate_provider_key', { provider, key });
     if (result) {
       try {
         const res = typeof result === 'string' ? JSON.parse(result) : result;
@@ -263,7 +263,7 @@
     }
     liveResult.textContent = 'Testando...';
     liveResult.className = 'prefs-live-result';
-    const result = await invoke('validate_provider_key', { provider: prov, key });
+    const result = await window.__TAURI__.invoke('validate_provider_key', { provider: prov, key });
     if (result) {
       try {
         const res = typeof result === 'string' ? JSON.parse(result) : result;
@@ -286,7 +286,7 @@
 
   async function clearCache() {
     if (!confirm('Tem certeza que deseja esvaziar todo o cache? Isso forçará reclassificação de todos os PDFs.')) return;
-    const result = await invoke('open_cache_dialog', {});
+    const result = await window.__TAURI__.invoke('open_cache_dialog', {});
     if (result) {
       try {
         const res = typeof result === 'string' ? JSON.parse(result) : result;
