@@ -2,7 +2,13 @@
 useDefault = true
 
 [allowlist]
-description = "Chaves de teste WireMock offline (falso positivo gitleaks) - nao sao segredos reais"
+description = "Falso positivo gitleaks: chaves e valores fake em testes, fixtures e ferramentas de paridade. Nao sao segredos reais. Regra do projeto: nunca chaves reais no repositorio."
 paths = [
 '''crates/tomus-llm/tests/'''
+'''(?:^|/)tests/'''
+'''tools/export_[a-z]+_fixtures\.py'''
+]
+regexes = [
+'''abcdef123456'''
+'''qualquercoisa12345678'''
 ]
