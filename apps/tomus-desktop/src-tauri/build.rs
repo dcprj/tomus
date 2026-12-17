@@ -28,8 +28,11 @@ fn main() {
         }
     }
 
-    // Modelos PP-OCR: copiar do cache do oar-ocr, se existirem
+    // Modelos PP-OCRv6: copiar do ~/.oar/ (baixo pelo oar-ocr no primeiro uso),
+    // para empacotamento offline sem download em producao.
     let ppocr_candidates = [
+        PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".oar/models"),
+        PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".oar"),
         PathBuf::from(std::env::var("HOME").unwrap_or_default())
             .join(".cache/oar-ocr/models"),
         PathBuf::from(std::env::var("HOME").unwrap_or_default())

@@ -27,7 +27,10 @@
       "resources/libpdfium.dylib"
     ],
     "resources": [
-      "resources/libpdfium.dylib"
+      "resources/libpdfium.dylib",
+      "resources/ppocr/pp-ocrv6_small_det.onnx",
+      "resources/ppocr/pp-ocrv6_small_rec.onnx",
+      "resources/ppocr/ppocrv6_dict.txt"
     ],
     "copyright": "Copyright (c) 2026 Tomus",
     "category": "Productivity",
