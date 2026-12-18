@@ -132,8 +132,18 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 ### [MIG-PDFIUM-VER] Alinhar versão do PDFium em release
 - **Status:** Concluído na configuração (17/12/2026) — binário 8179 já embutido no bundle Tauri via `build.rs` + `tauri.conf.json` (`externalBin`/`resources`); não é necessário `PDFIUM_LIB_PATH` em produção.
 - **Contexto:** `pdfium-render 0.9.7` (feature `pdfium_latest`) espera PDFium 8179; `pdfium-bundled 0.2` baixa 8066. Workaround validado no spike: `PDFIUM_LIB_PATH` + `PDFIUM_ALLOW_UNVERIFIED_LIB=1`.
-- **PR #72 (`feat/fase-5-pdfium-8179-bundle`):** será **fechado por redundância** — não acrescenta código além do `.gitleaks.toml` (já coberto pelo PR #71). Ambos os PRs traziam a migração inteira de `v2-rust` a `develop`.
-- **Ressalva registrada (Vigia, média):** `apps/tomus-desktop/src-tauri/build.rs` copia `libpdfium.dylib` do cache do usuário sem verificação de integridade. Implementar_hash de referência publicado antes de dispensar a validação.
+- **PR #72 (`feat/fase-5-pdfium-8179-bundle`):** **fechado por redundância** — não acrescentava código além do `.gitleaks.toml` (já coberto pelo PR #71).
+- **Lacuna restante (evidência empírica, 18/12/2026):** o binário headless `self_test_ocr`, rodado com `HOME` limpo (máquina sem cache), falha em `Failed to bind PDFium from '.../pdfium-8066/libpdfium.dylib': symbol not found`. O workspace usa `pdfium-bundled 0.2.0+pdfium-8066` (única versão publicada), incompatível com o `pdfium-render 0.9.x` (espera 8179). **No app está resolvido** (8179 embutido no bundle); fora do app (headless, comparativo canônico) segue dependente do cache/local ou do workaround `PDFIUM_LIB_PATH`.
+- **Ação restante:** fixar PDFium 8179 para o workspace (fork/patch do `pdfium-bundled`, feature não publicada, ou passo de setup documentado) — hoje só o bundle do app dispensa o bypass.
+- **Ressalva registrada (Vigia, média):** `apps/tomus-desktop/src-tauri/build.rs` copia `libpdfium.dylib` do cache do usuário sem verificação de integridade. Implementar hash de referência publicado antes de dispensar a validação.
+
+### [MIG-CI-RUST] CI não cobre a linha Rust
+
+- **Status:** Aberto (achado do Chefe em 18/12/2026)
+- **Responsável:** Farol (CI/GitOps)
+- **Evidência:** `.github/workflows/ci.yml` executa apenas `pytest tests/ -m "not slow"` (macOS e Windows) + ruff + gitleaks. Não existe job de `cargo test`/`cargo clippy`/`cargo deny`.
+- **Impacto:** os 6 crates da migração v2.0 entraram em `develop` sem gate automatizado. `cargo test`, `clippy -D warnings` e `cargo deny` rodaram apenas localmente (pelos agentes), sem verificação em PR.
+- **Ação:** adicionar job(s) Rust ao CI (macOS e Windows): `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check licenses`, com cache de build.
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
 ### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
