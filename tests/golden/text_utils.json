@@ -1,0 +1,100 @@
+[
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "café"
+    },
+    "saida": "café"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "ação"
+    },
+    "saida": "ação"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "coração"
+    },
+    "saida": "coração"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "você"
+    },
+    "saida": "você"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "ﬂoresta"
+    },
+    "saida": "floresta"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "ﬁle"
+    },
+    "saida": "file"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "Österreich"
+    },
+    "saida": "Österreich"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "Über"
+    },
+    "saida": "Über"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "Ärger"
+    },
+    "saida": "Ärger"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "aperfeiçoar"
+    },
+    "saida": "aperfeiçoar"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "pão"
+    },
+    "saida": "pão"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "avô"
+    },
+    "saida": "avô"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "mãe"
+    },
+    "saida": "mãe"
+  },
+  {
+    "fn": "normalize_tex_accents",
+    "entrada": {
+      "text": "vovô"
+    },
+    "saida": "vovô"
+  }
+]

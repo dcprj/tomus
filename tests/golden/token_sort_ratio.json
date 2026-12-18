@@ -1,0 +1,378 @@
+[
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "O processo de conhecer em avaliacao psicologica",
+      "b": "O processo de conhecer em avaliacao psicologica"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "O processo de conhecer em avaliacao psicologica",
+      "b": "processo de conhecer em avaliacao psicologica"
+    },
+    "saida": 97.82608695652173
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "O processo de conhecer em avaliacao psicologica",
+      "b": "O processo do conhecer em avaliacao psicologica"
+    },
+    "saida": 97.87234042553192
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Revista Brasileira de Psicologia",
+      "b": "Revista Brasileira de Psicologia"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Revista Brasileira de Psicologia",
+      "b": "Rev Bras Psicologia"
+    },
+    "saida": 74.50980392156863
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Revista Brasileira de Psicologia",
+      "b": "Revista Brasileira de Psicologia Clinica"
+    },
+    "saida": 88.88888888888889
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Avaliacao Psicologica Adulto",
+      "b": "Avaliacao Psicologica do Adulto"
+    },
+    "saida": 94.91525423728814
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Avaliacao Psicologica Adulto",
+      "b": "Avaliacao Psicologica Adultos"
+    },
+    "saida": 98.24561403508771
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Micro Sistemas",
+      "b": "Microsistemas"
+    },
+    "saida": 88.88888888888889
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Micro Sistemas",
+      "b": "Micro Sistemas e Informatica"
+    },
+    "saida": 66.66666666666667
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Ciencia da Computacao",
+      "b": "Ciencias da Computacao"
+    },
+    "saida": 97.67441860465115
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Ciencia da Computacao",
+      "b": "Ciencia da Computacao Aplicada"
+    },
+    "saida": 82.35294117647058
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Psicologia Clinica",
+      "b": "Psicologia Clínica"
+    },
+    "saida": 94.44444444444444
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Psicologia",
+      "b": "Psicologia Clinica"
+    },
+    "saida": 71.42857142857143
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Avaliacao",
+      "b": "Avaliação Psicológica"
+    },
+    "saida": 53.333333333333336
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Manual de Psicologia Juridica",
+      "b": "Manual de Psicologia Juridica"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Manual de Psicologia Juridica",
+      "b": "Manual de Psicologia Judicial"
+    },
+    "saida": 93.10344827586206
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Introducao a Psicanalise",
+      "b": "Introducao a Psicanalise"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Introducao a Psicanalise",
+      "b": "Introducao a Psicanalise Clinica"
+    },
+    "saida": 85.71428571428572
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "O festim dos corvos",
+      "b": "O festim dos corvos"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "O festim dos corvos",
+      "b": "Festa dos corvos"
+    },
+    "saida": 62.857142857142854
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "A Arte da Guerra",
+      "b": "A Arte da Guerra"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "A Arte da Guerra",
+      "b": "A Arte da Guerra Sun Tzu"
+    },
+    "saida": 80.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Sistema Conselhos de Psicologia",
+      "b": "Sistema Conselhos Regionais de Psicologia"
+    },
+    "saida": 86.11111111111111
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Ano da Avaliacao Psicologica",
+      "b": "Ano da Avaliacao Psicologica"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Ano da Avaliacao Psicologica",
+      "b": "Ano de Avaliacao Psicologica"
+    },
+    "saida": 96.42857142857143
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Textos Geradores",
+      "b": "Texto Gerador"
+    },
+    "saida": 89.65517241379311
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Brasilia DF",
+      "b": "Brasilia-DF"
+    },
+    "saida": 90.9090909090909
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Ficha Catalografica",
+      "b": "Ficha catalografica"
+    },
+    "saida": 63.1578947368421
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Dados Internacionais de Catalogacao",
+      "b": "Dados Internacionais de Catalogacao na Publicacao"
+    },
+    "saida": 83.33333333333334
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Saude Mental",
+      "b": "Saude mental e trabalho"
+    },
+    "saida": 40.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Trabalho e Saude Mental",
+      "b": "Saude Mental e Trabalho"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "",
+      "b": ""
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "abc",
+      "b": ""
+    },
+    "saida": 0.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "café",
+      "b": "cafe"
+    },
+    "saida": 75.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "coração",
+      "b": "coracao"
+    },
+    "saida": 71.42857142857143
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "ÃRVORE",
+      "b": "arvore"
+    },
+    "saida": 0.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Über",
+      "b": "Uber"
+    },
+    "saida": 75.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "mae",
+      "b": "mãe"
+    },
+    "saida": 66.66666666666667
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "avô",
+      "b": "avo"
+    },
+    "saida": 66.66666666666667
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "psicologia psicologia",
+      "b": "psicologia"
+    },
+    "saida": 64.51612903225806
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "a a a",
+      "b": "a b c"
+    },
+    "saida": 60.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "Um Dois Tres Quatro",
+      "b": "Quatro Tres Dois Um"
+    },
+    "saida": 100.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "aaaaaaaaaa",
+      "b": "aaaaaaaaab"
+    },
+    "saida": 90.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "x y z",
+      "b": "x y"
+    },
+    "saida": 75.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "O",
+      "b": "A"
+    },
+    "saida": 0.0
+  },
+  {
+    "fn": "token_sort_ratio",
+    "entrada": {
+      "a": "numero",
+      "b": "número"
+    },
+    "saida": 83.33333333333334
+  }
+]

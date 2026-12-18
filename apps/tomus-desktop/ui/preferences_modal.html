@@ -1,0 +1,134 @@
+<!-- Modal de Preferências — Tomus v2.0 (Tauri) -->
+<!-- 3 abas: Credenciais/Pool/Teste Live | Provedores&Fallback | Pipeline&Cache -->
+<div id="prefs-modal" class="prefs-modal" style="display:none;">
+  <div class="prefs-overlay" id="prefs-overlay"></div>
+  <div class="prefs-panel" id="prefs-panel">
+    <div class="prefs-header">
+      <h2>Preferências — Tomus</h2>
+      <button class="prefs-close" id="prefs-close">&times;</button>
+    </div>
+
+    <div class="prefs-tabs">
+      <button class="prefs-tab prefs-tab-active" id="prefs-tab-1">Credenciais &amp; Pool</button>
+      <button class="prefs-tab" id="prefs-tab-2">Provedores &amp; Fallback</button>
+      <button class="prefs-tab" id="prefs-tab-3">Pipeline &amp; Cache</button>
+    </div>
+
+    <!-- Aba 1: Credenciais & Pool -->
+    <div class="prefs-tab-panel prefs-panel-active" id="prefs-panel-1">
+      <div class="prefs-section">
+        <h3>Chaves de API por provedor</h3>
+        <p class="prefs-hint">Insira ou atualize as chaves de API. O status é verificado automaticamente.</p>
+        <table class="prefs-table" id="prefs-api-table">
+          <thead>
+            <tr>
+              <th>Provedor</th>
+              <th>Chave (mascarada)</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="prefs-api-tbody">
+            <!-- Linhas preenchidas por JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prefs-section">
+        <h3>Pool de Chaves (múltiplas chaves por provedor)</h3>
+        <p class="prefs-hint">Adicione múltiplas chaves para um provedor. O sistema faz rotação automática.</p>
+        <div class="prefs-pool-controls">
+          <select id="prefs-pool-provider" class="prefs-select"></select>
+          <input type="text" id="prefs-pool-key" class="prefs-input" placeholder="Nova chave de API">
+          <button class="prefs-btn prefs-btn-add" id="prefs-pool-add">Adicionar chave</button>
+        </div>
+        <table class="prefs-table" id="prefs-pool-table">
+          <thead>
+            <tr>
+              <th>Provedor</th>
+              <th>Chave (mascarada)</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="prefs-pool-tbody">
+            <!-- Linhas preenchidas por JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prefs-section">
+        <h3>Teste Live (validação ao vivo)</h3>
+        <p class="prefs-hint">Valide uma chave fazendo uma chamada real de 1 token ao provedor.</p>
+        <div class="prefs-live-test">
+          <select id="prefs-live-provider" class="prefs-select"></select>
+          <input type="password" id="prefs-live-key" class="prefs-input" placeholder="Chave para testar">
+          <button class="prefs-btn prefs-btn-test" id="prefs-live-test-btn">Testar ao vivo</button>
+          <div id="prefs-live-result" class="prefs-live-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aba 2: Provedores & Fallback -->
+    <div class="prefs-tab-panel" id="prefs-panel-2">
+      <div class="prefs-section">
+        <h3>Ordem de fallback dos provedores</h3>
+        <p class="prefs-hint">Arraste para reordenar. O primeiro provedor disponível será usado.</p>
+        <div class="prefs-fallback-list" id="prefs-fallback-list">
+          <!-- Itens preenchidos por JS -->
+        </div>
+      </div>
+
+      <div class="prefs-section">
+        <h3>Provedor padrão</h3>
+        <p class="prefs-hint">Provedor usado quando nenhum fallback está disponível.</p>
+        <select id="prefs-default-provider" class="prefs-select"></select>
+      </div>
+    </div>
+
+    <!-- Aba 3: Pipeline & Cache -->
+    <div class="prefs-tab-panel" id="prefs-panel-3">
+      <div class="prefs-section">
+        <h3>Configurações gerais do pipeline</h3>
+        <div class="prefs-form">
+          <label class="prefs-label">
+            <input type="checkbox" id="prefs-recursive"> Varredura recursiva de subpastas
+          </label>
+          <label class="prefs-label">
+            <input type="radio" name="prefs-file-op" value="copy" checked> Copiar arquivos (não remover originais)
+          </label>
+          <label class="prefs-label">
+            <input type="radio" name="prefs-file-op" value="move"> Mover arquivos para a biblioteca
+          </label>
+          <label class="prefs-label">
+            Limiar de confiança:
+            <input type="range" id="prefs-confidence" min="0" max="100" value="70">
+            <span id="prefs-confidence-val">70%</span>
+          </label>
+          <label class="prefs-label">
+            Workers (paralelismo):
+            <input type="number" id="prefs-workers" min="1" max="16" value="1">
+          </label>
+          <label class="prefs-label">
+            <input type="checkbox" id="prefs-use-cache" checked> Usar cache SQLite de classificações
+          </label>
+        </div>
+      </div>
+
+      <div class="prefs-section">
+        <h3>Gerenciamento de Cache</h3>
+        <p class="prefs-hint">O cache SQLite armazena classificações já aprovadas para evitar reprocessamento.</p>
+        <div class="prefs-cache-info" id="prefs-cache-info">
+          <span class="prefs-cache-count">—</span> entradas ativas
+        </div>
+        <button class="prefs-btn prefs-btn-danger" id="prefs-cache-clear">Esvaziar cache</button>
+        <div id="prefs-cache-result" class="prefs-cache-result"></div>
+      </div>
+    </div>
+
+    <div class="prefs-footer">
+      <button class="prefs-btn prefs-btn-cancel" id="prefs-cancel">Cancelar</button>
+      <button class="prefs-btn prefs-btn-save" id="prefs-save">Salvar alterações</button>
+    </div>
+  </div>
+</div>

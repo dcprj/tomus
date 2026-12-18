@@ -1,0 +1,44 @@
+# cargo-deny — configuracao de licencas, advisories e sources
+# Regra do projeto: ZERO dependencias GPL/AGPL/LGPL/SSPL (copyleft forte).
+# Todas as dependencias devem ser de licencas permissivas (MIT/Apache/BSD/ISC/etc).
+
+[licenses]
+# Allow-list: apenas licencas permissive.
+# Regra do projeto: ZERO dependencias GPL/AGPL/LGPL/SSPL (copyleft forte).
+# Qualquer licenca fora desta lista (ex: GPL-*) e rejeitada automaticamente.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "0BSD",
+    "BSL-1.0",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "CDLA-Permissive-2.0",
+    "NCSA",
+]
+
+# Excecoes pontuais (crate -> licenca), se necessario no futuro
+exceptions = []
+
+[advisories]
+# Base de dados de vulnerabilidades (rustsec)
+db-urls = ["https://github.com/RustSec/advisory-db"]
+unmaintained = "all"
+yanked = "warn"
+
+[bans]
+# Multiplas versoes da mesma crate geram warning (nao bloqueia)
+multiple-versions = "warn"
+wildcards = "allow"
+
+[sources]
+# Repositorios de crates desconhecidos sao negados
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

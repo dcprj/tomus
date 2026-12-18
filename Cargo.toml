@@ -1,0 +1,83 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tomus-pdf",
+    "crates/tomus-ocr",
+    "crates/tomus-core",
+    "crates/tomus-storage",
+    "crates/tomus-llm",
+    "crates/tomus-pipeline",
+]
+# Future crates (not created in Phase 0):
+# "crates/tomus-pipeline",
+# "apps/tomus-desktop" (workspace separado do Tauri em apps/tomus-desktop/Cargo.toml)
+
+
+[workspace.dependencies]
+# PDF extraction and rendering
+# pdfium-render 0.9.x fornece a API Rust (Pdfium, PdfDocument, etc.).
+# pdfium-sys 0.1.x é a dependência de baixo nível (necessária pelo pdfium-render).
+# pdfium-bundled 0.2 faz o download automático de binários pré-compilados do
+# PDFium (versão 8066), evitando a necessidade de compilar a partir do fonte
+# ou ter headers do sistema instalados.
+pdfium-render = { version = "0.9", features = ["image_025"] }
+pdfium-bundled = "0.2"
+
+# OCR - ONNX Runtime + PP-OCR via ort crate (2.0 ainda em release candidate)
+# CPU-only por padrao: sem feature "cuda" (evita dependencias CUDA em maquinas sem GPU NVIDIA).
+# "download-binaries" baixa os binarios do ONNX Runtime sob demanda.
+image = "0.25"
+imageproc = "0.25"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+once_cell = "1.19"
+regex = "1.10"
+dirs = "5.0"
+toml = "0.8"
+
+# Async runtime
+
+# Error handling
+anyhow = "1.0"
+
+# Data/hora (front matter YAML, auditoria)
+chrono = "0.4"
+# Fuso horário America/Los_Angeles (meia-noite Pacifico para cooldown diário)
+chrono-tz = "0.9"
+
+# HTTP client com TLS nativo (rustls, sem OpenSSL/LibreSSL no sistema)
+reqwest = { version = "0.12", features = ["rustls-tls", "json", "gzip", "deflate"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# File system
+
+# Platform-specific
+#[cfg(target_os = "macos")]
+# objc = "0.2"  # for potential macOS-specific integrations
+
+# Testing
+#[dev-dependencies]
+# pretty_assertions = "1.4"
+# rstest = "0.18"
+# tempfile = "3"
+
+[profile.dev]
+opt-level = 1
+debug = true
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.test]
+opt-level = 2
+debug = true

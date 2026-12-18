@@ -1,0 +1,47 @@
+[package]
+name = "tomus-ocr"
+version = "2.0.0"
+edition = "2021"
+description = "Motor de OCR seletivo com trait OcrEngine plugável (ort + PP-OCRv4/v5 + image/imageproc, zero OpenCV)"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dcprj/tomus"
+authors = ["Dario Pinheiro <dario@dcprj.com>"]
+
+[dependencies]
+# Workspace dependencies
+image = { workspace = true }
+serde = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+
+# ONNX model handling
+reqwest = { version = "0.12", features = ["rustls-tls", "json"], optional = true }
+
+# PDF integration (for rendering pages to feed OCR)
+tomus-pdf = { path = "../tomus-pdf" }
+
+# Real OCR engine: PP-OCRv4/v5/v6 via ONNX Runtime, zero OpenCV (Apache-2.0)
+# auto-download: baixa modelos + dicionario PP-OCR no primeiro uso
+oar-ocr = { version = "0.11", features = ["auto-download"] }
+
+# Platform-specific native OCR backends (optional, v2.1+)
+#[cfg(target_os = "macos")]
+# vision = { version = "0.1", optional = true }  # Apple Vision framework
+
+#[cfg(target_os = "windows")]
+# windows-media-ocr = { version = "0.1", optional = true }  # Windows.Media.Ocr
+
+[features]
+default = []
+download-models = ["dep:reqwest"]
+
+[dev-dependencies]
+imageproc = { workspace = true }
+pretty_assertions = "1.4"
+tempfile = "3"
+rstest = "0.18"
+ab_glyph = "0.2"
+dirs = { workspace = true }
+# libc só em Unix (getrusage); Windows tem stub
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"

@@ -1,0 +1,111 @@
+[
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "Engenharias",
+      "area_basica": "Engenharia Civil"
+    },
+    "saida": [
+      "Engenharias",
+      "Engenharia Civil"
+    ]
+  },
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "ciências humanas",
+      "area_basica": "psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "Ciências Exatas e da Terra",
+      "area_basica": "Psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "Ciências Exatas e da Terra",
+      "area_basica": "ciencia da computacao"
+    },
+    "saida": [
+      "Ciências Exatas e da Terra",
+      "Computação"
+    ]
+  },
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "nao existe area"
+    },
+    "saida": null
+  },
+  {
+    "fn": "validate_or_repair_pair",
+    "entrada": {
+      "grande_area": "Grande Área Inexistente",
+      "area_basica": "Psicologia"
+    },
+    "saida": [
+      "Ciências Humanas",
+      "Psicologia"
+    ]
+  },
+  {
+    "fn": "canon_label",
+    "entrada": {
+      "label": "ciencias humanas"
+    },
+    "saida": "ciencias humanas"
+  },
+  {
+    "fn": "canon_label",
+    "entrada": {
+      "label": "CIÊNCIAS HUMANAS"
+    },
+    "saida": "CIÊNCIAS HUMANAS"
+  },
+  {
+    "fn": "canon_label",
+    "entrada": {
+      "label": "engenharias"
+    },
+    "saida": "engenharias"
+  },
+  {
+    "fn": "canon_label",
+    "entrada": {
+      "label": "ciencias exatas e da terra"
+    },
+    "saida": "ciencias exatas e da terra"
+  },
+  {
+    "fn": "canon_label",
+    "entrada": {
+      "label": "psicologia"
+    },
+    "saida": "psicologia"
+  }
+]

@@ -1,0 +1,183 @@
+[
+  {
+    "fn": "normalize_author_name",
+    "entrada": {
+      "name": "João Silva"
+    },
+    "saida": "Silva, João"
+  },
+  {
+    "fn": "normalize_author_name",
+    "entrada": {
+      "name": "SILVA, João"
+    },
+    "saida": "SILVA, João"
+  },
+  {
+    "fn": "normalize_author_name",
+    "entrada": {
+      "name": "Maria Souza Lima"
+    },
+    "saida": "Lima, Maria Souza"
+  },
+  {
+    "fn": "normalize_author_name",
+    "entrada": {
+      "name": "Universidade Federal de Santa Catarina"
+    },
+    "saida": "Universidade Federal de Santa Catarina"
+  },
+  {
+    "fn": "normalize_author_name",
+    "entrada": {
+      "name": "Silva"
+    },
+    "saida": "Silva"
+  },
+  {
+    "fn": "normalize_author_name",
+    "entrada": {
+      "name": ""
+    },
+    "saida": "Autor Desconhecido"
+  },
+  {
+    "fn": "normalize_authors",
+    "entrada": {
+      "authors": [
+        "João Silva",
+        "Maria Souza"
+      ]
+    },
+    "saida": [
+      "Silva, João",
+      "Souza, Maria"
+    ]
+  },
+  {
+    "fn": "normalize_authors",
+    "entrada": {
+      "authors": [
+        "Silva, J.",
+        "SANTOS, A. B."
+      ]
+    },
+    "saida": [
+      "Silva, J",
+      "SANTOS, A. B"
+    ]
+  },
+  {
+    "fn": "normalize_authors",
+    "entrada": {
+      "authors": []
+    },
+    "saida": []
+  },
+  {
+    "fn": "extract_first_author_key",
+    "entrada": {
+      "authors": [
+        "João Silva"
+      ]
+    },
+    "saida": "silva"
+  },
+  {
+    "fn": "is_institutional_author",
+    "entrada": {
+      "name": "João Silva"
+    },
+    "saida": false
+  },
+  {
+    "fn": "extract_first_author_key",
+    "entrada": {
+      "authors": [
+        "Universidade Federal de Santa Catarina"
+      ]
+    },
+    "saida": "universidade federal de santa catarina"
+  },
+  {
+    "fn": "is_institutional_author",
+    "entrada": {
+      "name": "Universidade Federal de Santa Catarina"
+    },
+    "saida": true
+  },
+  {
+    "fn": "extract_first_author_key",
+    "entrada": {
+      "authors": [
+        "Organização Mundial da Saúde"
+      ]
+    },
+    "saida": "organizacao mundial da saude"
+  },
+  {
+    "fn": "is_institutional_author",
+    "entrada": {
+      "name": "Organização Mundial da Saúde"
+    },
+    "saida": true
+  },
+  {
+    "fn": "extract_first_author_key",
+    "entrada": {
+      "authors": [
+        "Silva"
+      ]
+    },
+    "saida": "silva"
+  },
+  {
+    "fn": "is_institutional_author",
+    "entrada": {
+      "name": "Silva"
+    },
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "Introdução"
+    },
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "Capítulo 1"
+    },
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "Anexo A"
+    },
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "Prefácio"
+    },
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "Sumário"
+    },
+    "saida": false
+  },
+  {
+    "fn": "is_generic_title",
+    "entrada": {
+      "title": "O processo de conhecer em avaliação psicológica"
+    },
+    "saida": false
+  }
+]

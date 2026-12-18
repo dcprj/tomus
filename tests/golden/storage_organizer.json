@@ -1,0 +1,335 @@
+[
+  {
+    "fn": "compare_editions",
+    "entrada": {
+      "inc": {
+        "sha256": "inc00",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "can": {
+        "sha256": "can00",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "inc_internal": {
+        "year": 2020,
+        "edicao": 1,
+        "rev": 0
+      },
+      "can_internal": {
+        "year": 2020,
+        "edicao": 1,
+        "rev": 0
+      }
+    },
+    "saida": {
+      "verdict": "DUPLICATE",
+      "winner": "can"
+    }
+  },
+  {
+    "fn": "compare_editions",
+    "entrada": {
+      "inc": {
+        "sha256": "inc01",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "can": {
+        "sha256": "can01",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "inc_internal": {
+        "year": 2021,
+        "edicao": 1,
+        "rev": 0
+      },
+      "can_internal": {
+        "year": 2020,
+        "edicao": 1,
+        "rev": 0
+      }
+    },
+    "saida": {
+      "verdict": "OBSOLETE",
+      "winner": "inc"
+    }
+  },
+  {
+    "fn": "compare_editions",
+    "entrada": {
+      "inc": {
+        "sha256": "inc02",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "can": {
+        "sha256": "can02",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "inc_internal": {
+        "year": 2020,
+        "edicao": 1,
+        "rev": 0
+      },
+      "can_internal": {
+        "year": 2021,
+        "edicao": 1,
+        "rev": 0
+      }
+    },
+    "saida": {
+      "verdict": "OBSOLETE",
+      "winner": "can"
+    }
+  },
+  {
+    "fn": "compare_editions",
+    "entrada": {
+      "inc": {
+        "sha256": "inc03",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "can": {
+        "sha256": "can03",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "inc_internal": {
+        "year": 2020,
+        "edicao": 2,
+        "rev": 0
+      },
+      "can_internal": {
+        "year": 2020,
+        "edicao": 1,
+        "rev": 0
+      }
+    },
+    "saida": {
+      "verdict": "OBSOLETE",
+      "winner": "inc"
+    }
+  },
+  {
+    "fn": "compare_editions",
+    "entrada": {
+      "inc": {
+        "sha256": "inc04",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "can": {
+        "sha256": "can04",
+        "titulo": "Título de Teste",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": null,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "inc_internal": {
+        "year": 2020,
+        "edicao": 5,
+        "rev": 1
+      },
+      "can_internal": {
+        "year": 2020,
+        "edicao": 5,
+        "rev": 0
+      }
+    },
+    "saida": {
+      "verdict": "OBSOLETE",
+      "winner": "inc"
+    }
+  },
+  {
+    "fn": "is_structurally_compatible",
+    "entrada": {
+      "a_public": {
+        "sha256": "sha_a",
+        "titulo": "Título Comum",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": 2020,
+        "edicao": "1",
+        "tipo": "Livro"
+      },
+      "b_public": {
+        "sha256": "sha_b",
+        "titulo": "Título Comum",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": 2020,
+        "edicao": "1",
+        "tipo": "Livro"
+      },
+      "via_identifier": false
+    },
+    "saida": true
+  },
+  {
+    "fn": "is_structurally_compatible",
+    "entrada": {
+      "a_public": {
+        "sha256": "sha_a",
+        "titulo": "Título Comum",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": 2020,
+        "edicao": "1",
+        "tipo": "Livro"
+      },
+      "b_public": {
+        "sha256": "sha_c",
+        "titulo": "Título Comum",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": 2020,
+        "edicao": "1",
+        "tipo": "Artigo"
+      },
+      "via_identifier": false
+    },
+    "saida": true
+  },
+  {
+    "fn": "is_structurally_compatible",
+    "entrada": {
+      "a_public": {
+        "sha256": "sha_a",
+        "titulo": "Título Comum",
+        "subtitulo": "",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": 2020,
+        "edicao": "1",
+        "tipo": "Livro"
+      },
+      "b_public": {
+        "sha256": "sha_d",
+        "titulo": "Título Comum Parte 2",
+        "subtitulo": "Parte 2",
+        "autores": [
+          "Autor, Um"
+        ],
+        "ano": 2020,
+        "edicao": null,
+        "tipo": "Livro"
+      },
+      "via_identifier": false
+    },
+    "saida": false
+  },
+  {
+    "fn": "LibraryIndex.check",
+    "entrada": {
+      "sha256": "abc123def456",
+      "titulo": "Obra Canônica",
+      "source_path": "/tmp/outro/copia.pdf",
+      "camada_esperada": "L1_SHA256"
+    },
+    "saida": {
+      "verdict": "DUPLICATE",
+      "match_layer": "L1_SHA256",
+      "winner": "can"
+    }
+  },
+  {
+    "fn": "LibraryIndex.check",
+    "entrada": {
+      "sha256": "abc123def456",
+      "titulo": "Obra Canônica",
+      "source_path": "/tmp/source.pdf",
+      "mesmo_caminho": true
+    },
+    "saida": {
+      "verdict": "CANONICAL",
+      "match_layer": null,
+      "winner": null
+    }
+  },
+  {
+    "fn": "LibraryIndex.check",
+    "entrada": {
+      "sha256": "novo789",
+      "titulo": "Obra Nova",
+      "sem_identificadores": true
+    },
+    "saida": {
+      "verdict": "CANONICAL",
+      "match_layer": null,
+      "winner": null
+    }
+  }
+]

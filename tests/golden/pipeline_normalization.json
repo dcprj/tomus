@@ -1,0 +1,285 @@
+[
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Autor Desconhecido"
+        ],
+        "title": "Título de Teste",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Autor Desconhecido"
+      ],
+      "title": "Título de Teste",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Exatas e da Terra",
+        "area_basica": "Ciencia da Computacao",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Silva, João"
+        ],
+        "title": "Computação",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Exatas e da Terra",
+      "area_basica": "Computação",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Computação",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Exatas e da Terra",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Silva, João"
+        ],
+        "title": "Teste",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Teste",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Não Existe",
+        "area_basica": "Não Existe",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Autor, Um"
+        ],
+        "title": "Título",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Não Existe",
+      "area_basica": "Não Existe",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Autor, Um"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "João Silva"
+        ],
+        "title": "Título",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Silva, João"
+        ],
+        "title": "Título",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Conselho Federal de Psicologia"
+        ],
+        "title": "Resolução",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Conselho Federal de Psicologia"
+      ],
+      "title": "Resolução",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Winnicott, Donald Woods Filho"
+        ],
+        "title": "Título",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Psicanálise",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Winnicott, Donald Woods Filho"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020
+    }
+  },
+  {
+    "fn": "_apply_canonical_normalization",
+    "entrada": {
+      "classification": {
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "tipo": "Livro",
+        "authors": [
+          "Silva, João",
+          "Souza, Maria",
+          "Oliveira, Pedro"
+        ],
+        "title": "Título",
+        "subtitle": "",
+        "year": 2020
+      }
+    },
+    "saida": {
+      "grande_area": "Ciências Humanas",
+      "area_basica": "Psicologia",
+      "subarea": "Geral",
+      "especialidade": "Geral",
+      "tipo": "Livro",
+      "authors": [
+        "Silva, João",
+        "Souza, Maria",
+        "Oliveira, Pedro"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020
+    }
+  }
+]

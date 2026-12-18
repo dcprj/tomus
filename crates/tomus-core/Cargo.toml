@@ -1,0 +1,46 @@
+[package]
+name = "tomus-core"
+version = "2.0.0"
+edition = "2021"
+description = "Tomus v2.0 - Core domain: taxonomy, config, models, text utils, periodicals, prompts, scanner"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dcprj/tomus"
+authors = ["Dario Pinheiro <dario@dcprj.com>"]
+
+[dependencies]
+# SQLite (cache compativel com state.db da v1.4.3)
+rusqlite = { version = "0.31", features = ["bundled"] }
+anyhow = { workspace = true }
+dirs = { workspace = true }
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+toml = { workspace = true }
+once_cell = { workspace = true }
+regex = { workspace = true }
+sha2 = { workspace = true }
+
+# Error handling
+
+# Logging
+
+# File system
+
+# SQLite (cache será Milestone 3; incluído aqui por antecipação)
+# rusqlite = { workspace = true, features = ["bundled"], optional = true }
+
+# Platform-specific
+#[cfg(target_os = "macos")]
+# objc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+# Identifiers (tomus-pdf) validados contra as Golden Fixtures
+tomus-pdf = { path = "../tomus-pdf" }
+
+[features]
+default = []
+# Habilita suporte a SQLite quando o cache for implementado (Milestone 3)
+# sqlite = ["rusqlite"]

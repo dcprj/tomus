@@ -1,0 +1,501 @@
+[
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "café"
+    },
+    "saida": "café"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "ação"
+    },
+    "saida": "ação"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "coração"
+    },
+    "saida": "coração"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "você"
+    },
+    "saida": "você"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "Olá, Mundo!"
+    },
+    "saida": "Olá, Mundo!"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "título / com \\ proibidos : * ? \" < > |"
+    },
+    "saida": "título com proibidos"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "  espaços   extras   "
+    },
+    "saida": "espaços extras"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "ﬂoresta"
+    },
+    "saida": "floresta"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "ﬁle"
+    },
+    "saida": "file"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "Café da Manhã - Edição Especial"
+    },
+    "saida": "Café da Manhã - Edição Especial"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": ""
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": ""
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "path~/arquivo"
+    },
+    "saida": "path~arquivo"
+  },
+  {
+    "fn": "_sanitize",
+    "entrada": {
+      "value": "x^2 = 4"
+    },
+    "saida": "x^2 = 4"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título."
+    },
+    "saida": "título."
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título,,"
+    },
+    "saida": "título"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título - "
+    },
+    "saida": "título"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título /"
+    },
+    "saida": "título"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título ("
+    },
+    "saida": "título"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título |"
+    },
+    "saida": "título"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "título ; - :"
+    },
+    "saida": "título"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "sem pontuação"
+    },
+    "saida": "sem pontuação"
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": ""
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_strip_trailing_punct",
+    "entrada": {
+      "text": "a b c"
+    },
+    "saida": "a b c"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "The Psychology of Learning - A Psicologia da Aprendizagem"
+    },
+    "saida": "The Psychology of Learning"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "Psicologia da Aprendizagem - The Psychology of Learning"
+    },
+    "saida": "Psicologia da Aprendizagem"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "Introdução à Psicologia / Introduction to Psychology"
+    },
+    "saida": "Introdução à Psicologia / Introduction to Psychology"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "Memória e Esquecimento | Memory and Forgetting"
+    },
+    "saida": "Memória e Esquecimento"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "curto - traduzido"
+    },
+    "saida": "curto - traduzido"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "sem separador bilinguês aqui"
+    },
+    "saida": "sem separador bilinguês aqui"
+  },
+  {
+    "fn": "_strip_redundant_bilingual",
+    "entrada": {
+      "text": "A - B"
+    },
+    "saida": "A - B"
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "título bem curto",
+      "max_bytes": 100
+    },
+    "saida": "título bem curto"
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "esta é uma palavra bem longa que excede o orçamento de bytes",
+      "max_bytes": 30
+    },
+    "saida": "esta é uma palavra bem longa"
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "palavraúnica",
+      "max_bytes": 5
+    },
+    "saida": "palav"
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "",
+      "max_bytes": 10
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "café ação coração",
+      "max_bytes": 20
+    },
+    "saida": "café ação"
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "a",
+      "max_bytes": 0
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_truncate_word_boundary",
+    "entrada": {
+      "text": "unicode test café ação",
+      "max_bytes": 15
+    },
+    "saida": "unicode test"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Winnicott, Donald Woods"
+      ],
+      "title": "O processo de conhecer em avaliação psicológica",
+      "subtitle": "",
+      "year": 1971
+    },
+    "saida": "Winnicott, Donald Woods - O processo de conhecer em avaliação psicológica - 1971.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Silva, João",
+        "Souza, Maria"
+      ],
+      "title": "Psicologia Clínica",
+      "subtitle": "Teoria e Prática",
+      "year": 2020
+    },
+    "saida": "Silva; Souza - Psicologia Clínica - Teoria e Prática - 2020.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Autor Um",
+        "Autor Dois",
+        "Autor Tres",
+        "Autor Quatro"
+      ],
+      "title": "Livro Múltiplos Autores",
+      "subtitle": "Subtítulo bem longo",
+      "year": null
+    },
+    "saida": "Autor Um et al. - Livro Múltiplos Autores - Subtítulo bem longo - s.d..pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Autor Desconhecido"
+      ],
+      "title": "Sem Título",
+      "subtitle": "",
+      "year": null
+    },
+    "saida": "Autor Desconhecido - Sem Título - s.d..pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "CFP"
+      ],
+      "title": "Resolução",
+      "subtitle": "",
+      "year": 2015
+    },
+    "saida": "CFP - Resolução - 2015.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Título com / caracteres : proibidos * ? \" < > | \\",
+      "subtitle": "",
+      "year": 2021
+    },
+    "saida": "Silva, João - Título com caracteres proibidos - 2021.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Título muito longo que precisa ser truncado em fronteira de palavra para caber no limite de bytes",
+      "subtitle": "Subtítulo também longo que vai ser cortado primeiro",
+      "year": 2023
+    },
+    "saida": "Silva, João - Título muito longo que precisa ser truncado em fronteira de palavra para caber no limite de bytes - Subtítulo também longo que vai ser cortado primeiro - 2023.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Autor Com Nome Muito Longo Que Precisa Ser Truncado Também"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020
+    },
+    "saida": "Autor Com Nome Muito Longo Que Precisa Ser Truncado Também - Título - 2020.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020,
+      "ext": ".pdf",
+      "dest_dir": "/mnt/dados/tomus/biblioteca",
+      "max_full_path_chars": 245
+    },
+    "saida": "Silva, João - Título - 2020.pdf"
+  },
+  {
+    "fn": "format_academic_filename",
+    "entrada": {
+      "authors": [
+        "Silva, João"
+      ],
+      "title": "Título",
+      "subtitle": "",
+      "year": 2020,
+      "ext": ".pdf",
+      "dest_dir": "C:\\Users\\dario\\Documents\\Tomus\\Biblioteca",
+      "max_full_path_chars": 245
+    },
+    "saida": "Silva, João - Título - 2020.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Micro Sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": null,
+      "number": null
+    },
+    "saida": "Micro Sistemas - 1986-07.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "micro sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": "5",
+      "number": "58"
+    },
+    "saida": "Micro Sistemas - 1986-07 - v005 - n0058.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Revista de Psicologia",
+      "year": 2020,
+      "month": 3,
+      "volume": "VIII",
+      "number": "12",
+      "issue_designation": "Edição Especial"
+    },
+    "saida": "Revista de Psicologia - 2020-03 - v008 - n0012 - Edição Especial.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Revista Científica",
+      "year": null,
+      "month": null,
+      "volume": null,
+      "number": null
+    },
+    "saida": "Revista Científica - s.d..pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Micro Sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": null,
+      "number": "58",
+      "supplement": "supl-01"
+    },
+    "saida": "Micro Sistemas - 1986-07 - n0058 - supl-01.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Revista Longo Nome de Periódico Que Precisa Ser Abreviado Para Caber no Limite",
+      "year": 1986,
+      "month": 7,
+      "volume": "5",
+      "number": "58",
+      "sha": "abcdef1234567890"
+    },
+    "saida": "Revista Longo Nome de Periódico Que Precisa Ser Abreviado Para Caber no Limite - 1986-07 - v005 - n0058.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Revista de Psicologia",
+      "year": 1986,
+      "month": 7,
+      "year_end": 1986,
+      "month_end": 8,
+      "volume": "V",
+      "number": "52/53"
+    },
+    "saida": "Revista de Psicologia - 1986-07_a_1986-08 - v005 - n0052-0053.pdf"
+  },
+  {
+    "fn": "format_periodical_filename",
+    "entrada": {
+      "journal": "Micro Sistemas",
+      "year": 1986,
+      "month": 7,
+      "volume": null,
+      "number": null,
+      "ext": ".pdf",
+      "dest_dir": "/mnt/dados/tomus/revistas",
+      "max_full_path_chars": 245
+    },
+    "saida": "Micro Sistemas - 1986-07.pdf"
+  }
+]

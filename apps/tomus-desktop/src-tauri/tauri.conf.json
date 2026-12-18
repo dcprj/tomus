@@ -1,0 +1,40 @@
+{
+  "$schema": "https://tauri.app/json/tauri.conf.json",
+  "productName": "Tomus",
+  "version": "2.0.0",
+  "identifier": "br.tomus.desktop",
+  "app": {
+    "windows": [
+      {
+        "title": "Tomus"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';"
+    }
+  },
+  "build": {
+    "frontendDist": "../ui",
+    "devUrl": "http://localhost:1420"
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/Tomus.icns"
+    ],
+    "externalBin": [
+      "resources/libpdfium.dylib"
+    ],
+    "resources": [
+      "resources/libpdfium.dylib",
+      "resources/ppocr/pp-ocrv6_small_det.onnx",
+      "resources/ppocr/pp-ocrv6_small_rec.onnx",
+      "resources/ppocr/ppocrv6_dict.txt"
+    ],
+    "copyright": "Copyright (c) 2026 Tomus",
+    "category": "Productivity",
+    "shortDescription": "Organizador acadêmico de PDFs",
+    "longDescription": "Tomus v2.0 — Organizador de biblioteca acadêmica"
+  }
+}

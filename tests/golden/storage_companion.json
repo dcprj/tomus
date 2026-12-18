@@ -1,0 +1,366 @@
+[
+  {
+    "fn": "generate_companion_markdown",
+    "entrada": {
+      "destination_path": "/tmp/target/Livro/Outros/documento - 2020.pdf",
+      "source_path": "/tmp/source/documento.pdf",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "classification": {
+        "titulo": "O processo de conhecer em avaliação psicológica",
+        "subtitulo": "Teoria e prática",
+        "autores": [
+          "Winnicott, Donald Woods"
+        ],
+        "ano": 1971,
+        "editora": "Editora ABC",
+        "cidade": "São Paulo",
+        "edicao": "2",
+        "tipo": "Livro",
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "Psicologia Clínica",
+        "especialidade": "Avaliação Psicológica",
+        "doi": "10.1037/arc0000014",
+        "isbn": "978-85-363-1234-7",
+        "paginas_pdf": 150,
+        "confidence_score": 0.92,
+        "used_ocr": false
+      },
+      "used_ocr": false,
+      "usuario_responsavel": "local"
+    },
+    "saida": "---\nstatus: 'organizado'\nauditoria:\n  status_atual: 'organizado'\n  historico:\n    - {\n        de: '',\n        para: 'organizado',\n        data: '2026-12-14 16:36:35',\n        motivo: ''\n    }\n  usuario_responsavel: 'local'\n  data_ultima_alteracao: '2026-12-14 16:36:35'\ntitulo: 'O processo de conhecer em avaliação psicológica'\nsubtitulo: 'Teoria e prática'\nano: 1971\neditora: 'Editora ABC'\ncidade: 'São Paulo'\nedicao: '2'\npaginas_pdf: 150\ndoi: '10.1037/arc0000014'\nisbn: '978-85-363-1234-7'\ngrande_area: 'Ciências Humanas'\narea_basica: 'Psicologia'\nsubarea: 'Psicologia Clínica'\nespecialidade: 'Avaliação Psicológica'\ntipo: 'Livro'\nsha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nindice_confianca: 0.92\nutilizou_ocr: false\narquivo_origem: 'documento.pdf'\norganizado_em: '2026-12-14 16:36:35'\n---\n\n# O processo de conhecer em avaliação psicológica\n\n## Referência Bibliográfica (ABNT NBR 6023)\n\n**O processo de conhecer em avaliação psicológica**: Teoria e prática. 2. São Paulo: Editora ABC, 1971. Disponível em: https://doi.org/10.1037/arc0000014. ISBN 978-85-363-1234-7.\n\n## Metadados do Arquivo\n\n- **Área Temática:** Ciências Humanas / Psicologia / Psicologia Clínica / Avaliação Psicológica\n- **Tipo de Documento:** Livro\n- **Editora / Publicador:** Editora ABC\n- **Local de Publicação:** São Paulo\n- **Edição:** 2\n- **Páginas do PDF:** 150\n- **DOI:** https://doi.org/10.1037/arc0000014\n- **ISBN:** 978-85-363-1234-7\n- **Arquivo Original:** documento.pdf\n- **SHA-256:** aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n- **Organizado em:** 14/12/2026 às 16:36:35\n"
+  },
+  {
+    "fn": "generate_companion_markdown",
+    "entrada": {
+      "destination_path": "/tmp/target/Livro/Outros/documento - 2020.pdf",
+      "source_path": "/tmp/source/documento.pdf",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "classification": {
+        "titulo": "Artigo sobre memória",
+        "autores": [
+          "Silva, João",
+          "Souza, Maria"
+        ],
+        "ano": 2020,
+        "periodico": "Revista de Psicologia",
+        "volume": "10",
+        "numero": "2",
+        "paginas": "45-60",
+        "tipo": "Artigo",
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "doi": "10.1590/1980-53148425",
+        "paginas_pdf": 16,
+        "confidence_score": 0.88,
+        "used_ocr": true
+      },
+      "used_ocr": true
+    },
+    "saida": "---\nstatus: 'organizado'\nauditoria:\n  status_atual: 'organizado'\n  historico:\n    - {\n        de: '',\n        para: 'organizado',\n        data: '2026-12-14 16:36:35',\n        motivo: ''\n    }\n  usuario_responsavel: 'local'\n  data_ultima_alteracao: '2026-12-14 16:36:35'\ntitulo: 'Artigo sobre memória'\nano: 2020\nperiodico: 'Revista de Psicologia'\nvolume: '10'\nnumero: '2'\npaginas: '45-60'\npaginas_pdf: 16\ndoi: '10.1590/1980-53148425'\ngrande_area: 'Ciências Humanas'\narea_basica: 'Psicologia'\nsubarea: ''\nespecialidade: ''\ntipo: 'Artigo'\nsha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nindice_confianca: 0.88\nutilizou_ocr: true\narquivo_origem: 'documento.pdf'\norganizado_em: '2026-12-14 16:36:35'\n---\n\n# Artigo sobre memória\n\n## Referência Bibliográfica (ABNT NBR 6023)\n\nARTIGO sobre memória. **Revista de Psicologia**, v. 10, n. 2, p. 45-60, 2020. Disponível em: https://doi.org/10.1590/1980-53148425.\n\n## Metadados do Arquivo\n\n- **Área Temática:** Ciências Humanas / Psicologia /  / \n- **Tipo de Documento:** Artigo\n- **Periódico / Revista:** Revista de Psicologia\n- **Volume / Fascículo:** v. 10, n. 2\n- **Páginas:** 45-60\n- **Páginas do PDF:** 16\n- **DOI:** https://doi.org/10.1590/1980-53148425\n- **Arquivo Original:** documento.pdf\n- **SHA-256:** aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n- **Organizado em:** 14/12/2026 às 16:36:35\n"
+  },
+  {
+    "fn": "generate_companion_markdown",
+    "entrada": {
+      "destination_path": "/tmp/target/Livro/Outros/documento - 2020.pdf",
+      "source_path": "/tmp/source/documento.pdf",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "classification": {
+        "titulo": "Micro Sistemas",
+        "periodico": "Micro Sistemas",
+        "ano": 1986,
+        "mes": 7,
+        "volume": "5",
+        "numero": "58",
+        "tipo": "Revista",
+        "grande_area": "Ciências Exatas",
+        "area_basica": "Ciência da Computação",
+        "subarea": "",
+        "especialidade": "",
+        "paginas_pdf": 40,
+        "confidence_score": 0.95,
+        "used_ocr": false
+      },
+      "used_ocr": false
+    },
+    "saida": "---\nstatus: 'organizado'\nauditoria:\n  status_atual: 'organizado'\n  historico:\n    - {\n        de: '',\n        para: 'organizado',\n        data: '2026-12-14 16:36:35',\n        motivo: ''\n    }\n  usuario_responsavel: 'local'\n  data_ultima_alteracao: '2026-12-14 16:36:35'\ntitulo: 'Micro Sistemas'\nano: 1986\nperiodico: 'Micro Sistemas'\nvolume: '5'\nnumero: '58'\npaginas_pdf: 40\ngrande_area: 'Ciências Exatas'\narea_basica: 'Ciência da Computação'\nsubarea: ''\nespecialidade: ''\ntipo: 'Revista'\nsha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nindice_confianca: 0.95\nutilizou_ocr: false\narquivo_origem: 'documento.pdf'\norganizado_em: '2026-12-14 16:36:35'\n---\n\n# Micro Sistemas\n\n## Referência Bibliográfica (ABNT NBR 6023)\n\n**MICRO SISTEMAS**. v. 5, n. 58, 1986.\n\n## Metadados do Arquivo\n\n- **Área Temática:** Ciências Exatas / Ciência da Computação /  / \n- **Tipo de Documento:** Revista\n- **Periódico / Revista:** Micro Sistemas\n- **Volume / Fascículo:** v. 5, n. 58\n- **Páginas do PDF:** 40\n- **Arquivo Original:** documento.pdf\n- **SHA-256:** aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n- **Organizado em:** 14/12/2026 às 16:36:35\n"
+  },
+  {
+    "fn": "format_abnt_authors",
+    "entrada": {
+      "authors": [
+        "Silva, João"
+      ]
+    },
+    "saida": "SILVA, João."
+  },
+  {
+    "fn": "format_abnt_authors",
+    "entrada": {
+      "authors": [
+        "Silva, João",
+        "Souza, Maria"
+      ]
+    },
+    "saida": "SILVA, João; SOUZA, Maria."
+  },
+  {
+    "fn": "format_abnt_authors",
+    "entrada": {
+      "authors": [
+        "Silva, João",
+        "Souza, Maria",
+        "Oliveira, Pedro"
+      ]
+    },
+    "saida": "SILVA, João; SOUZA, Maria; OLIVEIRA, Pedro."
+  },
+  {
+    "fn": "format_abnt_authors",
+    "entrada": {
+      "authors": [
+        "Silva, João",
+        "Souza, Maria",
+        "Oliveira, Pedro",
+        "Costa, Ana"
+      ]
+    },
+    "saida": "SILVA, João et al."
+  },
+  {
+    "fn": "format_abnt_authors",
+    "entrada": {
+      "authors": []
+    },
+    "saida": ""
+  },
+  {
+    "fn": "format_abnt_author",
+    "entrada": {
+      "author": "Márcio Borges Moreira"
+    },
+    "saida": "MOREIRA, Márcio Borges"
+  },
+  {
+    "fn": "format_abnt_author",
+    "entrada": {
+      "author": "Moreira, M. B."
+    },
+    "saida": "MOREIRA, M. B."
+  },
+  {
+    "fn": "format_abnt_author",
+    "entrada": {
+      "author": "Conselho Federal de Psicologia"
+    },
+    "saida": "CONSELHO FEDERAL DE PSICOLOGIA"
+  },
+  {
+    "fn": "format_abnt_author",
+    "entrada": {
+      "author": "CFP"
+    },
+    "saida": "CFP"
+  },
+  {
+    "fn": "_sobrenome_maiusculo",
+    "entrada": {
+      "autor": "Silva, João"
+    },
+    "saida": "SILVA, João"
+  },
+  {
+    "fn": "_sobrenome_maiusculo",
+    "entrada": {
+      "autor": "João Silva"
+    },
+    "saida": "SILVA, João"
+  },
+  {
+    "fn": "_sobrenome_maiusculo",
+    "entrada": {
+      "autor": "Conselho Federal de Psicologia"
+    },
+    "saida": "CONSELHO FEDERAL DE PSICOLOGIA"
+  },
+  {
+    "fn": "_sobrenome_maiusculo",
+    "entrada": {
+      "autor": ""
+    },
+    "saida": ""
+  },
+  {
+    "fn": "_auditoria_bloco",
+    "entrada": {
+      "status_atual": "organizado",
+      "transicoes": [
+        {
+          "de": "",
+          "para": "organizado",
+          "data": "2026-12-14 10:00:00",
+          "motivo": ""
+        }
+      ],
+      "usuario_responsavel": "local",
+      "data_ultima_alteracao": "2026-12-14 10:00:00"
+    },
+    "saida": [
+      "auditoria:",
+      "  status_atual: 'organizado'",
+      "  historico:",
+      "    - {",
+      "        de: '',",
+      "        para: 'organizado',",
+      "        data: '2026-12-14 10:00:00',",
+      "        motivo: ''",
+      "    }",
+      "  usuario_responsavel: 'local'",
+      "  data_ultima_alteracao: '2026-12-14 10:00:00'"
+    ]
+  },
+  {
+    "fn": "generate_manual_review_companion_markdown",
+    "entrada": {
+      "destination_path": "/tmp/target/Livro/Outros/documento - 2020.pdf",
+      "source_path": "/tmp/source/documento.pdf",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "motivo": "confiança abaixo do limiar",
+      "classificacao": {
+        "titulo": "O processo de conhecer em avaliação psicológica",
+        "subtitulo": "Teoria e prática",
+        "autores": [
+          "Winnicott, Donald Woods"
+        ],
+        "ano": 1971,
+        "editora": "Editora ABC",
+        "cidade": "São Paulo",
+        "edicao": "2",
+        "tipo": "Livro",
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "Psicologia Clínica",
+        "especialidade": "Avaliação Psicológica",
+        "doi": "10.1037/arc0000014",
+        "isbn": "978-85-363-1234-7",
+        "paginas_pdf": 150,
+        "confidence_score": 0.92,
+        "used_ocr": false
+      },
+      "usuario_responsavel": "local"
+    },
+    "saida": "---\nstatus: 'revisao_manual'\nmotivo: 'confiança abaixo do limiar'\narquivo_origem: 'documento.pdf'\nsha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ndestino_arvore: null\ndetectado_em: '2026-12-14 16:36:35'\nauditoria:\n  status_atual: 'revisao_manual'\n  historico:\n    - {\n        de: '',\n        para: 'revisao_manual',\n        data: '2026-12-14 16:36:35',\n        motivo: 'confiança abaixo do limiar'\n    }\n  usuario_responsavel: 'local'\n  data_ultima_alteracao: '2026-12-14 16:36:35'\ntitulo: 'O processo de conhecer em avaliação psicológica'\nautores:\n  - 'Winnicott, Donald Woods'\nano: 1971\ntipo: 'Livro'\ngrande_area: 'Ciências Humanas'\narea_basica: 'Psicologia'\nsubarea: 'Psicologia Clínica'\nespecialidade: 'Avaliação Psicológica'\n---\n\n# O processo de conhecer em avaliação psicológica\n\n## Item em Revisao Manual\n\n- **Motivo da revisao:** confiança abaixo do limiar\n- **Detectado em:** 2026-12-14 16:36:35\n- **Arquivo original:** documento.pdf\n- **SHA-256:** aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nEste arquivo aguarda revisao manual. Quando a classificacao estiver completa, use a acao de promocao para mover o item para a arvore definitiva.\n\n"
+  },
+  {
+    "fn": "generate_duplicate_companion_markdown",
+    "entrada": {
+      "duplicate_source": "/tmp/source/documento.pdf",
+      "canonical_dest": "/tmp/target/Livro/Outros/documento - 2020.pdf",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "match_layer": "L1_SHA256",
+      "target_dir": "/tmp/target"
+    },
+    "saida": "---\nstatus: 'duplicata'\nauditoria:\n  status_atual: 'duplicata'\n  historico:\n    - {\n        de: '',\n        para: 'duplicata',\n        data: '2026-12-14 16:36:35',\n        motivo: 'Duplicata detectada na mesma edicao'\n    }\n  usuario_responsavel: 'local'\n  data_ultima_alteracao: '2026-12-14 16:36:35'\ncamada_deteccao: 'L1_SHA256'\narquivo_origem: 'documento.pdf'\nsha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ncaminho_canonico: 'Livro/Outros/documento - 2020.pdf'\ndetectado_em: '2026-12-14 16:36:35'\n---\n\n# documento.pdf\n\n## Arquivo Duplicado Detectado\n\n- **Detectado em:** 14/12/2026 às 16:36:35\n- **Camada de detecção:** L1_SHA256\n\nEste arquivo é uma **duplicata da mesma edição** de uma obra já organizada na árvore temática. Por não haver conteúdo ou edição mais recente, foi mantido apenas o exemplar canônico.\n\n### Informações da Duplicata\n\n- **Arquivo duplicado:** documento.pdf\n- **SHA-256:** aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n- **Detectado em:** 2026-12-14 16:36:35\n\n### Obra Canônica\n\n- **PDF canônico:** Livro/Outros/documento - 2020.pdf\n- **Companheiro canônico:** Livro/Outros/documento - 2020.md\n\n> Apenas a cópia canônica foi mantida na árvore temática.\n"
+  },
+  {
+    "fn": "generate_obsolete_companion_markdown",
+    "entrada": {
+      "obsolete_source": "/tmp/source/documento.pdf",
+      "canonical_dest": "/tmp/target/Livro/Outros/documento - 2020.pdf",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "match_layer": "L2_IDENTIFIER",
+      "obsolete_info": {
+        "titulo": "Livro Antigo",
+        "ano": 2010,
+        "edicao": "1"
+      },
+      "canonical_info": {
+        "titulo": "Livro Novo",
+        "ano": 2020,
+        "edicao": "2"
+      },
+      "replaced_existing": true,
+      "target_dir": "/tmp/target"
+    },
+    "saida": "---\nstatus: 'obsoleto'\nauditoria:\n  status_atual: 'obsoleto'\n  historico:\n    - {\n        de: '',\n        para: 'obsoleto',\n        data: '2026-12-14 16:36:35',\n        motivo: 'Edicao superada arquivada em obsoletos'\n    }\n  usuario_responsavel: 'local'\n  data_ultima_alteracao: '2026-12-14 16:36:35'\ncamada_deteccao: 'L2_IDENTIFICADOR'\nsubstituiu_existente: true\narquivo_origem: 'documento.pdf'\ntitulo: 'Livro Antigo'\nano_obsoleto: 2010\nedicao_obsoleta: '1'\nano_canonico: 2020\nedicao_canonica: '2'\nsha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ncaminho_canonico: 'Livro/Outros/documento - 2020.pdf'\ndetectado_em: '2026-12-14 16:36:35'\n---\n\n# documento.pdf\n\n## Edição Obsoleta Arquivada\n\n- **Detectado em:** 14/12/2026 às 16:36:35\n- **Camada de detecção:** L2_IDENTIFICADOR\n- **Substituiu exemplar anteriormente na árvore:** Sim\n\nEsta edição foi superada por uma edição/ano mais recente da mesma obra. A edição mais recente permanece ativa na árvore temática e este exemplar foi preservado em `obsoletos/`.\n\n### Edição Superada (Obsoleta)\n\n- **Arquivo:** documento.pdf\n- **Ano / Edição:** 2010 / 1\n- **SHA-256:** aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\n### Edição Canônica Ativa (Mais Recente)\n\n- **Ano / Edição:** 2020 / 2\n- **PDF canônico:** Livro/Outros/documento - 2020.pdf\n- **Companheiro canônico:** Livro/Outros/documento - 2020.md\n"
+  },
+  {
+    "fn": "format_abnt_reference",
+    "entrada": {
+      "classification": {
+        "titulo": "O processo de conhecer em avaliação psicológica",
+        "subtitulo": "Teoria e prática",
+        "autores": [
+          "Winnicott, Donald Woods"
+        ],
+        "ano": 1971,
+        "editora": "Editora ABC",
+        "cidade": "São Paulo",
+        "edicao": "2",
+        "tipo": "Livro",
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "Psicologia Clínica",
+        "especialidade": "Avaliação Psicológica",
+        "doi": "10.1037/arc0000014",
+        "isbn": "978-85-363-1234-7",
+        "paginas_pdf": 150,
+        "confidence_score": 0.92,
+        "used_ocr": false
+      }
+    },
+    "saida": "**O processo de conhecer em avaliação psicológica**: Teoria e prática. 2. São Paulo: Editora ABC, 1971. Disponível em: https://doi.org/10.1037/arc0000014. ISBN 978-85-363-1234-7."
+  },
+  {
+    "fn": "format_abnt_reference",
+    "entrada": {
+      "classification": {
+        "titulo": "Artigo sobre memória",
+        "autores": [
+          "Silva, João",
+          "Souza, Maria"
+        ],
+        "ano": 2020,
+        "periodico": "Revista de Psicologia",
+        "volume": "10",
+        "numero": "2",
+        "paginas": "45-60",
+        "tipo": "Artigo",
+        "grande_area": "Ciências Humanas",
+        "area_basica": "Psicologia",
+        "subarea": "",
+        "especialidade": "",
+        "doi": "10.1590/1980-53148425",
+        "paginas_pdf": 16,
+        "confidence_score": 0.88,
+        "used_ocr": true
+      }
+    },
+    "saida": "ARTIGO sobre memória. **Revista de Psicologia**, v. 10, n. 2, p. 45-60, 2020. Disponível em: https://doi.org/10.1590/1980-53148425."
+  },
+  {
+    "fn": "format_abnt_reference",
+    "entrada": {
+      "classification": {
+        "titulo": "Micro Sistemas",
+        "periodico": "Micro Sistemas",
+        "ano": 1986,
+        "mes": 7,
+        "volume": "5",
+        "numero": "58",
+        "tipo": "Revista",
+        "grande_area": "Ciências Exatas",
+        "area_basica": "Ciência da Computação",
+        "subarea": "",
+        "especialidade": "",
+        "paginas_pdf": 40,
+        "confidence_score": 0.95,
+        "used_ocr": false
+      }
+    },
+    "saida": "**MICRO SISTEMAS**. v. 5, n. 58, 1986."
+  }
+]

@@ -1,0 +1,189 @@
+[
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "gemini_api_key",
+      "key_token": "AIzaSyABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "gemini_api_key",
+      "key_token": "AQ.ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "gemini_api_key",
+      "key_token": "chave_invalida"
+    },
+    "saida": {
+      "valido": false,
+      "mensagem_erro": "Formato inválido: deve começar com 'AIzaSy' ou 'AQ.'"
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "groq_api_key",
+      "key_token": "gsk_ABCDEFGHIJKLMNOPQRSTUVWXYZ12345"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "groq_api_key",
+      "key_token": "chave_invalida"
+    },
+    "saida": {
+      "valido": false,
+      "mensagem_erro": "Formato inválido: deve começar com 'gsk_'"
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "nvidia_api_key",
+      "key_token": "nvapi-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "nvidia_api_key",
+      "key_token": "chave_invalida"
+    },
+    "saida": {
+      "valido": false,
+      "mensagem_erro": "Formato inválido: deve começar com 'nvapi-'"
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "deepseek_api_key",
+      "key_token": "sk-ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "claude_api_key",
+      "key_token": "sk-ant-ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "google_books_api_key",
+      "key_token": "AIzaSyABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "openalex_polite_email",
+      "key_token": "usuario@universidade.br"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "openalex_polite_email",
+      "key_token": "nao-e-um-email"
+    },
+    "saida": {
+      "valido": false,
+      "mensagem_erro": "E-mail inválido"
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "openalex_api_key",
+      "key_token": "qualquercoisa12345678"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_syntax",
+    "entrada": {
+      "field_or_provider": "",
+      "key_token": ""
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_format",
+    "entrada": {
+      "field_or_provider": "gemini_api_key",
+      "value": "AIzaSyABCDEFGHIJKLMNOPQRSTUVWXYZ,AIzaSyZZZZZZZZZZZZZZZZZZZZ"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  },
+  {
+    "fn": "validate_key_format",
+    "entrada": {
+      "field_or_provider": "groq_api_key",
+      "value": "chave_invalida,gsk_VALIDE1234567890"
+    },
+    "saida": {
+      "valido": false,
+      "mensagem_erro": "Chave 1: Formato inválido: deve começar com 'gsk_'"
+    }
+  },
+  {
+    "fn": "validate_key_format",
+    "entrada": {
+      "field_or_provider": "openalex_polite_email",
+      "value": "a@b.com, c@d.com"
+    },
+    "saida": {
+      "valido": true,
+      "mensagem_erro": ""
+    }
+  }
+]
