@@ -5,8 +5,8 @@
 use serde::Deserialize;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
-use tauri::{Emitter, State};
+use std::sync::{Arc, Mutex};
+use tauri::{Emitter, Manager, State};
 
 use tomus_core::config::AppConfig;
 use tomus_pipeline::{run_pipeline, CancellationToken};
@@ -23,6 +23,10 @@ pub struct AppState {
     pub source_dir: Mutex<String>,
     pub target_dir: Mutex<String>,
     pub cancel_token: Mutex<Option<CancellationToken>>,
+    /// Diretorio de modelos PP-OCRv6 empacotados no bundle do app Tauri
+    /// (`resource_dir/resources/ppocr`), injetado no engine de OCR para
+    /// execucao offline-first. `None` quando nao ha modelos locais.
+    pub models_dir: Mutex<Option<PathBuf>>,
 }
 
 impl AppState {
@@ -32,6 +36,7 @@ impl AppState {
             source_dir: Mutex::new(String::new()),
             target_dir: Mutex::new(String::new()),
             cancel_token: Mutex::new(None),
+            models_dir: Mutex::new(None),
         }
     }
 }
@@ -197,6 +202,34 @@ pub fn start_organize(
     let cancel_token = CancellationToken::new();
     *state.cancel_token.lock().unwrap() = Some(cancel_token.clone());
 
+    // Resolve o diretorio de modelos PP-OCRv6 empacotados no bundle do app
+    // Tauri (`resource_dir/resources/ppocr`). Habilita OCR apenas quando o
+    // bundle esta completo (offline-first): nao dispara download sob demanda
+    // se os modelos nao estiverem locais.
+    let models_dir = window
+        .app_handle()
+        .path()
+        .resource_dir()
+        .ok()
+        .map(|d| d.join("resources/ppocr"));
+    let ocr_complete = models_dir
+        .as_ref()
+        .is_some_and(|d| tomus_ocr::onnx_backend::OnnxOcrEngine::models_complete(d));
+
+    let mut ocr: Option<Arc<tomus_ocr::OcrProcessor>> = None;
+    if ocr_complete {
+        let dir = models_dir.clone().expect("ja verificado acima");
+        if let Ok(mut processor) =
+            tomus_ocr::create_onnx_processor_with_models_dir(tomus_ocr::OcrConfig::default(), dir)
+        {
+            if processor.initialize().is_ok() {
+                ocr = Some(Arc::new(processor));
+            }
+        }
+    }
+    // Persiste o diretorio de modelos no estado (disponível a outros comandos).
+    *state.models_dir.lock().unwrap() = models_dir;
+
     let window_clone = window.clone();
     let state_config = config;
 
@@ -246,7 +279,7 @@ pub fn start_organize(
             &target,
             &state_config,
             classifier,
-            None, // ocr
+            ocr.clone(), // ocr (habilitado apenas com modelos locais do bundle)
             None, // extrator
             None, // cache
             None, // organizer
