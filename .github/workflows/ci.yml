@@ -161,10 +161,86 @@ jobs:
         run: |
           pytest tests/ -m "not slow" -q
 
+  test-macos-rust:
+    name: Testes Rust (macOS)
+    needs: changes
+    if: needs.changes.outputs.code_changed == 'true'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar toolchain Rust
+        uses: actions/setup-rust@11e790e02900feef9a0ce03943199c9d1256b259 # v1
+        with:
+          toolchain: stable
+
+      - name: Cache de build Rust
+        uses: actions/cache@5a4ec4a2e469b08561944c1772de46e3b0e07e1e # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Executar cargo test (workspace raiz)
+        run: cargo test --workspace
+
+      - name: Executar cargo clippy (workspace raiz)
+        run: cargo clippy --workspace -- -D warnings
+
+      - name: Instalar cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: Executar cargo deny (licenses)
+        run: cargo deny check licenses
+
+  test-windows-rust:
+    name: Testes Rust (Windows)
+    needs: changes
+    if: needs.changes.outputs.code_changed == 'true'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar toolchain Rust
+        uses: actions/setup-rust@11e790e02900feef9a0ce03943199c9d1256b259 # v1
+        with:
+          toolchain: stable
+
+      - name: Cache de build Rust
+        uses: actions/cache@5a4ec4a2e469b08561944c1772de46e3b0e07e1e # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Executar cargo test (workspace raiz)
+        run: cargo test --workspace
+
+      - name: Executar cargo clippy (workspace raiz)
+        run: cargo clippy --workspace -- -D warnings
+
+      - name: Instalar cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: Executar cargo deny (licenses)
+        run: cargo deny check licenses
+
   ci-gate:
     name: CI Gate
     runs-on: ubuntu-latest
-    needs: [changes, lint, secrets, build-macos, build-windows]
+    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust, test-windows-rust]
     if: always()
     steps:
       - name: Avaliar gate de CI
@@ -173,8 +249,10 @@ jobs:
           CODE_CHANGED="${{ needs.changes.outputs.code_changed }}"
           MACOS_STATUS="${{ needs.build-macos.result }}"
           WINDOWS_STATUS="${{ needs.build-windows.result }}"
+          MACOS_RUST_STATUS="${{ needs.test-macos-rust.result }}"
+          WINDOWS_RUST_STATUS="${{ needs.test-windows-rust.result }}"
           SECRETS_STATUS="${{ needs.secrets.result }}"
-          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS secrets=$SECRETS_STATUS"
+          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS windows-rust=$WINDOWS_RUST_STATUS secrets=$SECRETS_STATUS"
           if [ "$LINT_STATUS" != "success" ]; then
             echo "::error::lint job nao obteve sucesso ($LINT_STATUS)"
             exit 1
@@ -190,6 +268,14 @@ jobs:
             fi
             if [ "$WINDOWS_STATUS" != "success" ]; then
               echo "::error::build-windows nao obteve sucesso ($WINDOWS_STATUS)"
+              exit 1
+            fi
+            if [ "$MACOS_RUST_STATUS" != "success" ]; then
+              echo "::error::test-macos-rust nao obteve sucesso ($MACOS_RUST_STATUS)"
+              exit 1
+            fi
+            if [ "$WINDOWS_RUST_STATUS" != "success" ]; then
+              echo "::error::test-windows-rust nao obteve sucesso ($WINDOWS_RUST_STATUS)"
               exit 1
             fi
           fi
