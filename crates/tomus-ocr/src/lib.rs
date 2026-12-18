@@ -14,7 +14,7 @@ pub mod layout;
 pub mod onnx_backend;
 
 use anyhow::Result;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tomus_pdf::PdfExtractor;
 
 /// Configuração do motor de OCR
@@ -304,6 +304,19 @@ impl OcrProcessor {
 /// Função de conveniência para criar processor com engine ONNX (padrão)
 pub fn create_onnx_processor(config: OcrConfig) -> Result<OcrProcessor> {
     let engine = onnx_backend::OnnxOcrEngine::new()?;
+    OcrProcessor::new(config, Box::new(engine))
+}
+
+/// Função de conveniência para criar processor com engine ONNX injetando o
+/// diretório de modelos PP-OCRv6 (ex.: resource dir do app Tauri).
+/// Quando o diretório contiver os 3 arquivos do bundle, o engine os consome
+/// localmente (offline); caso contrário recai em `~/.oar/` e, por fim, no
+/// preset com auto-download.
+pub fn create_onnx_processor_with_models_dir(
+    config: OcrConfig,
+    models_dir: PathBuf,
+) -> Result<OcrProcessor> {
+    let engine = onnx_backend::OnnxOcrEngine::new()?.with_models_dir(models_dir);
     OcrProcessor::new(config, Box::new(engine))
 }
 
