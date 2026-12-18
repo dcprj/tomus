@@ -137,12 +137,13 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
 ### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
-- **Status:** Em gate final (17/12/2026) — **PR #71 (`feat/fase-5-ocr-offline-bundle`)**, CI verde, correções AppSec verificadas, aguardando merge em `develop`.
-- **Entregue:** `build.rs` corrigido para buscar os modelos em `~/.oar/` (`pp-ocrv6_small_det.onnx`, `pp-ocrv6_small_rec.onnx`, `ppocrv6_dict.txt`); `resources/ppocr/` adicionado ao `tauri.conf.json`. Funcionamento 100% offline sem download no primeiro uso.
+- **Status:** CONCLUÍDO no código (18/12/2026) — PR #71 (modelos no bundle) e PR #73 (app consome os modelos) mergeados em `develop`. Pendente apenas rebuild/smoke de confirmação.
+- **Entregue:** `build.rs` corrigido para buscar os modelos em `~/.oar/` (`pp-ocrv6_small_det.onnx`, `pp-ocrv6_small_rec.onnx`, `ppocrv6_dict.txt`); `resources/ppocr/` adicionado ao `tauri.conf.json`.
+- **Consumo offline (PR #73):** `OnnxOcrEngine::with_models_dir()` resolve nesta ordem — (a) `resource_dir/resources/ppocr` injetado pelo Tauri, (b) `~/.oar/`, (c) fallback preset + `auto-download`; `commands.rs` habilita OCR **apenas** quando os 3 arquivos existem no bundle (`models_complete`). Verificado pelo Chefe: `resolve_model_path` retorna caminho em disco as-is quando o arquivo existe. Testes: 17 passed em `tomus-ocr` (7 novos), executados pelo Chefe.
 - **Correções AppSec incluídas** (achados médios da Vigia, confirmados pelo Chefe com reprodução):
   - `crates/tomus-core/src/cache.rs`: `is_real_cache` agora derivado de `db_path.is_none()` — a guarda de mock volta a valer em produção (antes era fixo em `false`).
   - `crates/tomus-storage/src/organizer.rs`: `_is_within` normaliza componentes `..`/`.` lexicalmente antes do `starts_with`, fechando path traversal provado (`/app/data/area/../../etc/passwd` era aceito como dentro do alvo).
-- **Ressalvas registradas (não bloqueantes):** allowlist do gitleaks cobre diretórios de teste por padrão; CSP com `unsafe-inline` no `tauri.conf.json`; `externalBin` expondo `libpdfium.dylib`.
+- **Ressalvas registradas (não bloqueantes):** modelos `.onnx` carregados sem verificação de integridade (hash) — mitigação real é assinatura do bundle, decisão do Dario; `auto-download` mantido apenas como fallback; CSP com `unsafe-inline` no `tauri.conf.json`; `externalBin` expondo `libpdfium.dylib`; allowlist do gitleaks cobre diretórios de teste por padrão.
 - **Ação:** embutir os 29,7 MB de modelos (`~/.oar/`) nos recursos do app Tauri para funcionar 100% offline sem download no primeiro uso.
 
 ## Visão de Longo Prazo (v2.0.0+)
