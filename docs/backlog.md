@@ -125,17 +125,24 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 ### [MIG-F2] Fase 2 — `tomus-storage`
 - **Status:** CONCLUÍDA — GATE APROVADO dual-OS em 14/12/2026 (commits d0ee609, 74aa3e6, 3797aef, ba66f09)
 - **Concluído:** namer/companion/index/organizer/audit com paridade por 90 Golden Fixtures; macOS 131/131 e Windows 125/125 (6 testes chmod Unix-only); clippy/deny verdes
-- **Pendência de governança:** revisão da Vigia nos itens AppSec de organizer.rs/file_security.rs/cache.rs antes do merge em develop (5 gatilhos)
+- **Pendência de governança:** revisão da Vigia nos itens AppSec de organizer.rs/file_security.rs/cache.rs antes do merge em develop (5 gatilhos) — **CUMPRIDA em 17/12/2026**: Vigia deu GO COM RESSALVAS sobre PRs #71/#72; os dois achados médios (`cache.rs` `is_real_cache` e `organizer.rs` `_is_within`) foram corrigidos e verificados por execução de teste no commit `027fd33`. Ressalvas não bloqueantes registradas.
 - **Escopo:** Golden Fixtures de `namer.py`/`companion.py`/`organizer.py`; portar `namer.rs` (sanitização cross-OS, truncamento UTF-8, `WIN_SAFE_FULL_PATH_CHARS`), `companion.rs` (front matter YAML, ABNT NBR 6023), `index.rs` (L1/L2/L3 + guardas G1–G4), `organizer.rs`, `audit.rs`
 - **Responsáveis:** Forja
 
 ### [MIG-PDFIUM-VER] Alinhar versão do PDFium em release
-- **Status:** Aberto (Fase 5)
+- **Status:** Concluído na configuração (17/12/2026) — binário 8179 já embutido no bundle Tauri via `build.rs` + `tauri.conf.json` (`externalBin`/`resources`); não é necessário `PDFIUM_LIB_PATH` em produção.
 - **Contexto:** `pdfium-render 0.9.7` (feature `pdfium_latest`) espera PDFium 8179; `pdfium-bundled 0.2` baixa 8066. Workaround validado no spike: `PDFIUM_LIB_PATH` + `PDFIUM_ALLOW_UNVERIFIED_LIB=1`.
+- **PR #72 (`feat/fase-5-pdfium-8179-bundle`):** será **fechado por redundância** — não acrescenta código além do `.gitleaks.toml` (já coberto pelo PR #71). Ambos os PRs traziam a migração inteira de `v2-rust` a `develop`.
+- **Ressalva registrada (Vigia, média):** `apps/tomus-desktop/src-tauri/build.rs` copia `libpdfium.dylib` do cache do usuário sem verificação de integridade. Implementar_hash de referência publicado antes de dispensar a validação.
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
 ### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
-- **Status:** Aberto (Fase 5)
+- **Status:** Em gate final (17/12/2026) — **PR #71 (`feat/fase-5-ocr-offline-bundle`)**, CI verde, correções AppSec verificadas, aguardando merge em `develop`.
+- **Entregue:** `build.rs` corrigido para buscar os modelos em `~/.oar/` (`pp-ocrv6_small_det.onnx`, `pp-ocrv6_small_rec.onnx`, `ppocrv6_dict.txt`); `resources/ppocr/` adicionado ao `tauri.conf.json`. Funcionamento 100% offline sem download no primeiro uso.
+- **Correções AppSec incluídas** (achados médios da Vigia, confirmados pelo Chefe com reprodução):
+  - `crates/tomus-core/src/cache.rs`: `is_real_cache` agora derivado de `db_path.is_none()` — a guarda de mock volta a valer em produção (antes era fixo em `false`).
+  - `crates/tomus-storage/src/organizer.rs`: `_is_within` normaliza componentes `..`/`.` lexicalmente antes do `starts_with`, fechando path traversal provado (`/app/data/area/../../etc/passwd` era aceito como dentro do alvo).
+- **Ressalvas registradas (não bloqueantes):** allowlist do gitleaks cobre diretórios de teste por padrão; CSP com `unsafe-inline` no `tauri.conf.json`; `externalBin` expondo `libpdfium.dylib`.
 - **Ação:** embutir os 29,7 MB de modelos (`~/.oar/`) nos recursos do app Tauri para funcionar 100% offline sem download no primeiro uso.
 
 ## Visão de Longo Prazo (v2.0.0+)
