@@ -1,8 +1,9 @@
 # Backlog do Tomus
 
-> **Última atualização:** 15/12/2026
+> **Última atualização:** 19/12/2026
 > **Baseline vigente:** `v1.4.1` (ver `docs/governanca/baseline.md`)
 > **Histórico de itens concluídos (v1.0.0 a v1.4.1):** `docs/historico/backlog_v1_concluido.md` e `CHANGELOG.md`
+> **PAUSA DE DESENVOLVIMENTO:** desenvolvimento pausado em 19/12/2026 até Dario completar outro projeto. Ver `docs/relatorio_consultor_pausa_rust.md` para retrato completo e próximos passos.
 
 Este documento mantém exclusivamente itens abertos, sem duplicidades e sem histórico encerrado.
 
