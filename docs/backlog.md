@@ -127,6 +127,7 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Status:** CONCLUÍDA — GATE APROVADO dual-OS em 14/12/2026 (commits d0ee609, 74aa3e6, 3797aef, ba66f09)
 - **Concluído:** namer/companion/index/organizer/audit com paridade por 90 Golden Fixtures; macOS 131/131 e Windows 125/125 (6 testes chmod Unix-only); clippy/deny verdes
 - **Pendência de governança:** revisão da Vigia nos itens AppSec de organizer.rs/file_security.rs/cache.rs antes do merge em develop (5 gatilhos) — **CUMPRIDA em 17/12/2026**: Vigia deu GO COM RESSALVAS sobre PRs #71/#72; os dois achados médios (`cache.rs` `is_real_cache` e `organizer.rs` `_is_within`) foram corrigidos e verificados por execução de teste no commit `027fd33`. Ressalvas não bloqueantes registradas.
+- **Ressalva obrigatória do Consultor (0017, 19/12/2026):** `crates/tomus-storage/src/audit.rs` ainda está como **stub** (`{"erro": "stub"}`). Implementar a lógica real de `auditar_biblioteca`, `_auditar_um_pdf` e os fluxos de `recolocarNaFila` / `confirmarIntegridade` (`FEAT-AUDIT-01`) com testes **antes de fechar a Fase 5**, para que a tela de Auditoria da UI funcione sem regressão.
 - **Escopo:** Golden Fixtures de `namer.py`/`companion.py`/`organizer.py`; portar `namer.rs` (sanitização cross-OS, truncamento UTF-8, `WIN_SAFE_FULL_PATH_CHARS`), `companion.rs` (front matter YAML, ABNT NBR 6023), `index.rs` (L1/L2/L3 + guardas G1–G4), `organizer.rs`, `audit.rs`
 - **Responsáveis:** Forja
 
@@ -148,7 +149,7 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
 ### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
-- **Status:** CONCLUÍDO no código (18/12/2026) — PR #71 (modelos no bundle) e PR #73 (app consome os modelos) mergeados em `develop`. Pendente apenas rebuild/smoke de confirmação.
+- **Status:** CONCLUÍDO e mergeado em `develop` (18/12/2026) — PR #71 (modelos no bundle) e PR #73 (app consome os modelos).
 - **Entregue:** `build.rs` corrigido para buscar os modelos em `~/.oar/` (`pp-ocrv6_small_det.onnx`, `pp-ocrv6_small_rec.onnx`, `ppocrv6_dict.txt`); `resources/ppocr/` adicionado ao `tauri.conf.json`.
 - **Consumo offline (PR #73):** `OnnxOcrEngine::with_models_dir()` resolve nesta ordem — (a) `resource_dir/resources/ppocr` injetado pelo Tauri, (b) `~/.oar/`, (c) fallback preset + `auto-download`; `commands.rs` habilita OCR **apenas** quando os 3 arquivos existem no bundle (`models_complete`). Verificado pelo Chefe: `resolve_model_path` retorna caminho em disco as-is quando o arquivo existe. Testes: 17 passed em `tomus-ocr` (7 novos), executados pelo Chefe.
 - **Correções AppSec incluídas** (achados médios da Vigia, confirmados pelo Chefe com reprodução):
@@ -156,6 +157,18 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
   - `crates/tomus-storage/src/organizer.rs`: `_is_within` normaliza componentes `..`/`.` lexicalmente antes do `starts_with`, fechando path traversal provado (`/app/data/area/../../etc/passwd` era aceito como dentro do alvo).
 - **Ressalvas registradas (não bloqueantes):** modelos `.onnx` carregados sem verificação de integridade (hash) — mitigação real é assinatura do bundle, decisão do Dario; `auto-download` mantido apenas como fallback; CSP com `unsafe-inline` no `tauri.conf.json`; `externalBin` expondo `libpdfium.dylib`; allowlist do gitleaks cobre diretórios de teste por padrão.
 - **Ação:** embutir os 29,7 MB de modelos (`~/.oar/`) nos recursos do app Tauri para funcionar 100% offline sem download no primeiro uso.
+
+### [MIG-F5] Fase 5 — Casca Tauri v2 e Gate de Release
+- **Status:** Liberada pelo Consultor (0017, 19/12/2026). Pendente de execução dos critérios do gate e smoke dual-OS.
+- **Critérios obrigatórios do Gate da Fase 5 (pré-merge `v2-rust` → `develop`):**
+  1. **Casca Tauri v2 e Contrato Web:** copiar `src/tomus/gui/web/` para `apps/tomus-desktop/ui/` e implementar `backend_adapter.js` cobrindo os 24 pontos de `window.backend` (`invoke`/`listen`). Validar visual e funcionalmente em **WKWebView (macOS)** e **WebView2 (Windows)**.
+  2. **Preferências e Cache em HTML:** portar as 3 abas de `preferences_dialog.py` (Credenciais + Pool de Chaves + Teste Live assíncrono, Provedores & Fallback reordenável, Pipeline & Cache) + diálogo/modal de gestão de Cache.
+  3. **Integração de SO e AppSec:** portar `os_integration.rs` (Finder `open -R`, Win32 `SHOpenFolderAndSelectItems`) e `_is_safe_path` (bloqueio de dotfiles, pastas sensíveis, symlinks, UNC e validação `http`/`https` em `openExternalUrl`) com testes equivalentes a `test_auditoria_bridge_seguranca.py`. Configurar `Capabilities` mínimas no Tauri v2. Concluir revisão do **Vigia** (`organizer.rs`, `file_security.rs`, `cache.rs`, `commands.rs`, `tauri.conf.json`, CI/release).
+  4. **Empacotamento Offline-First e Produção:** embutir modelos PP-OCRv6 (~29,7 MB) e `libpdfium`/`pdfium.dll` em `bundle.resources` para operação **100% offline no 1º uso** (zero download em runtime). Alinhar versão de `pdfium-render` e binário PDFium empacotado **sem depender de `PDFIUM_ALLOW_UNVERIFIED_LIB=1` em release**. Gerar `.dmg` (macOS), instalador NSIS per-user sem admin (Windows) e `SHA256SUMS.txt`.
+  5. **Smoke Test Final Dual-OS:** instalação limpa, 1ª execução offline, `--self-test-ocr` (`used_ocr=true`), organização real (incluindo validação com LLM real além do mock), triagem manual (aprovação + undo), auditoria real da biblioteca, Preferências (teste live de chave) e desinstalação. Reportar métricas reais finais: tamanho descompactado e dos instaladores, tempo de cold start e consumo de RAM em repouso.
+  6. **Cercas verdes:** `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check licenses` e validação de nomes de arquivo ASCII.
+- **Responsáveis:** Chefe (coordenação), Forja (implementação), Farol (empacotamento/CI/CD), Prisma (UI), Sentinela (AppSec), Vigia (revisão), Agente Windows (smoke Windows).
+- **Retorno esperado:** reportar fechamento da Fase 5 em `0018_YYYY-MM-DD_CHEFE_resultado_fase5.md` (atualizando `status-atual.md` no Obsidian) para revisão final antes de qualquer PR/merge da `v2-rust` em `develop`.
 
 ## Visão de Longo Prazo (v2.0.0+)
 
