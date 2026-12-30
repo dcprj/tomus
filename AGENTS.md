@@ -55,6 +55,9 @@ A Isis atua como **gerente executiva do projeto** e ponto de contato direto com 
 
 ## 5. Operação de Sessões e Modelos no Maestri
 
+- **Ciclo de vida (decisão de Dario, 30/12/2026):** nenhum especialista fica aberto sem tarefa. A Isis instancia o agente com o papel salvo no Maestri, acompanha a execução e o remove quando a tarefa termina, depois de conferir que o trabalho está no remoto.
+- **Resposta obrigatória:** todo especialista responde à Isis ao fim de cada tarefa e avisa na hora se ficar bloqueado.
+- **Supervisão:** enquanto houver agente ativo, a Isis mantém um vigia em segundo plano que detecta pedido de permissão e ociosidade, com inspeção no máximo a cada 20 minutos.
 - **Checagem prévia:** antes de delegar, executar `maestri check "<Agente>"` para conferir ociosidade, modelo ativo e uso da janela de contexto.
 - **Modelo NVIDIA no OpenCode:** manter executores (incluindo a Vigia) em `Nemotron 3.5 Super VL 120B A12B`; não usar `Nemotron 3 Ultra 550B A55B` via NVIDIA NIM no OpenCode devido a falhas de serialização de tool calling.
 - **Política de renovação (`/new`):**
