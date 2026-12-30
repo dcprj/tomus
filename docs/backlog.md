@@ -139,15 +139,13 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação restante:** fixar PDFium 8179 para o workspace (fork/patch do `pdfium-bundled`, feature não publicada, ou passo de setup documentado) — hoje só o bundle do app dispensa o bypass.
 - **Ressalva registrada (Vigia, média):** `apps/tomus-desktop/src-tauri/build.rs` copia `libpdfium.dylib` do cache do usuário sem verificação de integridade. Implementar hash de referência publicado antes de dispensar a validação.
 
-### [MIG-CI-RUST] CI não cobre a linha Rust
+### [MIG-CI-RUST] CI não cobria a linha Rust
 
-- **Status:** Em andamento (Farol, branch `fix/ci-rust-macos`)
-- **Correção do registro (30/12/2026):** o PR #74 está integrado em `develop` desde 19/12, por push direto e com o `CI Gate` reprovado. Os jobs Rust falharam por configuração, não por infraestrutura: `actions/setup-rust` não existe e o SHA fixado de `actions/cache` não foi encontrado (run 50361505817). Nenhum teste Rust rodou no CI até hoje.
-- **Escopo atual:** job Rust em macOS cobrindo a raiz e `apps/tomus-desktop`. O job Rust em Windows volta quando a v2.0 de Windows começar.
-- **Responsável:** Farol (CI/GitOps)
-- **Evidência:** `.github/workflows/ci.yml` executa apenas `pytest tests/ -m "not slow"` (macOS e Windows) + ruff + gitleaks. Não existe job de `cargo test`/`cargo clippy`/`cargo deny`.
-- **Impacto:** os 6 crates da migração v2.0 entraram em `develop` sem gate automatizado. `cargo test`, `clippy -D warnings` e `cargo deny` rodaram apenas localmente (pelos agentes), sem verificação em PR.
-- **Ação:** adicionar job(s) Rust ao CI (macOS e Windows): `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check licenses`, com cache de build.
+- **Status:** Concluído em 30/12/2026 (PR #76, merge `cde0e8f`; Farol, revisão da Vigia)
+- **Causa:** o PR #74 entrou em `develop` em 19/12 por push direto, com o `CI Gate` reprovado. Os jobs Rust falhavam por configuração: `actions/setup-rust` não existe e o SHA fixado de `actions/cache` não foi encontrado (run 50361505817).
+- **Cobertura atual:** testes e clippy da raiz e de `apps/tomus-desktop` em macOS; licenças dos dois workspaces em Linux; `Cargo.lock` versionados. O `CI Gate` reprova se a detecção de mudanças falhar.
+- **Evidência:** run 52825667554 verde, com 190 testes Rust aprovados e nenhum ignorado. Controle negativo no PR #78 (fechado sem merge): o gate reprovou por causa do teste quebrado de propósito.
+- **Fora da cobertura:** autoteste de OCR em PDF com PDFium. O job Rust em Windows volta quando a v2.0 de Windows começar.
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
 ### [MIG-LICENCA] Declarar MIT nos crates e no aplicativo v2.0
@@ -155,6 +153,12 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Responsável:** Farol
 - **Ação:** `license = "MIT"` nos `Cargo.toml` dos crates e de `apps/tomus-desktop/src-tauri`.
 - **Etapa 5A:** verificar se o instalador traz os avisos de licença dos componentes de terceiros (PDFium, ONNX Runtime, modelos PP-OCRv6 e crates).
+
+### [CI-FILTRO-RENAME] Mover código para `docs/` pula os testes
+- **Status:** Aberto; executar junto com [MIG-LICENCA]
+- **Responsável:** Farol
+- **Problema:** no `detect` do `ci.yml`, `git diff --name-only` mostra só o destino de um arquivo renomeado. Mover código para `docs/` resulta em `code_changed=false` e gate verde sem testes. Reproduzido em 30/12/2026.
+- **Ação:** usar `git diff --no-renames --name-only`.
 
 ### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
 - **Status:** CONCLUÍDO e mergeado em `develop` (18/12/2026) — PR #71 (modelos no bundle) e PR #73 (app consome os modelos).
