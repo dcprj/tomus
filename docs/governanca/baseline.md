@@ -26,6 +26,7 @@
 3. **Proteção de branches:** após o conserto do CI, `develop` exige PR e `CI Gate` verde. `develop`, `stage` e `main` passam a aplicar a regra também a administradores.
 4. **Fase 5 reaberta:** o gate do Consultor (mensagem `0017`) vale antes de `develop -> stage`, já que o PR #71 levou a linha Rust para `develop` antes dele.
 5. **Somente macOS por enquanto:** o trabalho em Windows da v2.0 começa quando a v2.0 de macOS estiver validada, toda em Rust. Os critérios de Windows do gate ficam adiados, não cancelados. A linha 1.4.x continua com CI em Windows.
+6. **Licença:** MIT em todo o projeto, incluindo o aplicativo v2.0 e os crates Rust, que declaravam `MIT OR Apache-2.0`.
 
 ## Pendências de Acompanhamento
 

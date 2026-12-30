@@ -150,6 +150,12 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação:** adicionar job(s) Rust ao CI (macOS e Windows): `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check licenses`, com cache de build.
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
+### [MIG-LICENCA] Declarar MIT nos crates e no aplicativo v2.0
+- **Status:** Aberto (decisão de Dario, 30/12/2026); executar depois do merge do PR #76
+- **Responsável:** Farol
+- **Ação:** `license = "MIT"` nos `Cargo.toml` dos crates e de `apps/tomus-desktop/src-tauri`.
+- **Etapa 5A:** verificar se o instalador traz os avisos de licença dos componentes de terceiros (PDFium, ONNX Runtime, modelos PP-OCRv6 e crates).
+
 ### [MIG-OCR-OFFLINE] Modelos PP-OCRv6 embutidos no bundle (offline-first)
 - **Status:** CONCLUÍDO e mergeado em `develop` (18/12/2026) — PR #71 (modelos no bundle) e PR #73 (app consome os modelos).
 - **Entregue:** `build.rs` corrigido para buscar os modelos em `~/.oar/` (`pp-ocrv6_small_det.onnx`, `pp-ocrv6_small_rec.onnx`, `ppocrv6_dict.txt`); `resources/ppocr/` adicionado ao `tauri.conf.json`.
