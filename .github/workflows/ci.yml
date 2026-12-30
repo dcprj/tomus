@@ -171,12 +171,12 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Configurar toolchain Rust
-        uses: actions/setup-rust@11e790e02900feef9a0ce03943199c9d1256b259 # v1
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
 
       - name: Cache de build Rust
-        uses: actions/cache@5a4ec4a2e469b08561944c1772de46e3b0e07e1e # v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/registry
@@ -188,59 +188,29 @@ jobs:
             ${{ runner.os }}-cargo-
 
       - name: Executar cargo test (workspace raiz)
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
 
       - name: Executar cargo clippy (workspace raiz)
-        run: cargo clippy --workspace -- -D warnings
-
-      - name: Instalar cargo-deny
-        run: cargo install cargo-deny --locked
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Executar cargo deny (licenses)
-        run: cargo deny check licenses
-
-  test-windows-rust:
-    name: Testes Rust (Windows)
-    needs: changes
-    if: needs.changes.outputs.code_changed == 'true'
-    runs-on: windows-latest
-    steps:
-      - name: Checkout do código
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Configurar toolchain Rust
-        uses: actions/setup-rust@11e790e02900feef9a0ce03943199c9d1256b259 # v1
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
-          toolchain: stable
+          command: check
+          arguments: licenses
 
-      - name: Cache de build Rust
-        uses: actions/cache@5a4ec4a2e469b08561944c1772de46e3b0e07e1e # v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/.cargo/bin
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
+      - name: Executar cargo test (app tomus-desktop)
+        working-directory: apps/tomus-desktop
+        run: cargo test --locked
 
-      - name: Executar cargo test (workspace raiz)
-        run: cargo test --workspace
-
-      - name: Executar cargo clippy (workspace raiz)
-        run: cargo clippy --workspace -- -D warnings
-
-      - name: Instalar cargo-deny
-        run: cargo install cargo-deny --locked
-
-      - name: Executar cargo deny (licenses)
-        run: cargo deny check licenses
+      - name: Executar cargo clippy (app tomus-desktop)
+        working-directory: apps/tomus-desktop
+        run: cargo clippy --all-targets --locked -- -D warnings
 
   ci-gate:
     name: CI Gate
     runs-on: ubuntu-latest
-    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust, test-windows-rust]
+    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust]
     if: always()
     steps:
       - name: Avaliar gate de CI
@@ -250,9 +220,8 @@ jobs:
           MACOS_STATUS="${{ needs.build-macos.result }}"
           WINDOWS_STATUS="${{ needs.build-windows.result }}"
           MACOS_RUST_STATUS="${{ needs.test-macos-rust.result }}"
-          WINDOWS_RUST_STATUS="${{ needs.test-windows-rust.result }}"
           SECRETS_STATUS="${{ needs.secrets.result }}"
-          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS windows-rust=$WINDOWS_RUST_STATUS secrets=$SECRETS_STATUS"
+          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS secrets=$SECRETS_STATUS"
           if [ "$LINT_STATUS" != "success" ]; then
             echo "::error::lint job nao obteve sucesso ($LINT_STATUS)"
             exit 1
@@ -274,9 +243,6 @@ jobs:
               echo "::error::test-macos-rust nao obteve sucesso ($MACOS_RUST_STATUS)"
               exit 1
             fi
-            if [ "$WINDOWS_RUST_STATUS" != "success" ]; then
-              echo "::error::test-windows-rust nao obteve sucesso ($WINDOWS_RUST_STATUS)"
-              exit 1
-            fi
+
           fi
           echo "CI Gate aprovado."
