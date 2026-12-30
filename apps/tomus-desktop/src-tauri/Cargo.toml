@@ -2,6 +2,9 @@
 name = "tomus-desktop"
 version = "2.0.0"
 edition = "2021"
+# Crate privada do aplicativo: nao e publicada no crates.io e nao declara
+# licenca publica (decisao de licenca do app cabe ao Dario).
+publish = false
 
 [dependencies]
 tauri = { version = "2", features = [] }
@@ -11,12 +14,12 @@ tokio = { version = "1", features = ["full"] }
 anyhow = "1"
 
 # Crates irmãs do workspace Tomus (motor Rust v2.0)
-tomus-core = { path = "/Users/dario/projetos/tomus/crates/tomus-core" }
-tomus-storage = { path = "/Users/dario/projetos/tomus/crates/tomus-storage" }
-tomus-pipeline = { path = "/Users/dario/projetos/tomus/crates/tomus-pipeline" }
-tomus-ocr = { path = "/Users/dario/projetos/tomus/crates/tomus-ocr" }
-tomus-pdf = { path = "/Users/dario/projetos/tomus/crates/tomus-pdf" }
-tomus-llm = { path = "/Users/dario/projetos/tomus/crates/tomus-llm" }
+tomus-core = { path = "../../../crates/tomus-core" }
+tomus-storage = { path = "../../../crates/tomus-storage" }
+tomus-pipeline = { path = "../../../crates/tomus-pipeline" }
+tomus-ocr = { path = "../../../crates/tomus-ocr" }
+tomus-pdf = { path = "../../../crates/tomus-pdf" }
+tomus-llm = { path = "../../../crates/tomus-llm" }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

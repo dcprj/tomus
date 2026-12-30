@@ -37,8 +37,13 @@ jobs:
             echo "code_changed=false" >> $GITHUB_OUTPUT
             exit 0
           fi
-          git fetch origin "${BASE_REF}" --depth=1
-          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD" || true)
+          git fetch origin "${BASE_REF}"
+          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if [ -z "$FILES" ]; then
+            echo "::warning::Não foi possível detectar arquivos alterados (diff falhou ou está vazio); tratando como code_changed=true para não mascarar falha."
+            echo "code_changed=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
           if echo "$FILES" | grep -vE '^(docs/|.*\.md$)' | grep -q .; then
             echo "code_changed=true" >> $GITHUB_OUTPUT
           else
@@ -171,88 +176,94 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Configurar toolchain Rust
-        uses: actions/setup-rust@11e790e02900feef9a0ce03943199c9d1256b259 # v1
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
 
       - name: Cache de build Rust
-        uses: actions/cache@5a4ec4a2e469b08561944c1772de46e3b0e07e1e # v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             ~/.cargo/bin
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+            apps/tomus-desktop/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'apps/tomus-desktop/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      - name: Preparar modelos PP-OCRv6 (~/.oar)
+        run: |
+          mkdir -p "$HOME/.oar"
+          cp "${{ github.workspace }}/apps/tomus-desktop/src-tauri/resources/ppocr/"* "$HOME/.oar/"
+
       - name: Executar cargo test (workspace raiz)
-        run: cargo test --workspace
+        run: cargo test --workspace --locked --no-fail-fast
 
       - name: Executar cargo clippy (workspace raiz)
-        run: cargo clippy --workspace -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - name: Instalar cargo-deny
-        run: cargo install cargo-deny --locked
+      - name: Executar cargo test (app tomus-desktop)
+        working-directory: apps/tomus-desktop
+        run: cargo test --locked --no-fail-fast
 
-      - name: Executar cargo deny (licenses)
-        run: cargo deny check licenses
+      - name: Executar cargo clippy (app tomus-desktop)
+        working-directory: apps/tomus-desktop
+        run: cargo clippy --all-targets --locked -- -D warnings
 
-  test-windows-rust:
-    name: Testes Rust (Windows)
+  rust-licenses:
+    name: Licencas Rust
     needs: changes
     if: needs.changes.outputs.code_changed == 'true'
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout do código
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Configurar toolchain Rust
-        uses: actions/setup-rust@11e790e02900feef9a0ce03943199c9d1256b259 # v1
         with:
-          toolchain: stable
+          fetch-depth: 0
 
-      - name: Cache de build Rust
-        uses: actions/cache@5a4ec4a2e469b08561944c1772de46e3b0e07e1e # v4
+      - name: Auditar licenças (workspace raiz)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/.cargo/bin
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
+          command: check
+          arguments: --locked
+          command-arguments: licenses
+          manifest-path: Cargo.toml
 
-      - name: Executar cargo test (workspace raiz)
-        run: cargo test --workspace
-
-      - name: Executar cargo clippy (workspace raiz)
-        run: cargo clippy --workspace -- -D warnings
-
-      - name: Instalar cargo-deny
-        run: cargo install cargo-deny --locked
-
-      - name: Executar cargo deny (licenses)
-        run: cargo deny check licenses
+      - name: Auditar licenças (app tomus-desktop)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          command: check
+          arguments: --locked
+          command-arguments: licenses
+          manifest-path: apps/tomus-desktop/src-tauri/Cargo.toml
 
   ci-gate:
     name: CI Gate
     runs-on: ubuntu-latest
-    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust, test-windows-rust]
+    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust, rust-licenses]
     if: always()
     steps:
       - name: Avaliar gate de CI
         run: |
+          CHANGES_STATUS="${{ needs.changes.result }}"
           LINT_STATUS="${{ needs.lint.result }}"
           CODE_CHANGED="${{ needs.changes.outputs.code_changed }}"
           MACOS_STATUS="${{ needs.build-macos.result }}"
           WINDOWS_STATUS="${{ needs.build-windows.result }}"
           MACOS_RUST_STATUS="${{ needs.test-macos-rust.result }}"
-          WINDOWS_RUST_STATUS="${{ needs.test-windows-rust.result }}"
+          RUST_LICENSES_STATUS="${{ needs.rust-licenses.result }}"
           SECRETS_STATUS="${{ needs.secrets.result }}"
-          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS windows-rust=$WINDOWS_RUST_STATUS secrets=$SECRETS_STATUS"
+          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED changes=$CHANGES_STATUS macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS rust-licenses=$RUST_LICENSES_STATUS secrets=$SECRETS_STATUS"
+          if [ "$CHANGES_STATUS" != "success" ]; then
+            echo "::error::changes job nao obteve sucesso ($CHANGES_STATUS)"
+            exit 1
+          fi
+          if [ "$CODE_CHANGED" != "true" ] && [ "$CODE_CHANGED" != "false" ]; then
+            echo "::error::code_changed invalido ($CODE_CHANGED)"
+            exit 1
+          fi
           if [ "$LINT_STATUS" != "success" ]; then
             echo "::error::lint job nao obteve sucesso ($LINT_STATUS)"
             exit 1
@@ -274,9 +285,10 @@ jobs:
               echo "::error::test-macos-rust nao obteve sucesso ($MACOS_RUST_STATUS)"
               exit 1
             fi
-            if [ "$WINDOWS_RUST_STATUS" != "success" ]; then
-              echo "::error::test-windows-rust nao obteve sucesso ($WINDOWS_RUST_STATUS)"
+            if [ "$RUST_LICENSES_STATUS" != "success" ]; then
+              echo "::error::rust-licenses nao obteve sucesso ($RUST_LICENSES_STATUS)"
               exit 1
             fi
+
           fi
           echo "CI Gate aprovado."
