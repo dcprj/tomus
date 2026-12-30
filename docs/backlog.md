@@ -1,9 +1,9 @@
 # Backlog do Tomus
 
-> **Última atualização:** 19/12/2026
-> **Baseline vigente:** `v1.4.1` (ver `docs/governanca/baseline.md`)
+> **Última atualização:** 30/12/2026
+> **Baseline vigente:** `v1.4.3` (ver `docs/governanca/baseline.md`)
 > **Histórico de itens concluídos (v1.0.0 a v1.4.1):** `docs/historico/backlog_v1_concluido.md` e `CHANGELOG.md`
-> **PAUSA DE DESENVOLVIMENTO:** desenvolvimento pausado em 19/12/2026 até Dario completar outro projeto. Ver `docs/relatorio_consultor_pausa_rust.md` para retrato completo e próximos passos.
+> **RITMO REDUZIDO até 19/01/2027 (decisão de Dario, 30/12/2026):** apenas CI e registros. Somente macOS; o Windows da v2.0 fica para depois da validação no macOS. `docs/relatorio_consultor_pausa_rust.md` é histórico de 19/12 e contém afirmações corrigidas neste backlog.
 
 Este documento mantém exclusivamente itens abertos, sem duplicidades e sem histórico encerrado.
 
@@ -30,13 +30,13 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ### [REFACT-MOD-01] Modularização Gradual dos 4 Módulos Monolíticos
 - **Status:** Aberto (pré-requisito técnico antes de `[FEAT-BATCH-01]` e da v2.0)
-- **Responsáveis:** Atlas (Foundation) e Forja (Pipeline)
+- **Responsáveis:** Forja
 - **Escopo:** `src/tomus/core/llm.py`, `src/tomus/storage/organizer.py`, `src/tomus/gui/web/app.js`, `src/tomus/gui/widgets/preferences_dialog.py`
 - **Objetivo:** Quebrar esses quatro arquivos em submódulos menores e coesos sem alterar o comportamento externo nem quebrar testes.
 
 ### [FEAT-ENRICH-01] Suporte Opcional a `openalex_api_key` (OpenAlex)
 - **Status:** Aberto
-- **Responsáveis:** Lince (Extractors) e Atlas (Foundation)
+- **Responsáveis:** Forja
 - **Escopo:** `src/tomus/core/enrichers.py`, `src/tomus/core/key_validator.py`, `src/tomus/core/config.py`, `src/tomus/gui/widgets/preferences_dialog.py`
 - **Objetivo:** Substituir ou complementar o parâmetro `mailto` legado da OpenAlex por autenticação opcional via `openalex_api_key`, mantendo falha graciosa em `try/except` no Stage 3.
 
@@ -119,7 +119,7 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Achado de paridade corrigido:** réplica do `rapidfuzz token_sort_ratio` era difflib (divergência +6..9 pts, inverteria o corte de 88) → algoritmo Indel fiel + 47 fixtures de fronteira com tolerância 1e-9
 
 ### [MIG-F4] Fase 4 — `tomus-pipeline`
-- **Status:** Liberada (15/12/2026)
+- **Status:** CONCLUÍDA — gate aprovado pelo Consultor com ressalva em 19/12/2026 (`0017`)
 - **Escopo:** `run_pipeline` (tokio + CancellationToken + PipelineEvent), bloqueio de merge (BUG-ENRICH-01), `ManualTriageService` (aprovação + undo), binário headless `--self-test-ocr`, comparativo no conjunto canônico de 10 PDFs (classificação, nomes, `.md`, `manifest.json`, `used_ocr`)
 - **Responsáveis:** Forja
 
@@ -141,7 +141,9 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ### [MIG-CI-RUST] CI não cobre a linha Rust
 
-- **Status:** Aberto (achado do Chefe em 18/12/2026)
+- **Status:** Em andamento (Farol, branch `fix/ci-rust-macos`)
+- **Correção do registro (30/12/2026):** o PR #74 está integrado em `develop` desde 19/12, por push direto e com o `CI Gate` reprovado. Os jobs Rust falharam por configuração, não por infraestrutura: `actions/setup-rust` não existe e o SHA fixado de `actions/cache` não foi encontrado (run 50361505817). Nenhum teste Rust rodou no CI até hoje.
+- **Escopo atual:** job Rust em macOS cobrindo a raiz e `apps/tomus-desktop`. O job Rust em Windows volta quando a v2.0 de Windows começar.
 - **Responsável:** Farol (CI/GitOps)
 - **Evidência:** `.github/workflows/ci.yml` executa apenas `pytest tests/ -m "not slow"` (macOS e Windows) + ruff + gitleaks. Não existe job de `cargo test`/`cargo clippy`/`cargo deny`.
 - **Impacto:** os 6 crates da migração v2.0 entraram em `develop` sem gate automatizado. `cargo test`, `clippy -D warnings` e `cargo deny` rodaram apenas localmente (pelos agentes), sem verificação em PR.
@@ -159,8 +161,14 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação:** embutir os 29,7 MB de modelos (`~/.oar/`) nos recursos do app Tauri para funcionar 100% offline sem download no primeiro uso.
 
 ### [MIG-F5] Fase 5 — Casca Tauri v2 e Gate de Release
-- **Status:** Liberada pelo Consultor (0017, 19/12/2026). Pendente de execução dos critérios do gate e smoke dual-OS.
-- **Critérios obrigatórios do Gate da Fase 5 (pré-merge `v2-rust` → `develop`):**
+- **Status:** REABERTA em 30/12/2026 (decisão de Dario). O gate vale antes de `develop -> stage`; a parte de Windows fica adiada até a validação no macOS.
+- **Estado conferido no código em 30/12/2026** (leitura, sem executar o app):
+  - `commands.rs`: a organização usa um classificador fixo de demonstração, não os provedores reais; triagem, promoção, recolocar na fila e confirmar integridade devolvem sucesso sem agir; a escolha de pastas não abre diálogo; a configuração do usuário não é carregada.
+  - Auditoria: há dois stubs, `audit.rs` e `organizer.rs::auditar_biblioteca`. A tela usa o segundo, que sempre informa zero problemas.
+  - Ponte da interface: usa `window.__TAURI__.invoke`/`listen`, mas `withGlobalTauri` não está ligado e, no Tauri v2, essas funções ficam em `core` e `event`. O evento emitido (`pipeline_finished`) também difere do escutado (`pipeline-finished`).
+  - `src-tauri/Cargo.toml`: dependências por caminho absoluto, o que impede compilar fora da máquina de desenvolvimento.
+  - A paridade 10/10 do comparativo canônico usou provedor simulado nos dois lados: vale para nomes, pastas, `.md`, manifesto e OCR, não para a classificação por LLM.
+- **Critérios obrigatórios do Gate da Fase 5 (antes de `develop -> stage`):**
   1. **Casca Tauri v2 e Contrato Web:** copiar `src/tomus/gui/web/` para `apps/tomus-desktop/ui/` e implementar `backend_adapter.js` cobrindo os 24 pontos de `window.backend` (`invoke`/`listen`). Validar visual e funcionalmente em **WKWebView (macOS)** e **WebView2 (Windows)**.
   2. **Preferências e Cache em HTML:** portar as 3 abas de `preferences_dialog.py` (Credenciais + Pool de Chaves + Teste Live assíncrono, Provedores & Fallback reordenável, Pipeline & Cache) + diálogo/modal de gestão de Cache.
   3. **Integração de SO e AppSec:** portar `os_integration.rs` (Finder `open -R`, Win32 `SHOpenFolderAndSelectItems`) e `_is_safe_path` (bloqueio de dotfiles, pastas sensíveis, symlinks, UNC e validação `http`/`https` em `openExternalUrl`) com testes equivalentes a `test_auditoria_bridge_seguranca.py`. Configurar `Capabilities` mínimas no Tauri v2. Concluir revisão do **Vigia** (`organizer.rs`, `file_security.rs`, `cache.rs`, `commands.rs`, `tauri.conf.json`, CI/release).
@@ -172,6 +180,6 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 
 ## Visão de Longo Prazo (v2.0.0+)
 
-- **`[LIB-01]` Modo Gerenciar Biblioteca Existente:** varredura e indexação de `.md` já organizados (Atlas e Lince).
+- **`[LIB-01]` Modo Gerenciar Biblioteca Existente:** varredura e indexação de `.md` já organizados (Forja).
 - **`[LIB-02]` Ciclo de Leitura no Front Matter:** campo `status_leitura: a_ler | lendo | lido` (Prisma e Forja).
-- **`[LIB-03]` Fichamento Acadêmico e Exportador:** templates e exportação de referências (Atlas e Prisma).
+- **`[LIB-03]` Fichamento Acadêmico e Exportador:** templates e exportação de referências (Forja e Prisma).
