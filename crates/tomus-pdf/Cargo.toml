@@ -3,7 +3,7 @@ name = "tomus-pdf"
 version = "2.0.0"
 edition = "2021"
 description = "Extração nativa de PDF, renderização de páginas e identificadores (DOI, ISBN, ISSN, CIP)"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 repository = "https://github.com/dcprj/tomus"
 authors = ["Dario Pinheiro <dario@dcprj.com>"]
 

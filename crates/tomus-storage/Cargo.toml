@@ -3,7 +3,7 @@ name = "tomus-storage"
 version = "2.0.0"
 edition = "2021"
 description = "Tomus v2.0 - Storage layer: namer, companion, index, organizer, audit"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 repository = "https://github.com/dcprj/tomus"
 authors = ["Dario Pinheiro <dario@dcprj.com>"]
 

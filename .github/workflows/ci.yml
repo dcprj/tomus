@@ -38,7 +38,7 @@ jobs:
             exit 0
           fi
           git fetch origin "${BASE_REF}"
-          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          FILES=$(git diff --no-renames --name-only "origin/${BASE_REF}...HEAD")
           if [ -z "$FILES" ]; then
             echo "::warning::Não foi possível detectar arquivos alterados (diff falhou ou está vazio); tratando como code_changed=true para não mascarar falha."
             echo "code_changed=true" >> $GITHUB_OUTPUT

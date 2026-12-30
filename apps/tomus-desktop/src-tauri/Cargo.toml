@@ -2,8 +2,7 @@
 name = "tomus-desktop"
 version = "2.0.0"
 edition = "2021"
-# Crate privada do aplicativo: nao e publicada no crates.io e nao declara
-# licenca publica (decisao de licenca do app cabe ao Dario).
+license = "MIT"
 publish = false
 
 [dependencies]
