@@ -149,13 +149,19 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação:** embutir binário 8179 no bundle Tauri (ou fixar versão compatível do `pdfium-bundled`) para dispensar o bypass em produção.
 
 ### [MIG-LICENCA] Declarar MIT nos crates e no aplicativo v2.0
-- **Status:** Aberto (decisão de Dario, 30/12/2026); executar depois do merge do PR #76
+- **Status:** Declaração concluída em 30/12/2026 (PR #81, merge `5bbb3ab`). Aberta só a verificação da etapa 5A.
 - **Responsável:** Farol
 - **Ação:** `license = "MIT"` nos `Cargo.toml` dos crates e de `apps/tomus-desktop/src-tauri`.
 - **Etapa 5A:** verificar se o instalador traz os avisos de licença dos componentes de terceiros (PDFium, ONNX Runtime, modelos PP-OCRv6 e crates).
 
+### [DOC-VERSAO] Documentação pública aponta a v1.4.2
+- **Status:** Aberto; aguarda decisão de Dario sobre PR de documentação direto para a `main`
+- **Responsável:** Prisma, com revisão da Vigia
+- **Problema:** a release vigente é a v1.4.3, mas README e manual mandam baixar a v1.4.2, e o site ainda a cita em alguns pontos.
+- **Relacionado:** a `main` tem 3 commits do `CNAME` (29/11/2026) que a `stage` não tem; levar de volta por PR.
+
 ### [CI-FILTRO-RENAME] Mover código para `docs/` pula os testes
-- **Status:** Aberto; executar junto com [MIG-LICENCA]
+- **Status:** Concluído em 30/12/2026 (PR #81, merge `5bbb3ab`)
 - **Responsável:** Farol
 - **Problema:** no `detect` do `ci.yml`, `git diff --name-only` mostra só o destino de um arquivo renomeado. Mover código para `docs/` resulta em `code_changed=false` e gate verde sem testes. Reproduzido em 30/12/2026.
 - **Ação:** usar `git diff --no-renames --name-only`.
