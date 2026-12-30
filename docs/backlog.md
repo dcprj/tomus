@@ -168,6 +168,10 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
   - Ponte da interface: usa `window.__TAURI__.invoke`/`listen`, mas `withGlobalTauri` não está ligado e, no Tauri v2, essas funções ficam em `core` e `event`. O evento emitido (`pipeline_finished`) também difere do escutado (`pipeline-finished`).
   - `src-tauri/Cargo.toml`: dependências por caminho absoluto, o que impede compilar fora da máquina de desenvolvimento.
   - A paridade 10/10 do comparativo canônico usou provedor simulado nos dois lados: vale para nomes, pastas, `.md`, manifesto e OCR, não para a classificação por LLM.
+- **Etapas acordadas com o Consultor (30/12/2026):**
+  - **5A (macOS), bloqueia `develop -> stage`:** critérios de macOS abaixo, mais: comandos ligados ao pipeline e aos serviços reais, sem respostas simuladas; auditoria única e real; ponte Tauri v2 corrigida; preferências gravadas em `config.toml`; CI Rust verde. **Teste eliminatório com LLM real:** PDFs digitais e 1 escaneado com OCR, enriquecimento OpenAlex/Google Books e teste de chave nas Preferências.
+  - **5B (Windows), depois da validação no macOS:** critérios de Windows abaixo. Obrigatória antes de qualquer release v2.0 para Windows.
+  - A aprovação da Fase 4 foi mantida. O código da 5A começa depois de 19/01/2027.
 - **Critérios obrigatórios do Gate da Fase 5 (antes de `develop -> stage`):**
   1. **Casca Tauri v2 e Contrato Web:** copiar `src/tomus/gui/web/` para `apps/tomus-desktop/ui/` e implementar `backend_adapter.js` cobrindo os 24 pontos de `window.backend` (`invoke`/`listen`). Validar visual e funcionalmente em **WKWebView (macOS)** e **WebView2 (Windows)**.
   2. **Preferências e Cache em HTML:** portar as 3 abas de `preferences_dialog.py` (Credenciais + Pool de Chaves + Teste Live assíncrono, Provedores & Fallback reordenável, Pipeline & Cache) + diálogo/modal de gestão de Cache.
