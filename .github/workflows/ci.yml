@@ -187,8 +187,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      - name: Preparar modelos PP-OCRv6 (~/.oar)
+        run: |
+          mkdir -p "$HOME/.oar"
+          cp "${{ github.workspace }}/apps/tomus-desktop/src-tauri/resources/ppocr/"* "$HOME/.oar/"
+
       - name: Executar cargo test (workspace raiz)
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
 
       - name: Executar cargo clippy (workspace raiz)
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -201,7 +206,7 @@ jobs:
 
       - name: Executar cargo test (app tomus-desktop)
         working-directory: apps/tomus-desktop
-        run: cargo test --locked
+        run: cargo test --locked --no-fail-fast
 
       - name: Executar cargo clippy (app tomus-desktop)
         working-directory: apps/tomus-desktop
