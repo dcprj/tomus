@@ -20,10 +20,17 @@ allow = [
     "Unicode-3.0",
     "CDLA-Permissive-2.0",
     "NCSA",
+    # Permissiva com excecao LLVM; usada por target-lexicon (dependencia do app)
+    "Apache-2.0 WITH LLVM-exception",
 ]
 
 # Excecoes pontuais (crate -> licenca), se necessario no futuro
 exceptions = []
+
+[licenses.private]
+# Crates privadas/nao publicadas (ex: app tomus-desktop) nao sao exigidas
+# a declarar licenca publica; decisao de licenca do app cabe ao Dario.
+ignore = true
 
 [advisories]
 # Base de dados de vulnerabilidades (rustsec)

@@ -37,8 +37,13 @@ jobs:
             echo "code_changed=false" >> $GITHUB_OUTPUT
             exit 0
           fi
-          git fetch origin "${BASE_REF}" --depth=1
-          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD" || true)
+          git fetch origin "${BASE_REF}"
+          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if [ -z "$FILES" ]; then
+            echo "::warning::Não foi possível detectar arquivos alterados (diff falhou ou está vazio); tratando como code_changed=true para não mascarar falha."
+            echo "code_changed=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
           if echo "$FILES" | grep -vE '^(docs/|.*\.md$)' | grep -q .; then
             echo "code_changed=true" >> $GITHUB_OUTPUT
           else
@@ -183,7 +188,8 @@ jobs:
             ~/.cargo/git
             ~/.cargo/bin
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+            apps/tomus-desktop/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'apps/tomus-desktop/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
 
@@ -198,12 +204,6 @@ jobs:
       - name: Executar cargo clippy (workspace raiz)
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - name: Executar cargo deny (licenses)
-        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
-        with:
-          command: check
-          arguments: licenses
-
       - name: Executar cargo test (app tomus-desktop)
         working-directory: apps/tomus-desktop
         run: cargo test --locked --no-fail-fast
@@ -212,10 +212,37 @@ jobs:
         working-directory: apps/tomus-desktop
         run: cargo clippy --all-targets --locked -- -D warnings
 
+  rust-licenses:
+    name: Licencas Rust
+    needs: changes
+    if: needs.changes.outputs.code_changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Auditar licenças (workspace raiz)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          command: check
+          arguments: ""
+          command-arguments: licenses --locked
+          manifest-path: Cargo.toml
+
+      - name: Auditar licenças (app tomus-desktop)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          command: check
+          arguments: ""
+          command-arguments: licenses --locked
+          manifest-path: apps/tomus-desktop/src-tauri/Cargo.toml
+
   ci-gate:
     name: CI Gate
     runs-on: ubuntu-latest
-    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust]
+    needs: [changes, lint, secrets, build-macos, build-windows, test-macos-rust, rust-licenses]
     if: always()
     steps:
       - name: Avaliar gate de CI
@@ -225,8 +252,9 @@ jobs:
           MACOS_STATUS="${{ needs.build-macos.result }}"
           WINDOWS_STATUS="${{ needs.build-windows.result }}"
           MACOS_RUST_STATUS="${{ needs.test-macos-rust.result }}"
+          RUST_LICENSES_STATUS="${{ needs.rust-licenses.result }}"
           SECRETS_STATUS="${{ needs.secrets.result }}"
-          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS secrets=$SECRETS_STATUS"
+          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS rust-licenses=$RUST_LICENSES_STATUS secrets=$SECRETS_STATUS"
           if [ "$LINT_STATUS" != "success" ]; then
             echo "::error::lint job nao obteve sucesso ($LINT_STATUS)"
             exit 1
@@ -246,6 +274,10 @@ jobs:
             fi
             if [ "$MACOS_RUST_STATUS" != "success" ]; then
               echo "::error::test-macos-rust nao obteve sucesso ($MACOS_RUST_STATUS)"
+              exit 1
+            fi
+            if [ "$RUST_LICENSES_STATUS" != "success" ]; then
+              echo "::error::rust-licenses nao obteve sucesso ($RUST_LICENSES_STATUS)"
               exit 1
             fi
 
