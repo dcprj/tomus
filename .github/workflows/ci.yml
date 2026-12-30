@@ -227,16 +227,16 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           command: check
-          arguments: ""
-          command-arguments: licenses --locked
+          arguments: --locked
+          command-arguments: licenses
           manifest-path: Cargo.toml
 
       - name: Auditar licenças (app tomus-desktop)
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           command: check
-          arguments: ""
-          command-arguments: licenses --locked
+          arguments: --locked
+          command-arguments: licenses
           manifest-path: apps/tomus-desktop/src-tauri/Cargo.toml
 
   ci-gate:
@@ -247,6 +247,7 @@ jobs:
     steps:
       - name: Avaliar gate de CI
         run: |
+          CHANGES_STATUS="${{ needs.changes.result }}"
           LINT_STATUS="${{ needs.lint.result }}"
           CODE_CHANGED="${{ needs.changes.outputs.code_changed }}"
           MACOS_STATUS="${{ needs.build-macos.result }}"
@@ -254,7 +255,15 @@ jobs:
           MACOS_RUST_STATUS="${{ needs.test-macos-rust.result }}"
           RUST_LICENSES_STATUS="${{ needs.rust-licenses.result }}"
           SECRETS_STATUS="${{ needs.secrets.result }}"
-          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS rust-licenses=$RUST_LICENSES_STATUS secrets=$SECRETS_STATUS"
+          echo "lint=$LINT_STATUS code_changed=$CODE_CHANGED changes=$CHANGES_STATUS macos=$MACOS_STATUS windows=$WINDOWS_STATUS macos-rust=$MACOS_RUST_STATUS rust-licenses=$RUST_LICENSES_STATUS secrets=$SECRETS_STATUS"
+          if [ "$CHANGES_STATUS" != "success" ]; then
+            echo "::error::changes job nao obteve sucesso ($CHANGES_STATUS)"
+            exit 1
+          fi
+          if [ "$CODE_CHANGED" != "true" ] && [ "$CODE_CHANGED" != "false" ]; then
+            echo "::error::code_changed invalido ($CODE_CHANGED)"
+            exit 1
+          fi
           if [ "$LINT_STATUS" != "success" ]; then
             echo "::error::lint job nao obteve sucesso ($LINT_STATUS)"
             exit 1
