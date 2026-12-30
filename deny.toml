@@ -28,8 +28,6 @@ allow = [
 exceptions = []
 
 [licenses.private]
-# Crates privadas/nao publicadas (ex: app tomus-desktop) nao sao exigidas
-# a declarar licenca publica; decisao de licenca do app cabe ao Dario.
 ignore = true
 
 [advisories]
