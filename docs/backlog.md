@@ -154,11 +154,10 @@ Este documento mantém exclusivamente itens abertos, sem duplicidades e sem hist
 - **Ação:** `license = "MIT"` nos `Cargo.toml` dos crates e de `apps/tomus-desktop/src-tauri`.
 - **Etapa 5A:** verificar se o instalador traz os avisos de licença dos componentes de terceiros (PDFium, ONNX Runtime, modelos PP-OCRv6 e crates).
 
-### [DOC-VERSAO] Documentação pública aponta a v1.4.2
-- **Status:** Aberto; aguarda decisão de Dario sobre PR de documentação direto para a `main`
-- **Responsável:** Prisma, com revisão da Vigia
-- **Problema:** a release vigente é a v1.4.3, mas README e manual mandam baixar a v1.4.2, e o site ainda a cita em alguns pontos.
-- **Relacionado:** a `main` tem 3 commits do `CNAME` (29/11/2026) que a `stage` não tem; levar de volta por PR.
+### [DOC-VERSAO] Documentação pública apontava a v1.4.2
+- **Status:** Concluído em 31/12/2026 (PR #83 na `main`, merge `293e572`; Prisma, GO da Vigia; autorizado por Dario). Site conferido no ar.
+- **Sincronização:** `main` levada para `stage` (PR #85) e `develop` (PR #84), com os commits do `CNAME`.
+- **Pendente, baixa prioridade:** o `CHANGELOG.md` ainda marca a v1.4.3 como "pendente de publicação", embora publicada em 28/11/2026; a ilustração do site e as capturas do README são da v1.4.2; a `DOCUMENTACAO_TECNICA.md` declara a especificação 1.4.2.
 
 ### [CI-FILTRO-RENAME] Mover código para `docs/` pula os testes
 - **Status:** Concluído em 30/12/2026 (PR #81, merge `5bbb3ab`)
